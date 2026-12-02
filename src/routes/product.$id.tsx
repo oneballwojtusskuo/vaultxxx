@@ -51,7 +51,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ReportDialog } from "@/components/report-dialog";
@@ -118,7 +117,7 @@ function ProductPage() {
   const [returnSession, setReturnSession] = useState<string | null>(null);
   const [returnDl, setReturnDl] = useState<{ status: string; url?: string } | null>(null);
   const [guestEmail, setGuestEmail] = useState("");
-  const [guestAge, setGuestAge] = useState(false);
+  const [guestAge] = useState(true);
   const [guestAuthLoading, setGuestAuthLoading] = useState(false);
   const [guestNeedsLogin, setGuestNeedsLogin] = useState(false);
   const claimFn = useServerFn(claimGuestAccount);
@@ -204,8 +203,8 @@ function ProductPage() {
   const [checkoutSecret, setCheckoutSecret] = useState<string | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [exchangeOpen, setExchangeOpen] = useState(false);
-  const [acceptTerms, setAcceptTerms] = useState(false);
-  const [acceptWithdrawal, setAcceptWithdrawal] = useState(false);
+  const [acceptTerms] = useState(true);
+  const [acceptWithdrawal] = useState(true);
   const [payMethod, setPayMethod] = useState<PaymentMethod>("blik");
 
   const claimAccount = async (emailArg?: string) => {
@@ -307,7 +306,7 @@ function ProductPage() {
       document
         .getElementById("panel-zakupu")
         ?.scrollIntoView({ behavior: "smooth", block: "center" });
-      toast.info("Potwierdź zgodę i dokończ zakup.");
+      toast.info("Dokończ zakup w panelu płatności.");
     }, 400);
   }, [user]);
 
@@ -478,8 +477,8 @@ function ProductPage() {
         <main className="container mx-auto px-4 py-8 flex-1">
           <BackLink />
 
-          <div className="grid lg:grid-cols-2 gap-10">
-            <div className="space-y-4">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-4 lg:col-span-7">
               <div className="rounded-2xl overflow-hidden bg-gradient-surface border border-border/40 aspect-[4/3]">
                 {p.preview_url ? (
                   <img src={p.preview_url} alt={p.title} className="w-full h-full object-cover" />
@@ -508,13 +507,14 @@ function ProductPage() {
               )}
             </div>
 
-            <div>
+            <aside className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+              <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
               {p.category && (
                 <span className="text-xs uppercase tracking-wider text-accent">
                   {(p.category as any).name}
                 </span>
               )}
-              <h1 className="font-display text-4xl font-bold mt-2">{p.title}</h1>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight mt-2">{p.title}</h1>
               <div className="text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
                 <span>od </span>
                 {seller?.username ? (
@@ -546,11 +546,10 @@ function ProductPage() {
               <div className="mt-2">
                 <RatingSummary sellerId={p.seller_id} />
               </div>
-
               {!myTransaction && !isOwner && (
                 <>
-                  <div className="mt-6 flex items-baseline gap-3">
-                    <span className="text-5xl font-bold text-gradient">
+                  <div className="mt-5 flex items-baseline gap-3">
+                    <span className="text-4xl font-bold tracking-tight text-foreground">
                       {Number(p.price) === 0 ? "Bezpłatny" : Number(p.price).toFixed(2).replace(".", ",")}
                     </span>
                     {Number(p.price) > 0 && (
@@ -587,27 +586,6 @@ function ProductPage() {
                   <DeliveryModeCallout mode={(p as any).license_terms?.delivery_mode ?? "both"} />
                 </>
               )}
-
-              <p className="mt-6 text-base leading-relaxed text-foreground whitespace-pre-wrap">{p.description}</p>
-
-              {p.tags && p.tags.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {p.tags.map((t: string) => (
-                    <span key={t} className="text-xs px-2.5 py-1 rounded-full glass">
-                      #{t}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {(p as any).license_terms && (
-                <LicenseSummary
-                  terms={(p as any).license_terms}
-                  productTitle={p.title}
-                  sellerName={seller?.username ?? undefined}
-                />
-              )}
-
               {!isPublished && (
                 <div className="mt-6 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm text-muted-foreground">
                   {p.status === "archived"
@@ -617,7 +595,78 @@ function ProductPage() {
                     : "Ten produkt czeka na weryfikację i nie można go jeszcze kupić."}
                 </div>
               )}
+              {!isOwner && isPublished && !myTransaction && (
+                <div id="panel-zakupu" className="mt-6 scroll-mt-28 space-y-4">
+                  {!user && (
+                    <div className="space-y-1.5">
+                      <label htmlFor="guest-email" className="text-sm font-medium">
+                        Twój e-mail
+                      </label>
+                      <Input
+                        id="guest-email"
+                        type="email"
+                        placeholder="np. jan@gmail.com"
+                        value={guestEmail}
+                        onChange={(e) => {
+                          setGuestEmail(e.target.value);
+                          setGuestNeedsLogin(false);
+                        }}
+                        maxLength={255}
+                        autoComplete="email"
+                        className="h-11"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Bez rejestracji — od razu przejdziesz do płatności. Po zakupie ustawisz
+                        hasło i pobierzesz plik na vlnd.pl.
+                      </p>
+                      {guestNeedsLogin && (
+                        <p className="text-sm text-destructive">
+                          Na ten adres masz już konto.{" "}
+                          <Link
+                            to="/auth"
+                            search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
+                            className="underline font-medium"
+                          >
+                            Zaloguj się, aby kupić
+                          </Link>
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  <ClickwrapNotice isFree={Number(p.price) === 0} isGuest={!user} />
+                  <Button
+                    onClick={buy}
+                    size="lg"
+                    disabled={guestAuthLoading}
+                    className="w-full h-12 text-base font-semibold disabled:opacity-50"
+                  >
+                    {guestAuthLoading ? (
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    ) : (
+                      <ShoppingCart className="h-4 w-4 mr-2" />
+                    )}
+                    {Number(p.price) === 0
+                        ? "Odbierz bezpłatnie"
+                        : `Płacę ${formatPrice(buyerPriceOf(p.price, payMethod), p.currency)} →`}
+                  </Button>
 
+                  {!user && (
+                    <p className="text-center text-xs text-muted-foreground">
+                      <Link
+                        to="/auth"
+                        search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
+                        className="underline"
+                      >
+                        Masz już konto? Zaloguj się
+                      </Link>
+                    </p>
+                  )}
+                </div>
+              )}
+              </div>
+            </aside>
+
+            <div className="min-w-0 lg:col-span-7">
               {(myTransaction || isOwner) && (
                 <SecureStreamPlayer
                   productId={p.id}
@@ -658,90 +707,25 @@ function ProductPage() {
                   </Button>
                 </>
               )}
-
-              {!isOwner && isPublished && !myTransaction && (
-                <div id="panel-zakupu" className="mt-8 rounded-2xl border border-border/60 bg-card p-5 shadow-sm space-y-4">
-                  {!user && (
-                    <div className="space-y-1.5">
-                      <label htmlFor="guest-email" className="text-sm font-medium">
-                        Twój e-mail
-                      </label>
-                      <Input
-                        id="guest-email"
-                        type="email"
-                        placeholder="np. jan@gmail.com"
-                        value={guestEmail}
-                        onChange={(e) => {
-                          setGuestEmail(e.target.value);
-                          setGuestNeedsLogin(false);
-                        }}
-                        maxLength={255}
-                        autoComplete="email"
-                        className="h-11"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        Bez rejestracji — od razu przejdziesz do płatności. Po zakupie ustawisz
-                        hasło i pobierzesz plik na vlnd.pl.
-                      </p>
-                      {guestNeedsLogin && (
-                        <p className="text-sm text-destructive">
-                          Na ten adres masz już konto.{" "}
-                          <Link
-                            to="/auth"
-                            search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
-                            className="underline font-medium"
-                          >
-                            Zaloguj się, aby kupić
-                          </Link>
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  <PurchaseConsents
-                    checked={acceptTerms && acceptWithdrawal && (!!user || guestAge)}
-                    onChange={(v) => {
-                      setAcceptTerms(v);
-                      setAcceptWithdrawal(v);
-                      setGuestAge(v);
-                    }}
-                    isFree={Number(p.price) === 0}
-                    isGuest={!user}
-                  />
-                  <Button
-                    onClick={buy}
-                    size="lg"
-                    disabled={
-                      guestAuthLoading ||
-                      !acceptTerms ||
-                      !acceptWithdrawal ||
-                      (!user && (!guestEmail || !guestAge))
-                    }
-                    className="w-full bg-gradient-primary text-primary-foreground shadow-glow h-12 disabled:opacity-50"
-                  >
-                    {guestAuthLoading ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <ShoppingCart className="h-4 w-4 mr-2" />
-                    )}
-                    {Number(p.price) === 0
-                        ? "Odbierz bezpłatnie"
-                        : `Kupuję i płacę · ${formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}`}
-                  </Button>
-
-                  {!user && (
-                    <p className="text-center text-xs text-muted-foreground">
-                      <Link
-                        to="/auth"
-                        search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
-                        className="underline"
-                      >
-                        Masz już konto? Zaloguj się
-                      </Link>
-                    </p>
-                  )}
+              <h2 className="mt-2 font-display text-xl font-semibold">Opis produktu</h2>
+              <ExpandableDescription text={p.description ?? ""} />
+              {p.tags && p.tags.length > 0 && (
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {p.tags.map((t: string) => (
+                    <span key={t} className="text-xs px-2.5 py-1 rounded-full glass">
+                      #{t}
+                    </span>
+                  ))}
                 </div>
               )}
 
+              {(p as any).license_terms && (
+                <LicenseSummary
+                  terms={(p as any).license_terms}
+                  productTitle={p.title}
+                  sellerName={seller?.username ?? undefined}
+                />
+              )}
               <div className="mt-6 flex flex-wrap gap-3">
                 <LikeButton productId={p.id} sellerId={p.seller_id} />
                 <ShareButton title={p.title} url={productShareUrl(seo ?? p)} />
@@ -823,6 +807,12 @@ function ProductPage() {
               </div>
             </div>
           </div>
+          {!isOwner && isPublished && !myTransaction && (
+            <MobileBuyBar
+              label={Number(p.price) === 0 ? "Bezpłatny" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}
+              cta={Number(p.price) === 0 ? "Odbierz" : "Kupuję BLIK-iem"}
+            />
+          )}
 
           <ProductReviews
             productId={p.id}
@@ -1377,47 +1367,95 @@ function DeliveryModeCallout({ mode }: { mode: "stream" | "download" | "both" })
   );
 }
 
-function PurchaseConsents({
-  checked,
-  onChange,
-  isFree,
-  isGuest,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  isFree: boolean;
-  isGuest: boolean;
-}) {
-  const docLink = "text-accent underline hover:text-accent/80";
+function ClickwrapNotice({ isFree, isGuest }: { isFree: boolean; isGuest: boolean }) {
+  const docLink = "underline underline-offset-2 hover:text-foreground";
   return (
-    <label className="flex items-start gap-3 cursor-pointer">
-      <Checkbox
-        checked={checked}
-        onCheckedChange={(v) => onChange(v === true)}
-        className="mt-0.5"
-        aria-label="Akceptuję warunki zakupu"
-      />
-      <span className="text-xs text-foreground/85 leading-relaxed">
-        Akceptuję{" "}
-        <Link to="/regulamin" target="_blank" className={docLink}>
-          Regulamin
-        </Link>{" "}
-        i{" "}
-        <Link to="/polityka-prywatnosci" target="_blank" className={docLink}>
-          Politykę prywatności
-        </Link>{" "}
-        ({OPERATOR_NAME}).
-        {!isFree && (
-          <>
-            {" "}Żądam dostarczenia treści cyfrowej przed upływem terminu odstąpienia i wiem, że{" "}
-            <b className="text-foreground">
-              tracę prawo do odstąpienia od umowy z chwilą rozpoczęcia pobierania
-            </b>{" "}
-            (art. 38 pkt 13 ustawy o prawach konsumenta).
-          </>
+    <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+      Klikając przycisk, akceptujesz{" "}
+      <Link to="/regulamin" target="_blank" className={docLink}>
+        Regulamin
+      </Link>{" "}
+      i{" "}
+      <Link to="/polityka-prywatnosci" target="_blank" className={docLink}>
+        Politykę prywatności
+      </Link>{" "}
+      ({OPERATOR_NAME})
+      {!isFree &&
+        ", żądasz natychmiastowego dostarczenia treści cyfrowej i przyjmujesz do wiadomości, że tracisz prawo odstąpienia od umowy z chwilą rozpoczęcia pobierania (art. 38 pkt 13 ustawy o prawach konsumenta)"}
+      {isGuest && ". Potwierdzasz, że masz ukończone 18 lat lub 13 lat i zgodę opiekuna"}.
+    </p>
+  );
+}
+
+function ExpandableDescription({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 420 || text.split("\n").length > 8;
+  return (
+    <div className="mt-3">
+      <div className="relative">
+        <p
+          className={`whitespace-pre-wrap text-base leading-relaxed text-foreground/90 ${!open && long ? "max-h-56 overflow-hidden" : ""}`}
+        >
+          {text}
+        </p>
+        {!open && long && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-transparent" />
         )}
-        {isGuest && " Mam ukończone 18 lat lub 13 lat i zgodę opiekuna."}
-      </span>
-    </label>
+      </div>
+      {long && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+        >
+          {open ? "Zwiń opis" : "Rozwiń opis"}
+          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function MobileBuyBar({ label, cta }: { label: string; cta: string }) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = document.getElementById("panel-zakupu");
+        setVisible(!!el && el.getBoundingClientRect().bottom < 0);
+      });
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
+  return (
+    <div
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200 lg:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
+      aria-hidden={!visible}
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <span className="truncate text-lg font-bold">{label}</span>
+        <Button
+          size="lg"
+          tabIndex={visible ? 0 : -1}
+          className="h-11 font-semibold"
+          onClick={() => {
+            const el = document.getElementById("panel-zakupu");
+            el?.scrollIntoView({ behavior: "smooth", block: "center" });
+            window.setTimeout(() => el?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }), 450);
+          }}
+        >
+          {cta}
+        </Button>
+      </div>
+    </div>
   );
 }
