@@ -16,11 +16,12 @@ export interface ProductCardData {
   category?: { name: string; icon: string | null } | null;
 }
 
-export function ProductCard({ p }: { p: ProductCardData }) {
+export function ProductCard({ p, refId }: { p: ProductCardData; refId?: string }) {
   return (
     <Link
       to="/product/$id"
       params={{ id: productUrlKey(p) }}
+      search={(refId ? { ref: refId } : {}) as never}
       className="group relative block min-w-0 overflow-hidden rounded-lg bg-card border border-border shadow-soft transition-shadow hover:shadow-elevated"
     >
       <div className="aspect-[4/3] overflow-hidden bg-muted">

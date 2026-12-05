@@ -20,6 +20,8 @@ import { Route as HelpRouteImport } from './routes/help'
 import { Route as LikesRouteImport } from './routes/likes'
 import { Route as MojeDaneRouteImport } from './routes/moje-dane'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as PolecajRouteImport } from './routes/polecaj'
+import { Route as PolecajIZarabiajRouteImport } from './routes/polecaj-i-zarabiaj'
 import { Route as PolitykaPrywatnosciRouteImport } from './routes/polityka-prywatnosci'
 import { Route as RegulaminRouteImport } from './routes/regulamin'
 import { Route as ReportInfringementRouteImport } from './routes/report-infringement'
@@ -90,6 +92,16 @@ const MojeDaneRoute = MojeDaneRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PolecajRoute = PolecajRouteImport.update({
+  id: '/polecaj',
+  path: '/polecaj',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PolecajIZarabiajRoute = PolecajIZarabiajRouteImport.update({
+  id: '/polecaj-i-zarabiaj',
+  path: '/polecaj-i-zarabiaj',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PolitykaPrywatnosciRoute = PolitykaPrywatnosciRouteImport.update({
@@ -187,6 +199,8 @@ export interface FileRoutesByFullPath {
   '/likes': typeof LikesRoute
   '/moje-dane': typeof MojeDaneRoute
   '/notifications': typeof NotificationsRoute
+  '/polecaj': typeof PolecajRoute
+  '/polecaj-i-zarabiaj': typeof PolecajIZarabiajRoute
   '/polityka-prywatnosci': typeof PolitykaPrywatnosciRoute
   '/regulamin': typeof RegulaminRoute
   '/report-infringement': typeof ReportInfringementRoute
@@ -216,6 +230,8 @@ export interface FileRoutesByTo {
   '/likes': typeof LikesRoute
   '/moje-dane': typeof MojeDaneRoute
   '/notifications': typeof NotificationsRoute
+  '/polecaj': typeof PolecajRoute
+  '/polecaj-i-zarabiaj': typeof PolecajIZarabiajRoute
   '/polityka-prywatnosci': typeof PolitykaPrywatnosciRoute
   '/regulamin': typeof RegulaminRoute
   '/report-infringement': typeof ReportInfringementRoute
@@ -246,6 +262,8 @@ export interface FileRoutesById {
   '/likes': typeof LikesRoute
   '/moje-dane': typeof MojeDaneRoute
   '/notifications': typeof NotificationsRoute
+  '/polecaj': typeof PolecajRoute
+  '/polecaj-i-zarabiaj': typeof PolecajIZarabiajRoute
   '/polityka-prywatnosci': typeof PolitykaPrywatnosciRoute
   '/regulamin': typeof RegulaminRoute
   '/report-infringement': typeof ReportInfringementRoute
@@ -277,6 +295,8 @@ export interface FileRouteTypes {
     | '/likes'
     | '/moje-dane'
     | '/notifications'
+    | '/polecaj'
+    | '/polecaj-i-zarabiaj'
     | '/polityka-prywatnosci'
     | '/regulamin'
     | '/report-infringement'
@@ -306,6 +326,8 @@ export interface FileRouteTypes {
     | '/likes'
     | '/moje-dane'
     | '/notifications'
+    | '/polecaj'
+    | '/polecaj-i-zarabiaj'
     | '/polityka-prywatnosci'
     | '/regulamin'
     | '/report-infringement'
@@ -335,6 +357,8 @@ export interface FileRouteTypes {
     | '/likes'
     | '/moje-dane'
     | '/notifications'
+    | '/polecaj'
+    | '/polecaj-i-zarabiaj'
     | '/polityka-prywatnosci'
     | '/regulamin'
     | '/report-infringement'
@@ -365,6 +389,8 @@ export interface RootRouteChildren {
   LikesRoute: typeof LikesRoute
   MojeDaneRoute: typeof MojeDaneRoute
   NotificationsRoute: typeof NotificationsRoute
+  PolecajRoute: typeof PolecajRoute
+  PolecajIZarabiajRoute: typeof PolecajIZarabiajRoute
   PolitykaPrywatnosciRoute: typeof PolitykaPrywatnosciRoute
   RegulaminRoute: typeof RegulaminRoute
   ReportInfringementRoute: typeof ReportInfringementRoute
@@ -460,6 +486,20 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/polecaj': {
+      id: '/polecaj'
+      path: '/polecaj'
+      fullPath: '/polecaj'
+      preLoaderRoute: typeof PolecajRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/polecaj-i-zarabiaj': {
+      id: '/polecaj-i-zarabiaj'
+      path: '/polecaj-i-zarabiaj'
+      fullPath: '/polecaj-i-zarabiaj'
+      preLoaderRoute: typeof PolecajIZarabiajRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/polityka-prywatnosci': {
@@ -589,6 +629,8 @@ const rootRouteChildren: RootRouteChildren = {
   LikesRoute: LikesRoute,
   MojeDaneRoute: MojeDaneRoute,
   NotificationsRoute: NotificationsRoute,
+  PolecajRoute: PolecajRoute,
+  PolecajIZarabiajRoute: PolecajIZarabiajRoute,
   PolitykaPrywatnosciRoute: PolitykaPrywatnosciRoute,
   RegulaminRoute: RegulaminRoute,
   ReportInfringementRoute: ReportInfringementRoute,

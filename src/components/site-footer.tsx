@@ -15,6 +15,12 @@ export function SiteFooter() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Link
+              to="/polecaj-i-zarabiaj"
+              className="text-xs text-foreground/75 hover:text-foreground transition-colors"
+            >
+              Polecaj i zarabiaj
+            </Link>
+            <Link
               to="/help"
               className="text-xs text-foreground/75 hover:text-foreground transition-colors"
             >

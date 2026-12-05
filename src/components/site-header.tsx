@@ -126,6 +126,12 @@ export function SiteHeader() {
           >
             Sprzedawaj
           </Link>
+          <Link
+            to="/polecaj-i-zarabiaj"
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
+          >
+            Polecaj i zarabiaj
+          </Link>
         </nav>
 
         <div className="flex items-center gap-1">

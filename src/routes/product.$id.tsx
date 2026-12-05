@@ -1,5 +1,7 @@
 import { getProductSeo } from "@/lib/seo.functions";
 import { buildProductSeo } from "@/lib/product-seo";
+import { PickButton } from "@/components/pick-button";
+import { referralEarning, formatPln } from "@/lib/referral-earnings";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { productShareUrl, productUrlKey } from "@/lib/product-links";
 import { useQuery } from "@tanstack/react-query";
@@ -735,7 +737,11 @@ function ProductPage() {
                     productKey={productUrlKey(seo ?? p)}
                     referrerId={user.id}
                     pct={(p as any).affiliate_commission_pct}
+                    price={Number(p.price)}
                   />
+                )}
+                {user && !isOwner && isPublished && (
+                  <PickButton userId={user.id} productId={p.id} />
                 )}
 
                 {!isOwner && isPublished && p.is_tradable && user && !myTransaction && (
@@ -927,12 +933,15 @@ function ReferralButton({
   productKey,
   referrerId,
   pct,
+  price,
 }: {
   productId: string;
   productKey: string;
   referrerId: string;
   pct: number;
+  price: number;
 }) {
+  const earn = referralEarning(price, pct);
   const [copied, setCopied] = useState(false);
   const link = buildReferralLink(productId, referrerId, productKey);
   const handle = async () => {
@@ -940,7 +949,7 @@ function ReferralButton({
       await navigator.clipboard.writeText(link);
       setCopied(true);
       toast.success(
-        `Link polecający skopiowany! Za każdy zakup z tego linku dostaniesz ${pct}% prowizji.`,
+        earn > 0 ? `Link skopiowany! Za każdy zakup z tego linku zarobisz ${formatPln(earn)}.` : `Link polecający skopiowany! Za każdy zakup z tego linku dostaniesz ${pct}% prowizji.`,
       );
       setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -955,7 +964,7 @@ function ReferralButton({
       className="h-12 border-primary/50 text-primary hover:bg-accent/10"
     >
       {copied ? <Check className="h-4 w-4 mr-2" /> : <Share2 className="h-4 w-4 mr-2" />}
-      {copied ? "Link partnera skopiowany" : `Generuj link polecający (${pct}%)`}
+      {copied ? "Link partnera skopiowany" : earn > 0 ? `Zarabiaj ${formatPln(earn)} za polecenie` : `Generuj link polecający (${pct}%)`}
     </Button>
   );
 }
