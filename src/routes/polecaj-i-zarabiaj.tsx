@@ -17,6 +17,7 @@ const TITLE = "Polecaj i zarabiaj — vlnd";
 const DESC = "Polecaj materiały twórców z vlnd i zarabiaj na każdej sprzedaży z Twojego linku. Bez własnych produktów.";
 
 export const Route = createFileRoute("/polecaj-i-zarabiaj")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: TITLE },
