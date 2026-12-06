@@ -7,6 +7,9 @@ const InputSchema = z.object({
   productId: z.string().uuid(),
 });
 
+// Sellers whose listings skip manual admin review (sukces_hub).
+const TRUSTED_SELLER_IDS = new Set(["3e9927c6-670c-41dc-a5ef-73392a909dda"]);
+
 const EXE_SIG = [0x4d, 0x5a]; // MZ
 const ELF_SIG = [0x7f, 0x45, 0x4c, 0x46];
 
@@ -106,6 +109,25 @@ export const reviewListing = createServerFn({ method: "POST" })
         malware: "infected" as const,
         notes: scan.findings,
       };
+    }
+
+    // Trusted sellers: publish automatically once the malware scan is not infected.
+    if (TRUSTED_SELLER_IDS.has(product.seller_id)) {
+      const now = new Date().toISOString();
+      const { error: pubErr } = await supabaseAdmin
+        .from("products")
+        .update({
+          status: "published",
+          malware_scan_status: scan.verdict === "clean" ? "clean" : "suspicious",
+          malware_scan_notes: scan.findings.length ? scan.findings.join(" ") : "Skan bezpieczeństwa nie wykrył zagrożeń.",
+          malware_scanned_at: now,
+          ai_review_status: "auto_approved_trusted",
+          review_notes: "Automatycznie zatwierdzone (zaufany sprzedawca).",
+          reviewed_at: now,
+        } as any)
+        .eq("id", product.id);
+      if (!pubErr) return { status: "published", autoApproved: true, malware: "clean" as const, notes: [] };
+      console.error("Trusted auto-publish failed", pubErr);
     }
 
     const doubts: string[] = [...scan.findings];

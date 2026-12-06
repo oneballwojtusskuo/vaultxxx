@@ -557,7 +557,7 @@ function Sell() {
       if (edit) {
         const { seller_id, status, file_path: ignoredPath, ...fields } = listing;
         const result = await saveEdited({ data: { productId: edit, ...fields } });
-        if (result.reviewRequired && productFiles.length > 0) {
+        if (result.reviewRequired) {
           try { await reviewListingFn({ data: { productId: edit } }); } catch { /* Remains pending for moderator. */ }
         }
         await queryClient.invalidateQueries();
