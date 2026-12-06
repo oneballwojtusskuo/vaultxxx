@@ -162,6 +162,13 @@
       "when": 1796429254805,
       "tag": "0022_affiliate_picks",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796582536987,
+      "tag": "0023_restrict_affiliate_picks_reads",
+      "breakpoints": true
     }
   ]
 }

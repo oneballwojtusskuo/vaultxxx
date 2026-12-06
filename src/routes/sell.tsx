@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { validateCleanText } from "@/lib/profanity";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { getEditableListing, updateOwnListing } from "@/lib/listing-edit.functions";
@@ -21,7 +21,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase-browser";
 import { toast } from "sonner";
-import { Upload, ShieldCheck, FileText, Droplets, Loader2, Info } from "lucide-react";
+import { Upload, ShieldCheck, FileText, Droplets, Loader2, Info, X, Plus } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useServerFn } from "@tanstack/react-start";
 import { validateUploadedFile } from "@/lib/upload-validate.functions";
@@ -287,6 +287,8 @@ function Sell() {
   const [tradable, setTradable] = useState(true);
   const [previewFile, setPreviewFile] = useState<File | null>(null);
   const [productFiles, setProductFiles] = useState<File[]>([]);
+  const [keptFiles, setKeptFiles] = useState<string[]>([]);
+  const productFileInput = useRef<HTMLInputElement>(null);
   const [sampleFile, setSampleFile] = useState<File | null>(null);
   const [removeSample, setRemoveSample] = useState(false);
   const [generatingWatermark, setGeneratingWatermark] = useState(false);
@@ -302,6 +304,7 @@ function Sell() {
 
   useEffect(() => {
     if (!existing) return;
+    setKeptFiles((existing.file_paths.length ? existing.file_paths : [existing.file_path]).filter((p): p is string => Boolean(p)));
     setTitle(existing.title); setDescription(existing.description ?? ""); setPrice(String(existing.price));
     setCategoryId(existing.category_id ?? ""); setCustomCategory(existing.custom_category ?? "");
     setTags((existing.tags ?? []).join(", ")); setTradable(existing.is_tradable);
@@ -445,7 +448,7 @@ function Sell() {
         "Wgraj okładkę produktu albo wybierz próbkę jako okładkę — to pole jest wymagane.",
       );
     }
-    if (productFiles.length === 0 && !existing?.file_path && !existing?.file_paths.length) {
+    if (productFiles.length === 0 && keptFiles.length === 0) {
       return toast.error("Wgraj plik produktu — to pole jest wymagane.");
     }
     if (!categoryId) {
@@ -480,7 +483,7 @@ function Sell() {
     }
 
     const dm = (licTerms.delivery_mode ?? "download") as DeliveryMode;
-    if ((dm === "stream" || dm === "both") && !(productFiles.length ? isStreamableFile(productFiles[0]) : STREAMABLE_EXT.some((ext) => (existing?.file_path ?? "").toLowerCase().endsWith(ext)))) {
+    if ((dm === "stream" || dm === "both") && !(keptFiles[0] ? STREAMABLE_EXT.some((ext) => (keptFiles[0] ?? "").toLowerCase().endsWith(ext)) : productFiles[0] ? isStreamableFile(productFiles[0]) : false)) {
       return toast.error(
         `Wybrałeś sposób dostarczenia „${DELIVERY_MODE_LABELS[dm]}", ale główny plik „${productFiles[0]?.name ?? ""}" nie jest obsługiwany przez przeglądarkowy odtwarzacz. ` +
           `Streaming działa tylko dla audio/wideo (${STREAMABLE_EXT.join(", ")}). Zmień plik lub wybierz „Tylko pobieranie".`,
@@ -493,7 +496,7 @@ function Sell() {
 
       let preview_url: string | null = existing?.preview_url ?? null;
       let file_path: string | null = null;
-      const file_paths: string[] = productFiles.length ? [] : (existing?.file_paths.length ? [...existing.file_paths] : existing?.file_path ? [existing.file_path] : []);
+      const file_paths: string[] = [...keptFiles];
       let sample_url: string | null = removeSample ? null : existing?.sample_url ?? null;
 
       const effectivePreview =
@@ -758,20 +761,47 @@ function Sell() {
                   <span className="text-destructive">*</span>
                 </Label>
                 <p className="text-xs text-muted-foreground">
-                  Możesz wybrać kilka plików naraz. Pierwszy będzie plikiem głównym.
+                  Dodawaj pliki po jednym albo kilka naraz — każdy kolejny dopisuje się do listy. Pierwszy będzie plikiem głównym.
                 </p>
-                <Input
+                <input
+                  ref={productFileInput}
                   type="file"
                   multiple
-                  required={!edit}
-                  onChange={(e) => setProductFiles(Array.from(e.target.files ?? []))}
+                  className="sr-only"
+                  aria-label="Dodaj pliki produktu"
+                  onChange={(e) => {
+                    const picked = Array.from(e.target.files ?? []);
+                    setProductFiles((prev) => [
+                      ...prev,
+                      ...picked.filter((f) => !prev.some((p) => p.name === f.name && p.size === f.size)),
+                    ]);
+                    e.target.value = "";
+                  }}
                 />
-                {existing && productFiles.length === 0 && <p className="text-xs text-muted-foreground break-all">{(existing.file_paths.length ? existing.file_paths : [existing.file_path]).filter(Boolean).map((path) => path?.split("/").pop()).join(", ")}</p>}
-                {productFiles.length > 0 && (
-                  <p className="text-xs text-muted-foreground truncate">
-                    ✓ {productFiles.map((file) => file.name).join(", ")}
-                  </p>
+                {(keptFiles.length > 0 || productFiles.length > 0) && (
+                  <ul className="space-y-1.5">
+                    {keptFiles.map((path) => (
+                      <li key={path} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+                        <span className="min-w-0 truncate">{path.split("/").pop()}</span>
+                        <button type="button" aria-label="Usuń plik" className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive" onClick={() => setKeptFiles((prev) => prev.filter((p) => p !== path))}>
+                          <X className="h-4 w-4" />
+                        </button>
+                      </li>
+                    ))}
+                    {productFiles.map((file, idx) => (
+                      <li key={`${file.name}-${file.size}-${idx}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+                        <span className="min-w-0 truncate">✓ {file.name}</span>
+                        <button type="button" aria-label="Usuń plik" className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive" onClick={() => setProductFiles((prev) => prev.filter((_, i) => i !== idx))}>
+                          <X className="h-4 w-4" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 )}
+                <Button type="button" variant="outline" className="w-full" onClick={() => productFileInput.current?.click()}>
+                  <Plus className="h-4 w-4" />
+                  {keptFiles.length + productFiles.length > 0 ? "Dodaj kolejny plik" : "Wybierz pliki"}
+                </Button>
               </div>
             </div>
             <div className="space-y-3 rounded-lg border border-accent/30 bg-accent/5 p-4">
