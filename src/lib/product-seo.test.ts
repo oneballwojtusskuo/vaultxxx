@@ -21,11 +21,14 @@ describe("product SEO", () => {
   it("keeps short descriptions intact and normalizes whitespace", () => {
     expect(buildProductSeo({ ...product, description: "  Pierwsza\n linia. " }).meta[1].content).toBe("Pierwsza linia.");
   });
-  it("never advertises a preview image for shared links", () => {
+  it("uses the product cover as the shared link image", () => {
     const meta = buildProductSeo(product).meta;
+    expect(meta.find(m => "property" in m && m.property === "og:image")?.content).toBe(product.preview_url);
+    expect(meta.find(m => "name" in m && m.name === "twitter:image")?.content).toBe(product.preview_url);
+  });
+  it("omits the share image when the product has no cover", () => {
+    const meta = buildProductSeo({ ...product, preview_url: null }).meta;
     expect(meta.some(m => "property" in m && m.property === "og:image")).toBe(false);
-    expect(meta.some(m => "name" in m && m.name === "twitter:image")).toBe(false);
-    expect(meta.find(m => "name" in m && m.name === "twitter:card")?.content).toBe("summary");
   });
   it("exposes the actual PLN price, stock and public seller in the offer", () => {
     const data = JSON.parse(buildProductSeo(product).scripts[0].children);
