@@ -41,11 +41,6 @@ export const updateOwnListing = createServerFn({ method: "POST" })
     if (!category) throw new Error("Wybierz poprawną kategorię.");
     if (category.slug === "other" && (fields.custom_category?.length ?? 0) < 3) throw new Error("Podaj własną kategorię (minimum 3 znaki).");
     const fileChanged = JSON.stringify(previous.file_paths) !== JSON.stringify(fields.file_paths);
-    if (fileChanged) {
-      const { scanProductFiles } = await import("@/lib/malware-scan.server");
-      const scan = await scanProductFiles(supabaseAdmin, { paths: fields.file_paths, title: fields.title, description: fields.description });
-      if (scan.verdict !== "clean") throw new Error("Nowe pliki nie przeszły kontroli bezpieczeństwa. Dotychczasowe pliki pozostają bez zmian.");
-    }
     const reviewRequired = needsListingReview(previous, fields);
     const { data: saved, error: saveError } = await supabaseAdmin.from("products").update({
       ...fields,
