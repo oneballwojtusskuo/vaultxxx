@@ -69,5 +69,5 @@
 
 # VLND hybrid social reel
 - [x] Agree the 18-second outline and generation estimate with the user.
-- [ ] Prepare real catalogue/profile screenshots and generated-scene previews for approval.
-- [ ] Generate approved clips, animate captions and deliver a checked vertical reel. Blocked until preview approval.
+- [x] Prepare real catalogue/profile screenshots and generated-scene previews; user approved the look and continuation.
+- [ ] Generate approved clips, animate captions and deliver a checked vertical reel.
