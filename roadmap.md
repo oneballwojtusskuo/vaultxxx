@@ -66,3 +66,8 @@
 # Product SEO audit
 - [x] Align product titles and descriptions; include public seller information in Product structured data.
 - [x] Verify public product metadata, all 14 published sitemap entries and robots rules, retaining page-specific updated_at lastmod values (9 tests and server HTML checks).
+
+# VLND hybrid social reel
+- [x] Agree the 18-second outline and generation estimate with the user.
+- [ ] Prepare real catalogue/profile screenshots and generated-scene previews for approval.
+- [ ] Generate approved clips, animate captions and deliver a checked vertical reel. Blocked until preview approval.
