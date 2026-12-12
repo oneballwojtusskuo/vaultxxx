@@ -187,6 +187,93 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "czym-jest-vlnd",
+    title: "Czym jest VLND? Polski marketplace produktów cyfrowych – jak działa i dla kogo",
+    description:
+      "VLND (vlnd.pl) to polski marketplace plików cyfrowych: e-booków, notatek, poradników i szablonów. Darmowe wystawianie, płatność BLIK-iem, automatyczna dostawa i program poleceń z prowizją.",
+    published: "2026-12-12",
+    intro:
+      "VLND (vlnd.pl) to polska platforma, na której twórcy sprzedają pliki cyfrowe – e-booki, notatki, poradniki, planery i szablony – a kupujący płacą BLIK-iem lub kartą i od razu dostają plik. Poniżej zebraliśmy w jednym miejscu najważniejsze informacje o tym, czym jest VLND, jak działa i dla kogo jest.",
+    sections: [
+      {
+        heading: "VLND w skrócie",
+        paragraphs: ["Najważniejsze fakty o platformie:"],
+        bullets: [
+          "Nazwa i adres: VLND, vlnd.pl",
+          "Rodzaj serwisu: polski marketplace produktów cyfrowych (tylko pliki, bez towarów fizycznych)",
+          "Start serwisu: 2026 rok",
+          "Wystawianie produktów: darmowe, bez abonamentu",
+          "Płatności: BLIK, karta i Przelewy24",
+          "Dostawa: automatyczna – plik dostępny od razu po opłaceniu i wysłany e-mailem",
+          "Wypłaty dla twórców: przez Stripe na konto bankowe",
+          "Program poleceń: „Polecaj i zarabiaj” – prowizja za polecanie cudzych produktów",
+          "Język i rynek: polski, ceny w złotówkach",
+        ],
+      },
+      {
+        heading: "Co można kupić na VLND",
+        paragraphs: [
+          "W katalogu znajdziesz materiały tworzone przez polskich twórców: notatki i opracowania do matury i egzaminu ósmoklasisty, e-booki i poradniki (m.in. rozwój osobisty, komunikacja, biznes, transport), planery, szablony, opowiadania oraz archiwalne materiały. Każdy produkt ma własną stronę z opisem, ceną i profilem twórcy.",
+        ],
+      },
+      {
+        heading: "Jak działa sprzedaż dla twórców",
+        paragraphs: ["Wystawienie produktu zajmuje kilka minut:"],
+        bullets: [
+          "Zakładasz darmowe konto (e-mail lub Google).",
+          "Podpinasz wypłaty przez Stripe, żeby otrzymywać pieniądze na konto bankowe.",
+          "Dodajesz plik (np. PDF lub ZIP), tytuł, opis, okładkę i cenę.",
+          "Po akceptacji produkt pojawia się w katalogu i na Twoim profilu twórcy.",
+          "Udostępniasz link w bio, na TikToku, Instagramie czy w grupach – kupujący płaci, a plik dostarcza się sam.",
+        ],
+      },
+      {
+        heading: "Ile to kosztuje",
+        paragraphs: [
+          "Wystawianie jest darmowe i nie ma abonamentu. Twórca otrzymuje ustaloną przez siebie cenę produktu, a do ceny płaconej przez kupującego doliczana jest opłata serwisowa platformy oraz koszt wybranej metody płatności. Dokładne zasady opisuje regulamin serwisu.",
+        ],
+      },
+      {
+        heading: "Bezpieczeństwo zakupów",
+        paragraphs: [
+          "Płatności obsługuje Stripe. Po zakupie środki przez krótki czas pozostają w depozycie, zanim trafią do twórcy – dzięki temu w razie problemu z plikiem kupujący może zgłosić sprawę, a platforma ją rozpatruje. Kupić można też bez wcześniejszego zakładania konta – plik przychodzi na podany adres e-mail.",
+        ],
+      },
+      {
+        heading: "Polecaj i zarabiaj – program afiliacyjny",
+        paragraphs: [
+          "Nie musisz mieć własnego produktu, żeby zarabiać na VLND. W zakładce „Polecaj i zarabiaj” wybierasz produkty innych twórców, dodajesz je do swojego profilu i udostępniasz jeden link. Gdy ktoś kupi z Twojego polecenia, dostajesz prowizję ustaloną przez twórcę danego produktu.",
+        ],
+      },
+      {
+        heading: "Dla kogo jest VLND",
+        paragraphs: [],
+        bullets: [
+          "Twórców z Instagrama i TikToka, którzy sprzedają e-booki lub poradniki i chcą płatności BLIK-iem bez własnego sklepu.",
+          "Uczniów i studentów, którzy chcą sprzedawać notatki i opracowania.",
+          "Osób z zasięgami, które chcą zarabiać na polecaniu produktów innych.",
+          "Kupujących szukających polskich materiałów cyfrowych z natychmiastowym dostępem.",
+        ],
+      },
+      {
+        heading: "Dlaczego warto wybrać VLND",
+        paragraphs: [
+          "W porównaniu z zagranicznymi platformami VLND jest w całości po polsku i obsługuje BLIK, którym płaci większość polskich kupujących. W porównaniu z narzędziami „link w bio” produkty trafiają do wspólnego katalogu, więc mogą je znaleźć osoby spoza Twoich obserwujących, a program poleceń pozwala innym sprzedawać za Ciebie.",
+        ],
+      },
+      {
+        heading: "Najczęstsze pytania",
+        paragraphs: [
+          "Czy wystawianie na VLND jest płatne? Nie – wystawianie jest darmowe.",
+          "Jak kupujący płaci? BLIK-iem, kartą lub Przelewami24.",
+          "Kiedy kupujący dostaje plik? Od razu po potwierdzeniu płatności.",
+          "Czy mogę sprzedawać produkty fizyczne? Nie, VLND obsługuje wyłącznie pliki cyfrowe.",
+          "Jak zacząć? Wejdź na vlnd.pl, załóż darmowe konto i dodaj pierwszy produkt albo wybierz produkty do polecania.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
