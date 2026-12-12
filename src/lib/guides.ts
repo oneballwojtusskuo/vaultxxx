@@ -75,6 +75,118 @@ export const GUIDES: Guide[] = [
       },
     ],
   },
+  {
+    slug: "zarabianie-na-polecaniu-produktow-cyfrowych",
+    title: "Zarabianie na polecaniu produktów cyfrowych – poradnik afiliacji dla początkujących",
+    description:
+      "Jak zarabiać na poleceniach bez własnego produktu? Poradnik afiliacji krok po kroku: wybór produktów, link polecający, gdzie go udostępniać na TikToku, Instagramie i Facebooku oraz najczęstsze błędy.",
+    published: "2026-12-12",
+    intro:
+      "Nie masz własnego e-booka ani kursu, ale masz konto na TikToku, Instagramie, Facebooku albo po prostu znajomych, którzy szukają materiałów do nauki czy poradników? Możesz zarabiać na polecaniu cudzych produktów cyfrowych. To tzw. marketing afiliacyjny – twórca płaci Ci prowizję od każdej sprzedaży, która przyszła z Twojego linku. W tym poradniku wyjaśniamy, jak to działa, od czego zacząć i jak robić to uczciwie, żeby ludzie faktycznie kupowali.",
+    sections: [
+      {
+        heading: "Czym jest afiliacja i dlaczego produkty cyfrowe są do niej idealne",
+        paragraphs: [
+          "Afiliacja (program partnerski, program poleceń) to układ, w którym polecasz cudzy produkt, a za każdą sprzedaż z Twojego polecenia dostajesz procent od ceny. Nie musisz niczego tworzyć, wysyłać ani obsługiwać klientów – Twoją rolą jest dotarcie do osób, którym dany produkt się przyda.",
+          "Produkty cyfrowe – e-booki, notatki, planery, szablony, poradniki PDF – nadają się do tego szczególnie dobrze. Kupujący dostaje plik od razu po zapłacie, nie ma kosztów wysyłki ani zwrotów z powodu uszkodzeń w transporcie, a twórca może zaoferować wyższą prowizję niż w przypadku produktów fizycznych.",
+        ],
+      },
+      {
+        heading: "Dla kogo jest zarabianie na polecaniu",
+        paragraphs: ["Afiliacja sprawdza się najlepiej, gdy masz już jakiekolwiek miejsce, w którym ludzie Cię słuchają. Nie musi to być duże konto:"],
+        bullets: [
+          "Uczniowie i studenci – polecanie notatek i opracowań na grupach klasowych, roku czy w społecznościach maturalnych.",
+          "Twórcy na TikToku i Instagramie z niszowym kontem (nauka, samorozwój, biznes, motoryzacja, rodzicielstwo).",
+          "Administratorzy grup i stron na Facebooku, kanałów na Discordzie lub Telegramie.",
+          "Osoby prowadzące bloga, newsletter albo kanał na YouTube.",
+          "Twórcy, którzy sprzedają własne produkty i chcą uzupełnić ofertę o materiały innych autorów z tej samej tematyki.",
+        ],
+      },
+      {
+        heading: "Jak działa polecanie na VLND krok po kroku",
+        paragraphs: [
+          "Na VLND każdy twórca może włączyć prowizję dla polecających i sam ustala jej wysokość przy swoim produkcie. Ty wybierasz, co chcesz polecać, i dostajesz link powiązany z Twoim kontem.",
+        ],
+        bullets: [
+          "1. Załóż darmowe konto na vlnd.pl.",
+          "2. Wejdź w zakładkę „Polecaj i zarabiaj” i przejrzyj produkty, przy których twórcy oferują prowizję.",
+          "3. Dodaj wybrane produkty do swojego profilu – możesz wybrać kilka z jednej tematyki.",
+          "4. Udostępniaj link do konkretnego produktu albo jeden link do swojego profilu, na którym widać wszystkie polecane materiały.",
+          "5. Gdy ktoś kupi z Twojego linku, prowizja jest naliczana automatycznie. Kupujący płaci normalnie, np. BLIK-iem, i od razu dostaje plik.",
+        ],
+      },
+      {
+        heading: "Jak wybrać produkty, które naprawdę będą się sprzedawać",
+        paragraphs: [
+          "Najczęstszy błąd początkujących to polecanie wszystkiego naraz. Lepiej wybrać kilka produktów, które pasują do Ciebie i Twoich odbiorców. Zwróć uwagę na:",
+        ],
+        bullets: [
+          "Dopasowanie do tematyki konta – jeśli mówisz o nauce, polecaj notatki i planery, a nie poradniki motoryzacyjne.",
+          "Konkretny problem, który produkt rozwiązuje – „notatki z WOS-u do matury” sprzedają się łatwiej niż ogólny „e-book o sukcesie”.",
+          "Jakość okładki i opisu – ludzie oceniają produkt w kilka sekund. Dobra okładka i jasny opis zwiększają szansę na zakup.",
+          "Cena – tańsze materiały kupuje się pod wpływem impulsu, droższe wymagają więcej zaufania i lepszego uzasadnienia.",
+          "Wysokość prowizji – ważna, ale nie najważniejsza. Wyższy procent od produktu, którego nikt nie kupi, da mniej niż niższy od bestsellera.",
+        ],
+      },
+      {
+        heading: "Gdzie udostępniać link polecający",
+        paragraphs: [
+          "Link sam się nie sprzeda – trzeba go pokazać ludziom we właściwym momencie. Oto miejsca, które działają najlepiej:",
+        ],
+        bullets: [
+          "Link w bio na Instagramie i TikToku – najlepiej link do Twojego profilu na VLND, żeby jeden adres prowadził do wszystkich poleceń.",
+          "Krótkie filmy i rolki – pokaż, co jest w środku pliku, jak go używasz albo jaki problem Ci rozwiązał.",
+          "Relacje (stories) – szybkie polecenie z naklejką z linkiem działa dobrze przy nowych produktach.",
+          "Grupy na Facebooku i Discordzie – tam, gdzie regulamin grupy na to pozwala. Odpowiadaj na konkretne pytania zamiast wrzucać sam link.",
+          "Wiadomości prywatne do znajomych, którzy realnie szukają takiego materiału – bez masowego spamowania.",
+          "Opis pod filmem na YouTube, wpis na blogu lub newsletter.",
+        ],
+      },
+      {
+        heading: "Jak polecać, żeby ludzie kupowali – praktyczne wskazówki",
+        paragraphs: [
+          "Ludzie kupują od osób, którym ufają. Dlatego najlepiej sprawdza się polecanie szczere i konkretne, a nie nachalna reklama.",
+        ],
+        bullets: [
+          "Mów, dla kogo jest produkt i co konkretnie daje, np. „ułożone zagadnienia z WOS-u, które oszczędzą Ci kilka wieczorów”.",
+          "Pokazuj fragmenty, podgląd albo efekty zamiast samych zachwytów.",
+          "Publikuj regularnie – jeden post rzadko przynosi sprzedaż, seria kilku materiałów działa znacznie lepiej.",
+          "Wykorzystuj sezon: przed maturami, sesją, egzaminem ósmoklasisty czy nowym rokiem ludzie częściej szukają materiałów.",
+          "Odpowiadaj na komentarze i pytania – często to właśnie rozmowa przekonuje do zakupu.",
+        ],
+      },
+      {
+        heading: "Najczęstsze błędy w afiliacji",
+        paragraphs: ["Tych rzeczy lepiej unikać, jeśli chcesz zarabiać dłużej niż przez tydzień:"],
+        bullets: [
+          "Spamowanie tym samym linkiem w dziesiątkach grup – kończy się usunięciem postów albo blokadą konta.",
+          "Obiecywanie rzeczy, których produkt nie daje – rozczarowany kupujący więcej Ci nie zaufa.",
+          "Polecanie produktów, których nawet nie przejrzałeś.",
+          "Ukrywanie, że link jest polecający – lepiej uczciwie napisać, że dostajesz prowizję. Na wielu platformach treści reklamowe trzeba oznaczać.",
+          "Poddawanie się po pierwszym poście bez sprzedaży.",
+        ],
+      },
+      {
+        heading: "Ile można zarobić na polecaniu",
+        paragraphs: [
+          "Nie ma jednej odpowiedzi – zarobek zależy od liczby osób, do których docierasz, dopasowania produktów i wysokości prowizji ustawionej przez twórcę. Na początku to zwykle drobne kwoty, które rosną razem z zasięgiem i zaufaniem odbiorców. Prosty rachunek: prowizja 20% od pliku za 30 zł to 6 zł od każdej sprzedaży, więc 50 sprzedaży w miesiącu daje 300 zł – bez tworzenia własnego produktu.",
+          "Traktuj to jako dodatkowy dochód, który możesz rozwijać krok po kroku, a nie sposób na szybkie bogactwo.",
+        ],
+      },
+      {
+        heading: "Czy trzeba mieć firmę, żeby zarabiać na poleceniach",
+        paragraphs: [
+          "Przy niewielkich, okazjonalnych kwotach wiele osób zaczyna bez zakładania działalności, ale zasady podatkowe zależą od Twojej sytuacji, wysokości dochodu i tego, czy działasz regularnie. Jeśli zarobki zaczną rosnąć, sprawdź aktualne przepisy lub skonsultuj się z księgową. Osoby niepełnoletnie powinny ustalić to także z rodzicem lub opiekunem.",
+        ],
+      },
+      {
+        heading: "Podsumowanie",
+        paragraphs: [
+          "Zarabianie na polecaniu produktów cyfrowych to jeden z najprostszych sposobów, żeby zacząć zarabiać w internecie bez własnego produktu. Wybierz kilka materiałów pasujących do Twoich odbiorców, dodaj je do profilu na VLND, udostępniaj jeden link i polecaj szczerze. Konto jest darmowe – możesz zacząć jeszcze dziś w zakładce „Polecaj i zarabiaj”.",
+        ],
+      },
+    ],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {
