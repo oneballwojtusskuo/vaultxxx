@@ -3,6 +3,7 @@ import { getRouterInstance } from "@tanstack/react-start";
 import { listPublishedProductsForSitemap } from "@/lib/seo.functions";
 import { sitemapStaticPaths, sitemapXML, type SitemapEntry } from "@/lib/sitemap";
 import { productUrlKey } from "@/lib/product-links";
+import { GUIDES } from "@/lib/guides";
 
 const DEFAULT_BASE_URL = "https://vlnd.lovable.app";
 const ALLOWED_HOSTS = new Set(["vlnd.lovable.app", "vlnd.pl", "www.vlnd.pl"]);
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const baseUrl = ALLOWED_HOSTS.has(host) ? `https://${host}` : DEFAULT_BASE_URL;
         const router = await getRouterInstance();
         const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
+        for (const g of GUIDES) entries.push({ path: `/poradniki/${g.slug}` });
         try {
           const products = await listPublishedProductsForSitemap();
           for (const p of products) entries.push({ path: `/product/${productUrlKey(p)}`, lastmod: p.updated_at });

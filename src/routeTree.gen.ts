@@ -31,6 +31,8 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as MessagesIndexRouteImport } from './routes/messages.index'
 import { Route as MessagesUserIdRouteImport } from './routes/messages.$userId'
 import { Route as PIdRouteImport } from './routes/p.$id'
+import { Route as PoradnikiIndexRouteImport } from './routes/poradniki.index'
+import { Route as PoradnikiSlugRouteImport } from './routes/poradniki.$slug'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
 import { Route as SporyTransactionIdRouteImport } from './routes/spory.$transactionId'
 import { Route as UUsernameRouteImport } from './routes/u.$username'
@@ -149,6 +151,16 @@ const PIdRoute = PIdRouteImport.update({
   path: '/p/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoradnikiIndexRoute = PoradnikiIndexRouteImport.update({
+  id: '/poradniki/',
+  path: '/poradniki/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoradnikiSlugRoute = PoradnikiSlugRouteImport.update({
+  id: '/poradniki/$slug',
+  path: '/poradniki/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
@@ -209,10 +221,12 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/messages/$userId': typeof MessagesUserIdRoute
   '/p/$id': typeof PIdRoute
+  '/poradniki/$slug': typeof PoradnikiSlugRoute
   '/product/$id': typeof ProductIdRoute
   '/spory/$transactionId': typeof SporyTransactionIdRoute
   '/u/$username': typeof UUsernameRoute
   '/messages/': typeof MessagesIndexRoute
+  '/poradniki/': typeof PoradnikiIndexRoute
   '/api/public/escrow/process': typeof ApiPublicEscrowProcessRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -240,10 +254,12 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/messages/$userId': typeof MessagesUserIdRoute
   '/p/$id': typeof PIdRoute
+  '/poradniki/$slug': typeof PoradnikiSlugRoute
   '/product/$id': typeof ProductIdRoute
   '/spory/$transactionId': typeof SporyTransactionIdRoute
   '/u/$username': typeof UUsernameRoute
   '/messages': typeof MessagesIndexRoute
+  '/poradniki': typeof PoradnikiIndexRoute
   '/api/public/escrow/process': typeof ApiPublicEscrowProcessRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -272,10 +288,12 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/messages/$userId': typeof MessagesUserIdRoute
   '/p/$id': typeof PIdRoute
+  '/poradniki/$slug': typeof PoradnikiSlugRoute
   '/product/$id': typeof ProductIdRoute
   '/spory/$transactionId': typeof SporyTransactionIdRoute
   '/u/$username': typeof UUsernameRoute
   '/messages/': typeof MessagesIndexRoute
+  '/poradniki/': typeof PoradnikiIndexRoute
   '/api/public/escrow/process': typeof ApiPublicEscrowProcessRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -305,10 +323,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/messages/$userId'
     | '/p/$id'
+    | '/poradniki/$slug'
     | '/product/$id'
     | '/spory/$transactionId'
     | '/u/$username'
     | '/messages/'
+    | '/poradniki/'
     | '/api/public/escrow/process'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
@@ -336,10 +356,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/messages/$userId'
     | '/p/$id'
+    | '/poradniki/$slug'
     | '/product/$id'
     | '/spory/$transactionId'
     | '/u/$username'
     | '/messages'
+    | '/poradniki'
     | '/api/public/escrow/process'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
@@ -367,10 +389,12 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/messages/$userId'
     | '/p/$id'
+    | '/poradniki/$slug'
     | '/product/$id'
     | '/spory/$transactionId'
     | '/u/$username'
     | '/messages/'
+    | '/poradniki/'
     | '/api/public/escrow/process'
     | '/api/public/payments/webhook'
     | '/lovable/email/transactional/preview'
@@ -399,10 +423,12 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   MessagesUserIdRoute: typeof MessagesUserIdRoute
   PIdRoute: typeof PIdRoute
+  PoradnikiSlugRoute: typeof PoradnikiSlugRoute
   ProductIdRoute: typeof ProductIdRoute
   SporyTransactionIdRoute: typeof SporyTransactionIdRoute
   UUsernameRoute: typeof UUsernameRoute
   MessagesIndexRoute: typeof MessagesIndexRoute
+  PoradnikiIndexRoute: typeof PoradnikiIndexRoute
   ApiPublicEscrowProcessRoute: typeof ApiPublicEscrowProcessRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -565,6 +591,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/poradniki/': {
+      id: '/poradniki/'
+      path: '/poradniki'
+      fullPath: '/poradniki/'
+      preLoaderRoute: typeof PoradnikiIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/poradniki/$slug': {
+      id: '/poradniki/$slug'
+      path: '/poradniki/$slug'
+      fullPath: '/poradniki/$slug'
+      preLoaderRoute: typeof PoradnikiSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
@@ -639,10 +679,12 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   MessagesUserIdRoute: MessagesUserIdRoute,
   PIdRoute: PIdRoute,
+  PoradnikiSlugRoute: PoradnikiSlugRoute,
   ProductIdRoute: ProductIdRoute,
   SporyTransactionIdRoute: SporyTransactionIdRoute,
   UUsernameRoute: UUsernameRoute,
   MessagesIndexRoute: MessagesIndexRoute,
+  PoradnikiIndexRoute: PoradnikiIndexRoute,
   ApiPublicEscrowProcessRoute: ApiPublicEscrowProcessRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,

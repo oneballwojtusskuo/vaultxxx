@@ -21,6 +21,12 @@ export function SiteFooter() {
               Polecaj i zarabiaj
             </Link>
             <Link
+              to="/poradniki"
+              className="text-xs text-foreground/75 hover:text-foreground transition-colors"
+            >
+              Poradniki
+            </Link>
+            <Link
               to="/help"
               className="text-xs text-foreground/75 hover:text-foreground transition-colors"
             >
