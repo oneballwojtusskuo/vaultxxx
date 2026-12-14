@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase-browser";
 import { z } from "zod";
+import { rankProductsForDiscovery } from "@/lib/catalogue-ranking";
 
 const searchSchema = z.object({
   category: z.string().optional(),
@@ -107,7 +108,7 @@ function Browse() {
           return !normalized || normalized.split(/\s+/).every((token) => haystack.includes(token));
         });
       }
-      return (rows ?? []).map((r: any) => ({
+      const normalizedRows = (rows ?? []).map((r: any) => ({
         id: r.id,
         slug: r.slug,
         title: r.title,
@@ -127,6 +128,19 @@ function Browse() {
             }
           : null,
       }));
+
+      if (sp.q || (sp.sort ?? "relevance") !== "relevance") return normalizedRows;
+
+      const sellerIds = [...new Set<string>(normalizedRows.map((r: any) => r.seller_id as string).filter(Boolean))];
+      const { data: sellers } = sellerIds.length
+        ? await supabase.from("public_creator_profiles").select("id,username").in("id", sellerIds)
+        : { data: [] };
+      const usernameBySeller = new Map((sellers ?? []).map((seller) => [seller.id, seller.username]));
+
+      return rankProductsForDiscovery(normalizedRows.map((r: any) => ({
+        ...r,
+        seller_username: usernameBySeller.get(r.seller_id) ?? null,
+      })));
     },
   });
 
