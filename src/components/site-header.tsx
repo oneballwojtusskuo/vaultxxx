@@ -283,6 +283,14 @@ export function SiteHeader() {
           )}
         </div>
       </div>
+      <nav className="md:hidden border-t border-border overflow-x-auto">
+        <div className="flex items-center gap-1 px-3 py-1.5 whitespace-nowrap">
+          <Link to="/browse" className="px-3 py-1.5 text-sm font-medium text-foreground/85">Odkrywaj</Link>
+          <Link to="/polecaj-i-zarabiaj" className="px-3 py-1.5 text-sm font-semibold text-primary">Polecaj i zarabiaj</Link>
+          <Link to="/sell" className="px-3 py-1.5 text-sm font-medium text-foreground/85">Sprzedawaj</Link>
+          <Link to="/exchanges" className="px-3 py-1.5 text-sm font-medium text-foreground/85">Wymiany</Link>
+        </div>
+      </nav>
     </header>
   );
 }
