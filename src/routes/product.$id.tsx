@@ -740,7 +740,7 @@ function ProductPage() {
                     price={Number(p.price)}
                   />
                 )}
-                {user && !isOwner && isPublished && (
+                {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
                   <PickButton userId={user.id} productId={p.id} />
                 )}
 
