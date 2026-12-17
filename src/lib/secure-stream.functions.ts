@@ -103,6 +103,14 @@ export const getSecureStreamUrl = createServerFn({ method: "POST" })
       throw new Response("Could not sign URL", { status: 500 });
     }
 
+    // Buyers save a single file through our own address, which forces "save" instead of "open".
+    let saveUrl: string | null = null;
+    const linkSecret = process.env["DOWNLOAD_LINK_SECRET"];
+    if (buyerTransactionId && linkSecret && filePaths.length === 1) {
+      const { createDownloadToken } = await import("@/lib/download-token");
+      saveUrl = `/api/public/download?t=${encodeURIComponent(await createDownloadToken(linkSecret, buyerTransactionId))}`;
+    }
+
     await writeAuditLog(supabaseAdmin, {
       transactionId: buyerTransactionId,
       userId,
@@ -117,6 +125,7 @@ export const getSecureStreamUrl = createServerFn({ method: "POST" })
       downloadUrl: dlSigned.signedUrl,
       downloadName,
       downloads,
+      saveUrl,
       expiresAt: Date.now() + 60 * 60 * 1000,
       title: product.title,
     };

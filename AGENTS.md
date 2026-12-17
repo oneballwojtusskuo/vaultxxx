@@ -20,3 +20,4 @@
 - Product page purchase uses a clickwrap notice next to the pay button instead of consent checkboxes; the server still receives explicit withdrawal-waiver and age flags, so keep that notice text intact when restyling.
 - Search articles live in src/lib/guides.ts and render via /poradniki routes; sitemap.xml adds guide paths explicitly because the $slug route is dynamic.
 - Keep mobile header navigation in the existing account dropdown rather than a secondary horizontal strip; retain desktop navigation to avoid crowding phone screens.
+- Purchased files are streamed from the same-origin token download route as generic attachments (download-delivery helper) so browsers save rather than preview them; in-app browsers keep the signed-link redirect because they cannot save files.

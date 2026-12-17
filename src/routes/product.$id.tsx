@@ -1201,7 +1201,7 @@ function SecureStreamPlayer({
       });
 
       if (validFiles.length === 1) {
-        const href = validFiles[0].url.toString();
+        const href = access.saveUrl ?? validFiles[0].url.toString();
         triggerSave(href, validFiles[0].name);
         setDlLink({ href, name: validFiles[0].name });
         setDlState("started");
