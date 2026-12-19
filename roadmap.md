@@ -71,3 +71,8 @@
 - [x] Agree the 18-second outline and generation estimate with the user.
 - [x] Prepare real catalogue/profile screenshots and generated-scene previews; user approved the look and continuation.
 - [ ] Generate approved clips, animate captions and deliver a checked vertical reel.
+
+# Uncropped covers and optional manual cropping
+- [x] Show full covers in catalogue, product pages and product thumbnails.
+- [x] Add optional crop with drag, zoom, proportions, cancel and original restoration to listing creation/editing.
+- [x] Verify crop export, drag/zoom, cancellation and original restoration on a test account; check actual guide covers on mobile/desktop.

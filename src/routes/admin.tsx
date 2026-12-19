@@ -209,7 +209,7 @@ function AdminPage() {
                           <img
                             src={p.preview_url}
                             alt={p.title}
-                            className="w-full md:w-48 h-32 object-cover rounded-lg border border-border/40"
+                            className="w-full md:w-48 h-32 object-contain rounded-lg border border-border/40"
                           />
                         ) : (
                           <div className="w-full md:w-48 h-32 rounded-lg border border-border/40 bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">

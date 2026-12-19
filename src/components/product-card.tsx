@@ -29,7 +29,7 @@ export function ProductCard({ p, refId }: { p: ProductCardData; refId?: string }
           <img
             src={p.preview_url}
             alt={p.title}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-contain"
             loading="lazy"
           />
         ) : (

@@ -132,7 +132,7 @@ export function LaunchOffer() {
                         className="mt-4 flex items-center gap-3 border-t border-border pt-3 text-sm text-muted-foreground hover:text-foreground"
                       >
                         {award.product.preview_url && (
-                          <img src={award.product.preview_url} alt="" className="h-10 w-10 rounded-md object-cover" loading="lazy" />
+                          <img src={award.product.preview_url} alt="" className="h-10 w-10 rounded-md object-contain" loading="lazy" />
                         )}
                         <span className="line-clamp-2">{award.product.title}</span>
                       </Link>

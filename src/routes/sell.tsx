@@ -7,6 +7,7 @@ import { getEditableListing, updateOwnListing } from "@/lib/listing-edit.functio
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Input } from "@/components/ui/input";
+import { CoverEditor } from "@/components/cover-editor";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -730,11 +731,12 @@ function Sell() {
             </div>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="flex items-center gap-2">
+                <Label htmlFor="product-cover" className="flex items-center gap-2">
                   <Upload className="h-4 w-4" /> Okładka (obraz){" "}
                   <span className="text-destructive">*</span>
                 </Label>
                 <Input
+                  id="product-cover"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => {
@@ -750,7 +752,7 @@ function Sell() {
                     setPreviewFile(f);
                   }}
                 />
-                {existing?.preview_url && !previewFile && <img src={existing.preview_url} alt="Obecna okładka" className="h-24 w-24 rounded-md object-cover" />}
+                <CoverEditor file={previewFile} existingUrl={existing?.preview_url} onChange={setPreviewFile} />
                 {previewFile && (
                   <p className="text-xs text-muted-foreground truncate">✓ {previewFile.name}</p>
                 )}
