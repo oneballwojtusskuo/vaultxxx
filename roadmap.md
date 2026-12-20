@@ -76,3 +76,8 @@
 - [x] Show full covers in catalogue, product pages and product thumbnails.
 - [x] Add optional crop with drag, zoom, proportions, cancel and original restoration to listing creation/editing.
 - [x] Verify crop export, drag/zoom, cancellation and original restoration on a test account; check actual guide covers on mobile/desktop.
+
+# Clear catalogue prices and aligned covers
+- [x] Show one buyer-inclusive price, honestly marked “od” where payment methods differ, without changing charges.
+- [x] Use neutral cover backgrounds, full covers, subtle shadows and aligned card text.
+- [x] Verify pricing tests and desktop/mobile catalogue presentation (9 passing pricing tests and browser checks).

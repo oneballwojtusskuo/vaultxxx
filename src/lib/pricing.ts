@@ -36,6 +36,13 @@ export function minBuyerPriceOf(sellerNet: number | string): number {
   return Math.min(...PAYMENT_METHODS.map((m) => buyerPriceOf(sellerNet, m)));
 }
 
+/** Buyer-inclusive catalogue price; non-PLN checkout supports card only. */
+export function catalogueBuyerPriceOf(sellerNet: number | string, currency: string): number {
+  return currency.toUpperCase() === "PLN"
+    ? minBuyerPriceOf(sellerNet)
+    : buyerPriceOf(sellerNet, "card");
+}
+
 export function formatPrice(amount: number | string, currency = "PLN"): string {
   const n = Number(amount) || 0;
   return `${n.toFixed(2).replace(".", ",")} ${currency}`;

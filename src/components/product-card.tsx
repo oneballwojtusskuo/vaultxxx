@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Download, Repeat2, FileText } from "lucide-react";
 import { LikeButton } from "@/components/like-button";
-import { minBuyerPriceOf, formatPrice } from "@/lib/pricing";
+import { catalogueBuyerPriceOf, formatPrice } from "@/lib/pricing";
 import { productUrlKey } from "@/lib/product-links";
 
 export interface ProductCardData {
@@ -22,14 +22,14 @@ export function ProductCard({ p, refId }: { p: ProductCardData; refId?: string }
       to="/product/$id"
       params={{ id: productUrlKey(p) }}
       search={(refId ? { ref: refId } : {}) as never}
-      className="group relative block min-w-0 overflow-hidden rounded-lg bg-card border border-border shadow-soft transition-shadow hover:shadow-elevated"
+      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-lg bg-card border border-border shadow-soft transition-shadow hover:shadow-elevated"
     >
-      <div className="aspect-[4/3] overflow-hidden bg-muted">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-border/60 bg-background p-3 sm:p-4">
         {p.preview_url ? (
           <img
             src={p.preview_url}
             alt={p.title}
-            className="h-full w-full object-contain"
+            className="max-h-full max-w-full object-contain drop-shadow-sm"
             loading="lazy"
           />
         ) : (
@@ -44,26 +44,19 @@ export function ProductCard({ p, refId }: { p: ProductCardData; refId?: string }
           <LikeButton productId={p.id} sellerId={(p as any).seller_id ?? null} variant="icon" />
         </div>
       </div>
-      <div className="p-4">
-        {p.category && (
-          <span className="text-xs text-muted-foreground">
-            {p.category.name}
-          </span>
-        )}
-        <h3 className="mt-2 min-h-12 font-display text-base font-semibold line-clamp-2 leading-6">{p.title}</h3>
-        <div className="mt-3 flex flex-wrap gap-2 items-center justify-between">
-          <span className="text-lg font-bold text-foreground">
-            {Number(p.price) === 0 ? "Bezpłatny" : formatPrice(p.price, p.currency)}
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <span className="block h-4 truncate text-xs leading-4 text-muted-foreground">
+          {p.category?.name ?? "Produkt cyfrowy"}
+        </span>
+        <h3 className="mt-2 h-12 font-display text-base font-semibold line-clamp-2 leading-6">{p.title}</h3>
+        <div className="mt-auto flex flex-wrap gap-2 items-center justify-between pt-3">
+          <span className="text-base font-bold tabular-nums text-foreground sm:text-lg" title={Number(p.price) > 0 ? "Cena zawiera opłatę serwisową i płatniczą. Ostateczna kwota zależy od wybranej metody płatności." : undefined}>
+            {Number(p.price) === 0 ? "Bezpłatny" : `${p.currency.toUpperCase() === "PLN" ? "od " : ""}${formatPrice(catalogueBuyerPriceOf(p.price, p.currency), p.currency)}`}
           </span>
           <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Download className="h-3 w-3" /> {p.downloads_count}
           </span>
         </div>
-        {Number(p.price) > 0 && (
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
-            od ~{formatPrice(minBuyerPriceOf(p.price), p.currency)} z opłatą transakcyjną
-          </p>
-        )}
       </div>
     </Link>
   );
