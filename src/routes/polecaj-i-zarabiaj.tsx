@@ -109,7 +109,7 @@ function Page() {
               <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4 sm:flex sm:items-center">
                 <Link to="/product/$id" params={{ id: productUrlKey(p) }} className="flex min-w-0 flex-1 items-center gap-3">
                   <div className="h-12 w-16 shrink-0 overflow-hidden rounded bg-muted">
-                    {p.preview_url && <img src={p.preview_url} alt="" loading="lazy" className="h-full w-full object-contain" />}
+                    {p.preview_url && <img src={p.preview_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-medium">{p.title}</p>

@@ -241,7 +241,7 @@ function Mini({ p, label }: { p: any; label: string }) {
     >
       <div className="h-12 w-12 rounded-md overflow-hidden bg-muted shrink-0">
         {p?.preview_url ? (
-          <img src={p.preview_url} alt="" className="w-full h-full object-contain" />
+          <img src={p.preview_url} alt="" className="w-full h-full object-cover" />
         ) : (
           <div className="w-full h-full bg-gradient-primary opacity-40" />
         )}

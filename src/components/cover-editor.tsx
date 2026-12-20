@@ -43,7 +43,7 @@ export function CoverEditor({ file, existingUrl, onChange }: {
   }, [file, existingUrl]);
   useEffect(() => () => { if (source.current.startsWith("blob:")) URL.revokeObjectURL(source.current); }, []);
 
-  if (!preview) return <p className="text-xs text-muted-foreground">Dowolne proporcje — pokażemy całą okładkę. Kadrowanie jest opcjonalne.</p>;
+  if (!preview) return <p className="text-xs text-muted-foreground">Okładka wypełni kadr 4:3. Możesz opcjonalnie przyciąć ją ręcznie.</p>;
 
   async function save() {
     if (!area || saving) return;
@@ -61,7 +61,7 @@ export function CoverEditor({ file, existingUrl, onChange }: {
 
   return <div className="space-y-2">
     <div className="aspect-[4/3] overflow-hidden rounded-lg border bg-muted">
-      <img src={preview} alt="Podgląd okładki" className="h-full w-full object-contain" />
+      <img src={preview} alt="Podgląd okładki" className="h-full w-full object-cover" />
     </div>
     <div className="flex flex-wrap gap-2">
       <Button type="button" variant="outline" size="sm" onClick={() => { setCrop({ x: 0, y: 0 }); setZoom(1); setArea(null); setOpen(true); }}>Przytnij okładkę</Button>
@@ -71,7 +71,7 @@ export function CoverEditor({ file, existingUrl, onChange }: {
         setChanged(false);
       }}>Przywróć oryginał</Button>}
     </div>
-    <p className="text-xs text-muted-foreground">Bez kadrowania okładka będzie widoczna w całości, niezależnie od proporcji.</p>
+    <p className="text-xs text-muted-foreground">Tak okładka będzie wyglądać w katalogu. Brzegi mogą zostać przycięte — wybierz „Przytnij okładkę”, aby ustawić kadr. Proporcje 4:3 pasują do katalogu.</p>
     <Dialog open={open} onOpenChange={(value) => { if (!saving) setOpen(value); }}>
       <DialogContent className="max-w-xl max-h-[95dvh] overflow-y-auto">
         <DialogTitle>Przytnij okładkę</DialogTitle>

@@ -483,7 +483,7 @@ function ProductPage() {
             <div className="space-y-4 lg:col-span-7">
               <div className="rounded-2xl overflow-hidden bg-gradient-surface border border-border/40 aspect-[4/3]">
                 {p.preview_url ? (
-                  <img src={p.preview_url} alt={p.title} fetchPriority="high" className="w-full h-full object-contain" />
+                  <img src={p.preview_url} alt={p.title} fetchPriority="high" className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full bg-gradient-primary opacity-30" />
                 )}

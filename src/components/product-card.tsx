@@ -24,12 +24,12 @@ export function ProductCard({ p, refId }: { p: ProductCardData; refId?: string }
       search={(refId ? { ref: refId } : {}) as never}
       className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-lg bg-card border border-border shadow-soft transition-shadow hover:shadow-elevated"
     >
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-border/60 bg-background p-3 sm:p-4">
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {p.preview_url ? (
           <img
             src={p.preview_url}
             alt={p.title}
-            className="max-h-full max-w-full object-contain drop-shadow-sm"
+            className="h-full w-full object-cover"
             loading="lazy"
           />
         ) : (

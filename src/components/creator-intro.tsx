@@ -55,7 +55,7 @@ export function CreatorSteps({ guide }: { guide?: ProductCardData }) {
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs leading-relaxed text-muted-foreground"><p>Opłaty serwisowe i płatnicze są doliczane kupującemu.</p><Link to="/help" className="font-medium text-primary underline underline-offset-4">Sprawdź zasady sprzedaży</Link></div>
         {guide && <div className="mt-12 flex flex-col justify-between gap-5 border-t border-border pt-8 sm:flex-row sm:items-center">
           <div className="flex items-start gap-4">
-            {guide.preview_url ? <img src={guide.preview_url} alt="Okładka przewodnika sprzedaży vlnd" className="h-24 w-18 shrink-0 rounded-sm object-contain" loading="lazy" /> : <FileText className="h-10 w-10 shrink-0 text-primary" />}
+            {guide.preview_url ? <img src={guide.preview_url} alt="Okładka przewodnika sprzedaży vlnd" className="h-24 w-18 shrink-0 rounded-sm object-cover" loading="lazy" /> : <FileText className="h-10 w-10 shrink-0 text-primary" />}
             <div><p className="text-xs font-medium text-primary">Bezpłatny przewodnik</p><h3 className="mt-2 text-xl font-semibold">Zacznij od dobrego planu.</h3><p className="mt-2 text-sm text-muted-foreground">Przeczytaj przewodnik sprzedaży na vlnd, zanim wystawisz pierwszy produkt.</p></div>
           </div>
           <Button asChild variant="outline" size="lg" className="w-fit shrink-0"><Link to="/product/$id" params={{ id: productUrlKey(guide) }}>Zobacz przewodnik <ArrowUpRight /></Link></Button>

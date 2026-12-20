@@ -302,7 +302,7 @@ function Dashboard() {
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {p.preview_url ? (
-                    <img src={p.preview_url} alt="" className="w-full h-full object-contain" />
+                    <img src={p.preview_url} alt="" className="w-full h-full object-cover" />
                   ) : (
                     <div className="w-full h-full bg-gradient-primary opacity-40" />
                   )}
@@ -382,7 +382,7 @@ function Dashboard() {
                     <img
                       src={t.product.preview_url}
                       alt=""
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-primary opacity-40" />
