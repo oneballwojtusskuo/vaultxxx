@@ -115,6 +115,7 @@ function ProductPage() {
   const guestPurchaseFn = useServerFn(purchaseAsGuest);
   const [guestDoneEmail, setGuestDoneEmail] = useState<string | null>(null);
   const [guestDownloadEmailSent, setGuestDownloadEmailSent] = useState(false);
+  const [guestDownloadUrl, setGuestDownloadUrl] = useState<string | null>(null);
   const checkoutDlFn = useServerFn(getCheckoutDownload);
   const [returnSession, setReturnSession] = useState<string | null>(null);
   const [returnDl, setReturnDl] = useState<{ status: string; url?: string } | null>(null);
@@ -381,6 +382,8 @@ function ProductPage() {
         // Free product or already owned — access is ready on the account.
         clearReferralCookie(p.id);
         setGuestDownloadEmailSent("downloadEmailSent" in res && res.downloadEmailSent === true);
+        setGuestDownloadUrl("downloadUrl" in res && typeof res.downloadUrl === "string" ? res.downloadUrl : null);
+        setClaimBoxOpen(false);
         setGuestDoneEmail(email);
       }
     } catch (e: any) {
@@ -618,8 +621,9 @@ function ProductPage() {
                         className="h-11"
                       />
                       <p className="text-xs text-muted-foreground">
-                        Bez rejestracji — od razu przejdziesz do płatności. Po zakupie ustawisz
-                        hasło i pobierzesz plik na vlnd.pl.
+                        {Number(p.price) === 0
+                          ? "Bez rejestracji — plik pobierzesz od razu, a link dostaniesz też na e-mail."
+                          : "Bez rejestracji — od razu przejdziesz do płatności, a po niej pobierzesz plik."}
                       </p>
                       {guestNeedsLogin && (
                         <p className="text-sm text-destructive">
@@ -893,25 +897,49 @@ function ProductPage() {
         <GuestDoneDialog open={!!guestDoneEmail && !user && !returnSession} onOpenChange={(o) => !o && setGuestDoneEmail(null)}>
           <GuestDoneContent>
             <GuestDoneHeader>
-              <GuestDoneTitle>Gotowe — produkt jest Twój 🎉</GuestDoneTitle>
+              <GuestDoneTitle>Gotowe — plik jest Twój 🎉</GuestDoneTitle>
               <GuestDoneDesc>
-                Zakup przypisaliśmy do <strong>{guestDoneEmail}</strong>. Ustaw nazwę użytkownika i
-                hasło, żeby od razu pobrać plik.
+                {guestDownloadUrl
+                  ? "Kliknij przycisk, żeby pobrać plik. Konto nie jest potrzebne."
+                  : <>Zakup przypisaliśmy do <strong>{guestDoneEmail}</strong>. Ustaw nazwę użytkownika i hasło, żeby pobrać plik.</>}
               </GuestDoneDesc>
             </GuestDoneHeader>
             <div className="space-y-3">
-              <Input placeholder="Nazwa użytkownika" value={claimUser} onChange={(e) => setClaimUser(e.target.value)} maxLength={30} autoComplete="username" />
-              <Input type="password" placeholder="Hasło (min. 8 znaków)" value={claimPass} onChange={(e) => setClaimPass(e.target.value)} maxLength={72} autoComplete="new-password" />
-              <Button className="w-full" onClick={() => claimAccount()} disabled={claiming || !claimUser || !claimPass}>
-                {claiming && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Zapisz i pobierz plik
-              </Button>
+              {guestDownloadUrl ? (
+                <Button asChild size="lg" className="w-full text-base">
+                  <a href={guestDownloadUrl}>
+                    <Download className="h-4 w-4 mr-2" />
+                    Pobierz plik
+                  </a>
+                </Button>
+              ) : null}
               <p className="text-xs leading-relaxed text-muted-foreground text-center">
                 {guestDownloadEmailSent ? (
                   <>Link z plikiem wysłaliśmy też na <strong>{guestDoneEmail}</strong> — jeśli go nie widzisz, sprawdź folder <strong>SPAM</strong> lub <strong>Oferty</strong>.</>
+                ) : guestDownloadUrl ? (
+                  <>Nie udało się wysłać e-maila z linkiem — pobierz plik teraz przyciskiem powyżej.</>
                 ) : (
-                  <>E-mail nie został wysłany. Pobierz plik teraz przyciskiem powyżej i ustaw hasło, żeby zachować dostęp w panelu.</>
+                  <>E-mail nie został wysłany. Ustaw hasło, żeby pobrać plik i zachować dostęp w panelu.</>
                 )}
               </p>
+              {guestDownloadUrl && !claimBoxOpen ? (
+                <Button variant="outline" className="w-full" onClick={() => setClaimBoxOpen(true)}>
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Załóż konto i miej pliki w panelu
+                </Button>
+              ) : (
+                <div className="space-y-3 rounded-lg border border-border/50 bg-muted/30 p-4">
+                  {guestDownloadUrl ? (
+                    <p className="text-sm font-medium">Opcjonalnie: stały dostęp do plików w panelu vlnd.</p>
+                  ) : null}
+                  <Input placeholder="Nazwa użytkownika" value={claimUser} onChange={(e) => setClaimUser(e.target.value)} maxLength={30} autoComplete="username" />
+                  <Input type="password" placeholder="Hasło (min. 8 znaków)" value={claimPass} onChange={(e) => setClaimPass(e.target.value)} maxLength={72} autoComplete="new-password" />
+                  <Button className="w-full" variant={guestDownloadUrl ? "outline" : "default"} onClick={() => claimAccount()} disabled={claiming || !claimUser || !claimPass}>
+                    {claiming && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                    {guestDownloadUrl ? "Załóż konto" : "Zapisz i pobierz plik"}
+                  </Button>
+                </div>
+              )}
             </div>
           </GuestDoneContent>
         </GuestDoneDialog>

@@ -379,5 +379,7 @@ export const purchaseAsGuest = createServerFn({ method: "POST" })
     });
     if (error || !created.user) return { status: "needs_login" as const };
     const result = await runPurchase(created.user.id, purchase, { guest: "1", guest_email: email });
-    return { ...result, claimToken };
+    const { guestFreeDownloadUrl } = await import("./guest-download");
+    const downloadUrl = await guestFreeDownloadUrl(result, process.env["DOWNLOAD_LINK_SECRET"]);
+    return { ...result, claimToken, ...(downloadUrl ? { downloadUrl } : {}) };
   });
