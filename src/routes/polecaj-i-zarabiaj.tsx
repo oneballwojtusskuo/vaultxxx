@@ -59,7 +59,7 @@ function Page() {
         <section className="container mx-auto px-4 py-14 md:py-20 max-w-4xl">
           <p className="text-sm font-medium text-primary">Polecaj i zarabiaj</p>
           <h1 className="mt-3 font-display text-4xl md:text-5xl font-bold leading-tight">
-            Zarabiaj na polecaniu materiałów, nawet bez własnych produktów.
+            Polecaj produkty twórców i zarabiaj prowizję.
           </h1>
           <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
             Wybierz produkty, które naprawdę Ci się podobają, udostępnij swój link i dostawaj część z każdej sprzedaży, która przyjdzie od Ciebie.
