@@ -26,11 +26,27 @@ export function CreatorIntro() {
           <p className="mt-5 text-xs leading-relaxed text-hero-foreground/75">Bez opłat za wystawienie. Płatności obsługuje Stripe.</p>
         </div>
       </section>
+      <div className="border-b border-border bg-card md:hidden">
+        <Link to="/polecaj-i-zarabiaj" className="group mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 transition-colors active:bg-muted/50">
+          <div className="min-w-0 border-l-2 border-primary pl-3.5">
+            <p className="text-xs font-semibold uppercase text-primary">Polecaj i zarabiaj</p>
+            <p className="mt-0.5 text-sm font-semibold text-foreground">Zarabiaj prowizję za polecanie produktów</p>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Bez własnego pliku — wybierz ofertę i udostępnij swój link.</p>
+          </div>
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground" aria-hidden="true">
+            <ArrowUpRight className="h-4 w-4" />
+          </span>
+        </Link>
+      </div>
       <div className="hidden border-b border-border bg-card md:block">
         <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-border px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8">
           <p className="py-4 text-sm sm:pr-5"><span className="font-semibold">Bez opłat dla twórcy</span><span className="ml-2 text-muted-foreground">Konto, wystawianie i sprzedaż — zawsze bez opłat platformy.</span></p>
           <p className="py-4 text-sm sm:px-5"><span className="font-semibold">Zacznij w kilka chwil</span><span className="ml-2 text-muted-foreground">Załóż konto, dodaj plik i wyślij do akceptacji.</span></p>
-          <p className="py-4 text-sm sm:pl-5"><span className="font-semibold">Zarabiaj na poleceniach</span><span className="ml-2 text-muted-foreground">Afiliacja: polecaj produkty i otrzymuj prowizję za zakupy.</span></p>
+          <Link to="/polecaj-i-zarabiaj" className="group block py-4 text-sm sm:pl-5">
+            <span className="font-semibold group-hover:text-primary transition-colors">Zarabiaj na poleceniach</span>
+            <ArrowUpRight className="ml-1 inline h-3.5 w-3.5 text-primary align-text-bottom" />
+            <span className="ml-2 text-muted-foreground">Afiliacja: polecaj produkty i otrzymuj prowizję za zakupy.</span>
+          </Link>
         </div>
       </div>
     </>
