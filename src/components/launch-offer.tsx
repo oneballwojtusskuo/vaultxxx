@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase-browser";
 import { LAUNCH_CREATOR_LIMIT, launchSpotsRemaining } from "@/lib/launch";
@@ -54,12 +53,12 @@ export function LaunchOffer() {
   const visibleAwards = awards?.filter((award) => award.profile && award.product) ?? [];
 
   return (
-    <section className="border-b border-border bg-muted/45" aria-labelledby="launch-title">
+    <section className="border-b border-border bg-background" aria-labelledby="launch-title">
       <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
         <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Akcja startowa</p>
-            <h2 id="launch-title" className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
+            <p className="text-sm font-medium text-muted-foreground">Akcja startowa</p>
+            <h2 id="launch-title" className="mt-2 editorial-heading text-2xl sm:text-3xl">
               Pierwszy produkt. Trwałe miejsce na vlnd.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -69,7 +68,7 @@ export function LaunchOffer() {
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button asChild>
                 <Link to="/auth" search={{ mode: "signup", next: "/sell" }}>
-                  Wystaw pierwszy produkt <ArrowUpRight />
+                  Wystaw pierwszy produkt
                 </Link>
               </Button>
               <Link
@@ -104,7 +103,7 @@ export function LaunchOffer() {
                 return (
                   <article
                     key={award.seller_id}
-                    className="w-64 shrink-0 snap-start rounded-xl border border-border bg-card p-4 shadow-soft"
+                    className="w-64 shrink-0 snap-start border-l border-border bg-transparent p-4"
                   >
                     <div className="flex items-center gap-3">
                       {profile.avatar_url ? (

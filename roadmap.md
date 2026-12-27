@@ -81,3 +81,9 @@
 - [x] Show one buyer-inclusive price, honestly marked “od” where payment methods differ, without changing charges.
 - [x] Use neutral cover backgrounds, full covers, subtle shadows and aligned card text.
 - [x] Verify pricing tests and desktop/mobile catalogue presentation (9 passing pricing tests and browser checks).
+
+# VLND editorial visual redesign
+- [x] Apply the warm neutral and restrained purple visual system to shared controls, typography and navigation.
+- [x] Replace the stock-photo introduction with real product covers and redesign catalogue, discovery and creator entry sections.
+- [x] Align product, creator, affiliate, dashboard, exchange and form presentation without changing behaviour.
+- [x] Verify desktop/mobile appearance, navigation, catalogue controls and existing rule tests (74 passed; panel/form/exchange checks used a temporary test account; no purchase submitted).

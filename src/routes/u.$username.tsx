@@ -132,13 +132,13 @@ function Profile() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="container mx-auto px-4 py-10 flex-1">
-        <div className="rounded-2xl bg-gradient-surface border border-border/40 p-6 md:p-8">
+        <div className="border-b border-border pb-8">
           <div className="flex flex-col md:flex-row md:items-center gap-6">
-            <div className="h-24 w-24 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0 shadow-glow">
+            <div className="h-24 w-24 rounded-full overflow-hidden bg-secondary flex items-center justify-center shrink-0">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
               ) : (
-                <span className="font-display text-3xl font-bold text-primary-foreground">
+                <span className="font-display text-3xl font-bold text-secondary-foreground">
                   {initials}
                 </span>
               )}
@@ -189,7 +189,7 @@ function Profile() {
             ))}
           </div>
         ) : (
-          <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
+          <div className="text-center text-muted-foreground py-12 rounded-md border border-dashed border-border">
             Ten twórca nie ma jeszcze opublikowanych produktów.
           </div>
         )}

@@ -202,7 +202,7 @@ function Dashboard() {
       <main className="container mx-auto px-4 py-10 flex-1">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">Mój panel</h1>
+            <h1 className="editorial-heading text-3xl md:text-4xl">Mój panel</h1>
             <p className="text-muted-foreground mt-1">
               Zarządzaj produktami, zakupami i wymianami.
             </p>
@@ -210,7 +210,7 @@ function Dashboard() {
           <div className="flex items-center gap-2 flex-wrap">
             <ProfileEditor />
             <Link to="/sell">
-              <Button className="bg-gradient-primary text-primary-foreground shadow-glow">
+              <Button className="bg-gradient-primary text-primary-foreground shadow-none">
                 <Plus className="h-4 w-4 mr-1" /> Nowy produkt
               </Button>
             </Link>
@@ -230,7 +230,7 @@ function Dashboard() {
             {notifications.map((n: any) => (
               <div
                 key={n.id}
-                className={`flex items-start gap-3 rounded-xl border p-4 ${
+                className={`flex items-start gap-3 rounded-md border p-4 ${
                   n.kind === "product_published" || n.kind === "launch_creator_awarded"
                     ? "border-success/40 bg-success/10"
                     : n.kind === "product_review_required"
@@ -298,7 +298,7 @@ function Dashboard() {
             {myProducts?.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-wrap items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="flex flex-wrap items-center gap-4 rounded-md bg-card border border-border p-4"
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {p.preview_url ? (
@@ -375,7 +375,7 @@ function Dashboard() {
             {purchases?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="flex items-center gap-4 rounded-md bg-card border border-border p-4"
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {t.product?.preview_url ? (
@@ -423,7 +423,7 @@ function Dashboard() {
             {sales?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="flex items-center justify-between rounded-md bg-card border border-border p-4"
               >
                 <div>
                   <p className="font-semibold">{t.product?.title}</p>
@@ -441,7 +441,7 @@ function Dashboard() {
           </TabsContent>
 
           <TabsContent value="affiliate" className="mt-6 space-y-3">
-            <div className="rounded-2xl border border-accent/30 bg-accent/5 p-5 space-y-4">
+            <div className="rounded-md border border-accent/30 bg-accent/5 p-5 space-y-4">
               <div className="flex items-start gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
                   <Link2 className="h-5 w-5" />
@@ -488,7 +488,7 @@ function Dashboard() {
                 value={`${affiliateAvailable.toFixed(2)} PLN`}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/40 bg-gradient-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-border bg-card p-4">
               <div className="text-sm text-muted-foreground">
                 <p>
                   Minimalny próg wypłaty: <strong className="text-foreground">100,00 PLN</strong>
@@ -509,7 +509,7 @@ function Dashboard() {
               </Button>
             </div>
             {wallet?.history && wallet.history.length > 0 && (
-              <div className="rounded-xl border border-border/40 bg-card p-4 space-y-2">
+              <div className="rounded-md border border-border bg-card p-4 space-y-2">
                 <p className="text-sm font-semibold">Historia wypłat</p>
                 {wallet.history.map((p: any) => (
                   <div key={p.id} className="flex items-center justify-between text-sm gap-3">
@@ -532,7 +532,7 @@ function Dashboard() {
             {affiliateEarnings?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-xl bg-gradient-surface border border-border/40 p-4 gap-4"
+                className="flex items-center justify-between rounded-md bg-card border border-border p-4 gap-4"
               >
                 <div className="min-w-0">
                   <p className="font-semibold line-clamp-1">{t.product?.title ?? "Produkt"}</p>
@@ -570,7 +570,7 @@ function AffiliateStep({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border/40 bg-background/40 p-3">
+    <div className="rounded-lg border border-border bg-background/40 p-3">
       <div className="flex items-center gap-2">
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
           {number}
@@ -592,7 +592,7 @@ function AffiliateStat({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-border/40 bg-gradient-surface p-4">
+    <div className="rounded-md border border-border bg-card p-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {icon}
         {label}
@@ -624,15 +624,15 @@ function statusLabel(status: string): string {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-2xl bg-gradient-surface border border-border/40 p-5">
+    <div className="rounded-md bg-card border border-border p-5">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="font-display text-3xl font-bold mt-1 text-gradient">{value}</p>
+      <p className="font-display text-3xl font-semibold mt-2 text-foreground">{value}</p>
     </div>
   );
 }
 function Empty({ msg }: { msg: string }) {
   return (
-    <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
+    <div className="text-center text-muted-foreground py-12 rounded-md border border-dashed border-border">
       {msg}
     </div>
   );

@@ -598,12 +598,12 @@ function Sell() {
       <div className="min-h-screen flex flex-col">
         <SiteHeader />
         <main className="container mx-auto px-4 py-10 flex-1 max-w-3xl">
-          <h1 className="font-display text-4xl font-bold">{edit ? "Edytuj ogłoszenie" : "Wystaw produkt"}</h1>
+          <h1 className="editorial-heading text-3xl sm:text-4xl">{edit ? "Edytuj ogłoszenie" : "Wystaw produkt"}</h1>
           <p className="text-muted-foreground mt-1">Podziel się swoją pracą ze społecznością.</p>
 
           <form key={edit ?? "new"}
             onSubmit={submit}
-            className="mt-8 space-y-5 rounded-2xl bg-gradient-surface border border-border/40 p-6"
+            className="mt-8 space-y-5 rounded-md bg-card border border-border p-5 sm:p-8"
           >
             <div className="space-y-2">
               <Label>Tytuł *</Label>
@@ -706,7 +706,7 @@ function Sell() {
                 const commission = +(net * (pct / 100)).toFixed(2);
                 const sellerGets = +(net - commission).toFixed(2);
                 return (
-                  <div className="rounded-md border border-border/40 bg-background/40 p-2 text-[11px] leading-relaxed">
+                  <div className="rounded-md border border-border bg-background/40 p-2 text-[11px] leading-relaxed">
                     <p className="text-foreground">
                       Cena dla kupującego:{" "}
                       <span className="font-medium">{buyerPrice.toFixed(2)} PLN</span> · Prowizja
@@ -901,8 +901,8 @@ function Sell() {
                           onClick={() => applyPreset(k)}
                           className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
                             licType === k
-                              ? "border-primary bg-primary/15 text-foreground shadow-glow"
-                              : "border-border/40 bg-background/40 text-muted-foreground hover:border-primary/40"
+                              ? "border-primary bg-primary/15 text-foreground shadow-none"
+                              : "border-border bg-background/40 text-muted-foreground hover:border-primary/40"
                           }`}
                         >
                           {LICENSE_TYPE_LABELS[k]}
@@ -962,7 +962,7 @@ function Sell() {
                     ))}
                   </SelectContent>
                 </Select>
-                <div className="rounded-md border border-border/40 bg-background/40 p-2 text-[11px] leading-relaxed text-muted-foreground space-y-1">
+                <div className="rounded-md border border-border bg-background/40 p-2 text-[11px] leading-relaxed text-muted-foreground space-y-1">
                   <div>
                     <span className="text-foreground font-medium">Streaming na stronie</span> —
                     obsługiwane formaty:{" "}
@@ -1195,7 +1195,7 @@ function Sell() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border/40 bg-background/50 p-3">
+              <div className="rounded-lg border border-border bg-background/50 p-3">
                 <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
                   Podgląd wygenerowanej licencji
                 </div>
@@ -1226,7 +1226,7 @@ function Sell() {
               </div>
             )}
 
-            <div className="flex items-center gap-3 rounded-lg border border-border/40 p-3">
+            <div className="flex items-center gap-3 rounded-lg border border-border p-3">
               <Switch checked={tradable} onCheckedChange={setTradable} id="tradable" />
               <Label htmlFor="tradable" className="cursor-pointer">
                 Pozwól na wymianę
@@ -1236,7 +1236,7 @@ function Sell() {
             <Button
               type="submit"
               disabled={submitting || (!!edit && !existing)}
-              className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow"
+              className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-none"
             >
               {submitting ? (edit ? "Zapisuję…" : "Publikuję...") : edit ? "Zapisz zmiany" : "Opublikuj produkt"}
             </Button>

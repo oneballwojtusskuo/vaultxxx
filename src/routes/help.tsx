@@ -122,7 +122,7 @@ function HelpPage() {
             </FaqCard>
           </section>
 
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-6">
+          <div className="rounded-md border border-border bg-card p-6">
             <div className="flex items-center gap-2 mb-4">
               <Mail className="h-4 w-4 text-accent" />
               <h2 className="font-display text-xl font-semibold">Formularz kontaktowy</h2>
