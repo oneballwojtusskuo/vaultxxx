@@ -1,47 +1,33 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { productUrlKey } from "@/lib/product-links";
 import type { ProductCardData } from "@/components/product-card";
 
 export function CreatorIntro() {
   return (
-    <section className="page-width pt-6 sm:pt-10" aria-labelledby="creator-title">
-      <h1 id="creator-title" className="text-2xl font-bold leading-tight sm:text-4xl">
-        E-booki, notatki i szablony od twórców
-      </h1>
-      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-        Płacisz i od razu pobierasz plik. Możesz też{" "}
-        <Link
-          to="/auth"
-          search={{ mode: "signup", next: "/sell" }}
-          className="text-foreground underline underline-offset-4 hover:text-primary"
-        >
-          wystawić własny
-        </Link>
-        , bez opłat dla sprzedającego<span className="hidden md:inline">
-          , albo{" "}
+    <section className="page-width pt-6 sm:pt-9" aria-labelledby="creator-title">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-12">
+        <div className="min-w-0">
+          <h1 id="creator-title" className="max-w-2xl text-[28px] font-semibold leading-[1.15] sm:text-[38px]">
+            Znajdź materiał, którego potrzebujesz.
+          </h1>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+            E-booki, notatki i szablony prosto od twórców. Wybierz coś dla siebie i pobierz po zakupie.
+          </p>
+        </div>
+        <div className="border-l-2 border-primary bg-secondary px-4 py-3.5">
+          <h2 className="font-sans text-sm font-semibold tracking-normal">Polecaj i zarabiaj</h2>
+          <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
+            Dodaj produkty do swojej witryny i otrzymuj prowizję za sprzedaż z polecenia.
+          </p>
           <Link
             to="/polecaj-i-zarabiaj"
-            className="text-foreground underline underline-offset-4 hover:text-primary"
+            className="mt-2 inline-flex min-h-8 items-center text-sm font-medium text-primary underline underline-offset-4 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
           >
-            polecać cudze i dostawać prowizję
+            Zobacz, jak to działa
           </Link>
-        </span>
-        .
-      </p>
-      <Link
-        to="/polecaj-i-zarabiaj"
-        className="mt-4 flex items-center justify-between gap-3 rounded-md border border-border px-3.5 py-3 active:bg-muted md:hidden"
-      >
-        <span className="min-w-0">
-          <span className="block text-sm font-semibold">Polecaj i zarabiaj</span>
-          <span className="block text-[13px] text-muted-foreground">
-            Prowizja za sprzedaż z Twojego linku
-          </span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </Link>
+        </div>
+      </div>
     </section>
   );
 }

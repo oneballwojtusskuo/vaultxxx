@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURATED_PRODUCT_IDS, rankProductsForDiscovery } from "./catalogue-ranking";
+import { RECOMMENDED_PRODUCT_IDS, rankProductsForDiscovery } from "./catalogue-ranking";
 
 const product = (id: string, downloads_count: number, seller_username = "tworca") => ({
   id,
@@ -8,10 +8,16 @@ const product = (id: string, downloads_count: number, seller_username = "tworca"
 });
 
 describe("catalogue discovery ranking", () => {
-  it("opens with the hand-picked covers in their chosen order, even above bestsellers", () => {
-    const [first, second] = CURATED_PRODUCT_IDS as [string, string];
-    const ranked = rankProductsForDiscovery([product("popular", 500), product(second, 0), product(first, 0)]);
-    expect(ranked.map((p) => p.id)).toEqual([first, second, "popular"]);
+  it("puts the most downloaded products ahead of recommendations", () => {
+    const recommended = RECOMMENDED_PRODUCT_IDS[0]!;
+    const ranked = rankProductsForDiscovery([product(recommended, 0), product("popular", 500), product("downloaded", 20)]);
+    expect(ranked.map((p) => p.id)).toEqual(["popular", "downloaded", recommended]);
+  });
+
+  it("prioritizes Edyta and selected useful offers when downloads are equal", () => {
+    const worksheet = RECOMMENDED_PRODUCT_IDS[1]!;
+    const ranked = rankProductsForDiscovery([product("other", 0), product("english", 0, "Edyta"), product(worksheet, 0)]);
+    expect(ranked.map((p) => p.id)).toEqual(["english", worksheet, "other"]);
   });
 
   it("puts products with downloads before offers without downloads", () => {

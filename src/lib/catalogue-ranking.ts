@@ -8,9 +8,9 @@ export interface DiscoverableProduct {
 // results, category filtering or a sorting option explicitly chosen by the user.
 const LOWER_PRIORITY_SELLERS = new Set(["pracowniaterapii"]);
 
-// Hand-picked listings with clean covers that open the unfiltered catalogue, in this order.
+// Useful offers are a secondary signal, never placed ahead of products with more downloads.
 // IDs keep the selection stable when a title changes; a withdrawn listing is simply skipped.
-export const CURATED_PRODUCT_IDS: readonly string[] = [
+export const RECOMMENDED_PRODUCT_IDS: readonly string[] = [
   "67003782-a11c-4502-b54b-9c5d2365d946", // Baza motywów literackich i kontekstów – matura 2027 z polski
   "42fe0538-bf6f-4286-a054-da719ee82d61", // Arkusz remontowy: porównanie wycen i budżet
   "9cec521e-c324-4a0a-974a-79ae231d02c5", // Zimowe opowieści Rudiego – dzień próbny | Misja:Czytanie 7+
@@ -28,25 +28,25 @@ export const CURATED_PRODUCT_IDS: readonly string[] = [
 function discoveryGroup(product: DiscoverableProduct) {
   const username = product.seller_username?.trim().toLowerCase();
   if (username && LOWER_PRIORITY_SELLERS.has(username)) return 2;
-  return Number(product.downloads_count) > 0 ? 0 : 1;
+  return 0;
 }
 
-function curatedPosition(product: DiscoverableProduct) {
-  const position = product.id ? CURATED_PRODUCT_IDS.indexOf(product.id) : -1;
-  return position === -1 ? CURATED_PRODUCT_IDS.length : position;
+function isRecommended(product: DiscoverableProduct) {
+  return product.seller_username?.trim().toLowerCase() === "edyta" ||
+    (product.id != null && RECOMMENDED_PRODUCT_IDS.includes(product.id));
 }
 
-/** Stable ranking: hand-picked covers, proven products, other offers, then bulk series. */
+/** Stable ranking: downloads first, useful offers on ties, bulk series always last. */
 export function rankProductsForDiscovery<T extends DiscoverableProduct>(products: T[]): T[] {
   return products
     .map((product, index) => ({ product, index }))
     .sort((a, b) => {
-      const curatedDifference = curatedPosition(a.product) - curatedPosition(b.product);
-      if (curatedDifference !== 0) return curatedDifference;
       const groupDifference = discoveryGroup(a.product) - discoveryGroup(b.product);
       if (groupDifference !== 0) return groupDifference;
       const downloadsDifference = Number(b.product.downloads_count) - Number(a.product.downloads_count);
-      return downloadsDifference || a.index - b.index;
+      if (downloadsDifference !== 0) return downloadsDifference;
+      const recommendationDifference = Number(isRecommended(b.product)) - Number(isRecommended(a.product));
+      return recommendationDifference || a.index - b.index;
     })
     .map(({ product }) => product);
 }

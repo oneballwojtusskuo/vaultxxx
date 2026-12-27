@@ -72,6 +72,7 @@
   --border: oklch(0.895 0.004 150);
   --input: oklch(0.82 0.006 150);
   --ring: oklch(0.393 0.086 153);
+  --shadow-floating: 0 8px 40px color-mix(in oklab, var(--foreground) 22%, transparent);
 
   --sidebar: oklch(0.22 0.012 160);
   --sidebar-foreground: oklch(0.88 0.006 160);
@@ -119,6 +120,11 @@
 @utility empty-state {
   border: 1px dashed var(--border);
   border-radius: var(--radius);
+}
+
+@utility cookie-panel {
+  max-height: calc(100dvh - 2rem - env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-floating);
 }
 
 @media (prefers-reduced-motion: reduce) {
