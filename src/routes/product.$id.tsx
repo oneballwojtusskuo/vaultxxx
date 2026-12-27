@@ -484,7 +484,7 @@ function ProductPage() {
 
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="space-y-4 lg:col-span-7">
-              <div className="rounded-2xl overflow-hidden bg-gradient-surface border border-border/40 aspect-[4/3]">
+              <div className="rounded-sm overflow-hidden bg-muted border border-border aspect-[4/3]">
                 {p.preview_url ? (
                   <img src={p.preview_url} alt={p.title} fetchPriority="high" className="w-full h-full object-cover" />
                 ) : (
@@ -492,7 +492,7 @@ function ProductPage() {
                 )}
               </div>
               {(p as any).sample_url && !myTransaction && !isOwner && (
-                <div className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
+                <div className="rounded-sm border border-accent/30 bg-accent/5 p-4">
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-xs uppercase tracking-wider text-accent font-medium">
                       Próbka z zabezpieczeniem
@@ -503,7 +503,7 @@ function ProductPage() {
                 </div>
               )}
               {(myTransaction || isOwner) && (
-                <div className="rounded-2xl border border-success/30 bg-success/5 p-4 text-sm text-success inline-flex items-center gap-2">
+                <div className="rounded-sm border border-success/30 bg-success/5 p-4 text-sm text-success inline-flex items-center gap-2">
                   <Check className="h-4 w-4" />
                   {isOwner
                     ? "To Twój produkt — widzisz pełną wersję poniżej."
@@ -513,7 +513,7 @@ function ProductPage() {
             </div>
 
             <aside className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-              <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+              <div className="border-t-2 border-foreground bg-card pt-5 sm:pt-6 lg:sticky lg:top-24">
               {p.category && (
                 <span className="text-xs uppercase tracking-wider text-accent">
                   {(p.category as any).name}
@@ -718,7 +718,7 @@ function ProductPage() {
               {p.tags && p.tags.length > 0 && (
                 <div className="mt-6 flex flex-wrap gap-2">
                   {p.tags.map((t: string) => (
-                    <span key={t} className="text-xs px-2.5 py-1 rounded-full glass">
+                    <span key={t} className="text-xs px-2.5 py-1 rounded-sm border border-border bg-muted">
                       #{t}
                     </span>
                   ))}
