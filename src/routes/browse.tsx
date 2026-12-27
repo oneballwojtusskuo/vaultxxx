@@ -3,7 +3,7 @@ import { CreatorIntro, CreatorSteps } from "@/components/creator-intro";
 import { LaunchOffer } from "@/components/launch-offer";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Search, SlidersHorizontal, SearchX } from "lucide-react";
+import { Search, SlidersHorizontal, SearchX, ChevronDown, ChevronUp } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ProductCard } from "@/components/product-card";
@@ -385,25 +385,20 @@ function Browse() {
               ))}
             </div>
             {products.length > PRODUCT_BATCH_SIZE && (
-              <div className="mt-8 flex flex-col items-center gap-4 border-t border-border pt-6">
-                <p className="text-sm text-muted-foreground" role="status">
-                  Wyświetlono {Math.min(visibleCount, products.length)} z {products.length} produktów
-                </p>
-                <div className="flex flex-wrap justify-center gap-3">
+              <div className="mt-5 flex justify-center gap-2">
                   {visibleCount < products.length && (
-                    <Button variant="outline" aria-controls="catalogue-products" onClick={() => setExpandedCatalogue({ key: catalogueKey, count: visibleCount + PRODUCT_BATCH_SIZE })}>
-                      Pokaż więcej
+                    <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full text-muted-foreground" aria-label="Pokaż więcej" aria-controls="catalogue-products" onClick={() => setExpandedCatalogue({ key: catalogueKey, count: visibleCount + PRODUCT_BATCH_SIZE })}>
+                      <ChevronDown aria-hidden="true" className="size-5" />
                     </Button>
                   )}
                   {visibleCount > PRODUCT_BATCH_SIZE && (
-                    <Button variant="ghost" aria-controls="catalogue-products" onClick={() => {
+                    <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full text-muted-foreground" aria-label="Zwiń listę" aria-controls="catalogue-products" onClick={() => {
                       setExpandedCatalogue({ key: catalogueKey, count: PRODUCT_BATCH_SIZE });
                       document.getElementById("odkrywaj")?.scrollIntoView({ block: "start", behavior: "instant" });
                     }}>
-                      Zwiń listę
+                      <ChevronUp aria-hidden="true" className="size-5" />
                     </Button>
                   )}
-                </div>
               </div>
             )}
             </>
