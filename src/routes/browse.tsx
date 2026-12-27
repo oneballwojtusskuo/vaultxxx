@@ -25,6 +25,8 @@ const searchSchema = z.object({
   tradableOnly: z.boolean().optional(),
 });
 
+const PRODUCT_BATCH_SIZE = 12;
+
 export const Route = createFileRoute("/browse")({
   staticData: { sitemap: true },
   validateSearch: (s) => searchSchema.parse(s),
@@ -44,6 +46,9 @@ function Browse() {
   const navigate = Route.useNavigate();
   const [q, setQ] = useState(sp.q ?? "");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const catalogueKey = JSON.stringify(sp);
+  const [expandedCatalogue, setExpandedCatalogue] = useState({ key: catalogueKey, count: PRODUCT_BATCH_SIZE });
+  const visibleCount = expandedCatalogue.key === catalogueKey ? expandedCatalogue.count : PRODUCT_BATCH_SIZE;
 
   useEffect(() => {
     setQ(sp.q ?? "");
@@ -373,11 +378,35 @@ function Browse() {
           {isLoading ? (
             <div className="text-center text-muted-foreground py-20">Ładowanie...</div>
           ) : products && products.length > 0 ? (
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {products.map((p: any) => (
+            <>
+            <div id="catalogue-products" className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {products.slice(0, visibleCount).map((p: any) => (
                 <ProductCard key={p.id} p={p} />
               ))}
             </div>
+            {products.length > PRODUCT_BATCH_SIZE && (
+              <div className="mt-8 flex flex-col items-center gap-4 border-t border-border pt-6">
+                <p className="text-sm text-muted-foreground" role="status">
+                  Wyświetlono {Math.min(visibleCount, products.length)} z {products.length} produktów
+                </p>
+                <div className="flex flex-wrap justify-center gap-3">
+                  {visibleCount < products.length && (
+                    <Button variant="outline" aria-controls="catalogue-products" onClick={() => setExpandedCatalogue({ key: catalogueKey, count: visibleCount + PRODUCT_BATCH_SIZE })}>
+                      Pokaż więcej
+                    </Button>
+                  )}
+                  {visibleCount > PRODUCT_BATCH_SIZE && (
+                    <Button variant="ghost" aria-controls="catalogue-products" onClick={() => {
+                      setExpandedCatalogue({ key: catalogueKey, count: PRODUCT_BATCH_SIZE });
+                      document.getElementById("odkrywaj")?.scrollIntoView({ block: "start", behavior: "instant" });
+                    }}>
+                      Zwiń listę
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+            </>
           ) : (
             <div className="empty-state mx-auto max-w-xl px-6 py-14 text-center">
               <SearchX className="mx-auto mb-4 h-8 w-8 text-muted-foreground" />
