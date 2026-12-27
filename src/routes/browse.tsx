@@ -25,7 +25,7 @@ const searchSchema = z.object({
   tradableOnly: z.boolean().optional(),
 });
 
-const PRODUCT_BATCH_SIZE = 12;
+const PRODUCT_BATCH_SIZE = 24;
 
 export const Route = createFileRoute("/browse")({
   staticData: { sitemap: true },
