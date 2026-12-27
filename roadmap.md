@@ -90,4 +90,4 @@
 - [x] Refine the introduction and visible affiliate invitation.
 - [x] Restore downloads-first ranking, useful offers next and bulk series last.
 - [x] Make cookies distinct and verify small-screen settings, catalogue controls and public navigation.
-- [ ] Review wider QA findings when the running monitoring review returns; fixes require owner selection.
+- [x] Review wider QA results: completed with no findings reported.
