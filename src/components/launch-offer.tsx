@@ -58,8 +58,8 @@ export function LaunchOffer() {
       <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
         <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Akcja startowa</p>
-            <h2 id="launch-title" className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
+            
+            <h2 id="launch-title" className="font-editorial text-2xl font-normal sm:text-3xl">
               Pierwszy produkt. Trwałe miejsce na vlnd.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -104,7 +104,7 @@ export function LaunchOffer() {
                 return (
                   <article
                     key={award.seller_id}
-                    className="w-64 shrink-0 snap-start rounded-xl border border-border bg-card p-4 shadow-soft"
+                    className="w-64 shrink-0 snap-start rounded-sm border border-border bg-card p-4"
                   >
                     <div className="flex items-center gap-3">
                       {profile.avatar_url ? (

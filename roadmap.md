@@ -81,3 +81,8 @@
 - [x] Show one buyer-inclusive price, honestly marked “od” where payment methods differ, without changing charges.
 - [x] Use neutral cover backgrounds, full covers, subtle shadows and aligned card text.
 - [x] Verify pricing tests and desktop/mobile catalogue presentation (9 passing pricing tests and browser checks).
+
+# Creative Market-inspired homepage
+- [x] Replace the large photo with a compact editorial introduction and flat categories.
+- [x] Simplify product cards, show public creator names and move creator promotions below products.
+- [x] Verify mobile/desktop browsing, filters and expansion without changing checkout (13 regression tests and browser checks passed).
