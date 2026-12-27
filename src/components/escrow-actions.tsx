@@ -80,9 +80,9 @@ export function EscrowActions({ transactionId, status, onChanged }: Props) {
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-4">
+    <div className="mt-4 rounded-lg border border-primary/30 bg-primary/5 p-4">
       <div className="flex items-center gap-2 text-sm font-medium">
-        <Clock className="h-4 w-4 text-accent" />
+        <Clock className="h-4 w-4 text-primary" />
         Środki w depozycie
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
@@ -94,7 +94,7 @@ export function EscrowActions({ transactionId, status, onChanged }: Props) {
           size="sm"
           onClick={doConfirm}
           disabled={loading}
-          className="bg-gradient-primary text-primary-foreground"
+          className="bg-primary text-primary-foreground"
         >
           <CheckCircle2 className="h-4 w-4 mr-1.5" />
           Potwierdź odbiór i zwolnij środki

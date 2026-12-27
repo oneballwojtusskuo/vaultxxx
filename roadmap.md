@@ -81,3 +81,7 @@
 - [x] Show one buyer-inclusive price, honestly marked “od” where payment methods differ, without changing charges.
 - [x] Use neutral cover backgrounds, full covers, subtle shadows and aligned card text.
 - [x] Verify pricing tests and desktop/mobile catalogue presentation (9 passing pricing tests and browser checks).
+
+# Human-made look and catalogue-first homepage
+- [x] Green/white flat styling, catalogue first, category sidebar, creator names and "Pokaż więcej".
+- [x] Lead the unfiltered catalogue with hand-picked clean covers (user choice, 27 Dec).

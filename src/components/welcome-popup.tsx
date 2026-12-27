@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  Sparkles,
   Shield,
   Repeat,
   Users,
@@ -237,19 +236,16 @@ export function WelcomePopup() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-4 pointer-events-none">
-      <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-border/60 bg-card/95 backdrop-blur-xl shadow-2xl animate-in fade-in slide-in-from-bottom-4 max-h-[90vh] flex flex-col">
+      <div className="pointer-events-auto w-full max-w-md rounded-lg border border-border bg-card shadow-lg animate-in fade-in slide-in-from-bottom-4 max-h-[90vh] flex flex-col">
         <div className="flex items-start justify-between p-4 pb-2 shrink-0">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
-            </div>
             <div>
               <div className="text-sm font-semibold">{t.title}</div>
               <div className="text-[11px] text-muted-foreground">{t.subtitle}</div>
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <div className="hidden sm:flex items-center rounded-md border border-border/60 bg-background/60 p-0.5 text-[11px] mr-1">
+            <div className="hidden sm:flex items-center rounded-md border border-border bg-background/60 p-0.5 text-[11px] mr-1">
               <button
                 onClick={() => changeLang("pl")}
                 aria-label="Polski"
@@ -316,7 +312,7 @@ export function WelcomePopup() {
 
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="flex items-center gap-1 text-xs text-accent hover:text-accent/80 transition-colors pt-1"
+            className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors pt-1"
           >
             {expanded ? t.showLess : t.learnMore}
             {expanded ? (
@@ -327,14 +323,14 @@ export function WelcomePopup() {
           </button>
 
           {expanded && (
-            <div className="rounded-xl border border-border/60 bg-background/50 p-3 space-y-3 animate-in fade-in slide-in-from-top-2">
+            <div className="rounded-lg border border-border bg-background/50 p-3 space-y-3 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-center gap-2">
-                <Compass className="h-4 w-4 text-accent" />
+                <Compass className="h-4 w-4 text-primary" />
                 <span className="text-sm font-semibold">{t.expanded.title}</span>
               </div>
               {t.expanded.sections.map((section, i) => (
                 <div key={i} className="flex gap-2.5">
-                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent">
+                  <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                     <ExpandedIcon name={section.icon} />
                   </div>
                   <div className="min-w-0">
@@ -348,7 +344,7 @@ export function WelcomePopup() {
               <Button
                 asChild
                 size="sm"
-                className="w-full bg-gradient-primary text-primary-foreground mt-1"
+                className="w-full bg-primary text-primary-foreground mt-1"
               >
                 <Link to="/browse" onClick={close}>
                   {t.expanded.cta}
@@ -359,7 +355,7 @@ export function WelcomePopup() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 p-3 border-t border-border/60 shrink-0">
+        <div className="grid grid-cols-2 gap-2 p-3 border-t border-border shrink-0">
           <Button
             asChild
             size="sm"
@@ -387,7 +383,7 @@ export function WelcomePopup() {
           <Button
             asChild
             size="sm"
-            className="col-span-2 bg-gradient-primary text-primary-foreground"
+            className="col-span-2 bg-primary text-primary-foreground"
             onClick={close}
           >
             <Link to="/auth">{t.signup}</Link>
@@ -409,7 +405,7 @@ function Row({
 }) {
   return (
     <div className="flex gap-2.5">
-      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent/10 text-accent">
+      <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
         {icon}
       </div>
       <div className="min-w-0">
@@ -436,6 +432,6 @@ function ExpandedIcon({ name }: { name: string }) {
     case "file-check":
       return <FileCheck className={className} />;
     default:
-      return <Sparkles className={className} />;
+      return <FileCheck className={className} />;
   }
 }

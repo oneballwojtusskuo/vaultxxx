@@ -27,6 +27,13 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
+const NAV = [
+  ["/browse", "Odkrywaj"],
+  ["/exchanges", "Wymiany"],
+  ["/sell", "Sprzedawaj"],
+  ["/polecaj-i-zarabiaj", "Polecaj i zarabiaj"],
+] as const;
+
 function UnreadBadge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
@@ -100,41 +107,25 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-card">
-      <div className="mx-auto max-w-7xl flex h-16 items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="group inline-flex">
-          <span className="font-display text-3xl font-bold lowercase text-foreground">
-            vlnd
-          </span>
+      <div className="page-width flex h-14 items-center gap-6">
+        <Link to="/" aria-label="vlnd, strona główna">
+          <span className="font-display text-2xl font-bold lowercase text-foreground">vlnd</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1">
-          <Link
-            to="/browse"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Odkrywaj
-          </Link>
-          <Link
-            to="/exchanges"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Wymiany
-          </Link>
-          <Link
-            to="/sell"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Sprzedawaj
-          </Link>
-          <Link
-            to="/polecaj-i-zarabiaj"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Polecaj i zarabiaj
-          </Link>
+        <nav aria-label="Główna" className="hidden items-center gap-5 md:flex">
+          {NAV.map(([to, label]) => (
+            <Link
+              key={to}
+              to={to}
+              className="text-sm text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "font-medium text-foreground!" }}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1">
           <Link
             to="/browse"
             hash="odkrywaj"
@@ -190,7 +181,7 @@ export function SiteHeader() {
                 <Button
                   variant="default"
                   size="sm"
-                  className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow ml-1"
+                  className="ml-1"
                 >
                   <Plus className="h-4 w-4 mr-1" /> Wystaw
                 </Button>

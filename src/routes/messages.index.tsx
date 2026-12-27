@@ -63,13 +63,13 @@ function Inbox() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1 max-w-3xl">
+      <main className="page-width py-10 flex-1 max-w-3xl">
         <h1 className="font-display text-3xl font-bold">Wiadomości</h1>
         <p className="text-muted-foreground mt-1">Twoje rozmowy z innymi twórcami.</p>
 
         <div className="mt-8 space-y-2">
           {(!conversations || conversations.length === 0) && (
-            <div className="text-center text-muted-foreground py-16 rounded-xl border border-dashed border-border/50">
+            <div className="text-center text-muted-foreground py-16 rounded-lg border border-dashed border-border">
               <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-40" />
               Brak wiadomości. Odwiedź profil twórcy i napisz do niego.
             </div>
@@ -82,9 +82,9 @@ function Inbox() {
                 key={c.otherId}
                 to="/messages/$userId"
                 params={{ userId: c.otherId }}
-                className="flex items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4 hover:border-primary/40 transition-colors"
+                className="flex items-center gap-4 rounded-lg bg-card border border-border p-4 hover:border-primary/40 transition-colors"
               >
-                <div className="h-12 w-12 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
+                <div className="h-12 w-12 rounded-full overflow-hidden bg-primary flex items-center justify-center shrink-0">
                   {c.profile?.avatar_url ? (
                     <img src={c.profile.avatar_url} alt="" className="w-full h-full object-cover" />
                   ) : (

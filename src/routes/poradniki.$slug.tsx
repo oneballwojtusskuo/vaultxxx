@@ -42,12 +42,12 @@ export const Route = createFileRoute("/poradniki/$slug")({
     };
   },
   notFoundComponent: () => (
-    <div className="container mx-auto px-4 py-20 text-center">
+    <div className="page-width py-20 text-center">
       <p>Nie znaleziono poradnika.</p>
       <Link to="/poradniki" className="text-primary underline">Wszystkie poradniki</Link>
     </div>
   ),
-  errorComponent: () => <div className="container mx-auto px-4 py-20 text-center">Nie udało się wczytać poradnika.</div>,
+  errorComponent: () => <div className="page-width py-20 text-center">Nie udało się wczytać poradnika.</div>,
   component: Page,
 });
 
@@ -56,7 +56,7 @@ function Page() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-1 container mx-auto px-4 py-14 max-w-3xl">
+      <main className="flex-1 page-width py-14 max-w-3xl">
         <Link to="/poradniki" className="text-sm text-muted-foreground hover:text-foreground">← Poradniki</Link>
         <article className="mt-6">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight">{g.title}</h1>
@@ -75,7 +75,7 @@ function Page() {
             </section>
           ))}
         </article>
-        <div className="mt-14 rounded-xl border border-border p-6 md:p-8 bg-muted/30">
+        <div className="mt-14 rounded-lg border border-border p-6 md:p-8 bg-muted/30">
           <h2 className="text-xl font-semibold">Wystaw swój plik za darmo</h2>
           <p className="mt-2 text-muted-foreground">Załóż konto i dodaj pierwszy produkt w kilka minut. Płatności BLIK i automatyczna dostawa w cenie.</p>
           <div className="mt-5 flex flex-wrap gap-3">

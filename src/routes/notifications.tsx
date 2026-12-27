@@ -98,7 +98,7 @@ function Notifications() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1 max-w-3xl">
+      <main className="page-width py-10 flex-1 max-w-3xl">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
             <h1 className="font-display text-3xl font-bold">Powiadomienia</h1>
@@ -113,7 +113,7 @@ function Notifications() {
 
         <div className="mt-8 space-y-2">
           {(!notifications || notifications.length === 0) && (
-            <div className="text-center text-muted-foreground py-16 rounded-xl border border-dashed border-border/50">
+            <div className="text-center text-muted-foreground py-16 rounded-lg border border-dashed border-border">
               <Bell className="h-8 w-8 mx-auto mb-2 opacity-40" />
               Nic tu jeszcze nie ma.
             </div>
@@ -146,8 +146,8 @@ function Notifications() {
               <div
                 key={n.id}
                 onClick={() => unread && markRead(n.id)}
-                className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer ${
-                  unread ? "border-primary/40 bg-primary/5" : "border-border/40 bg-gradient-surface"
+                className={`flex items-start gap-3 rounded-lg border p-4 cursor-pointer ${
+                  unread ? "border-primary/40 bg-primary/5" : "border-border bg-card"
                 }`}
               >
                 <div className="flex-1 min-w-0">

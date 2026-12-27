@@ -104,7 +104,7 @@ function DisputeChat() {
   if (chatQuery.error || !chat) {
     return (
       <Page>
-        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-5">
+        <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-5">
           <h1 className="font-display text-xl font-semibold">Nie udało się otworzyć sporu</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Wątek nie istnieje albo nie masz do niego dostępu.
@@ -133,7 +133,7 @@ function DisputeChat() {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+          <p className="text-xs font-semibold text-primary">
             Spór transakcji
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold">
@@ -150,14 +150,14 @@ function DisputeChat() {
         </span>
       </div>
 
-      <div className="mt-6 rounded-xl border border-border/60 bg-card p-4">
+      <div className="mt-6 rounded-lg border border-border bg-card p-4">
         <p className="text-sm font-semibold">Powód zgłoszenia</p>
         <p className="mt-1 whitespace-pre-wrap text-sm text-foreground/75">
           {chat.transaction.dispute_reason ?? "Brak opisu"}
         </p>
       </div>
 
-      <div className="mt-6 min-h-[320px] max-h-[55vh] space-y-3 overflow-y-auto rounded-xl border border-border/60 bg-surface-elevated/50 p-4">
+      <div className="mt-6 min-h-[320px] max-h-[55vh] space-y-3 overflow-y-auto rounded-lg border border-border bg-surface-elevated/50 p-4">
         {chat.messages.length === 0 && (
           <p className="py-12 text-center text-sm text-muted-foreground">
             Brak wiadomości w wątku.
@@ -168,7 +168,7 @@ function DisputeChat() {
           return (
             <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] rounded-xl px-4 py-3 text-sm ${mine ? "bg-gradient-primary text-primary-foreground" : "bg-card border border-border/60"}`}
+                className={`max-w-[85%] rounded-lg px-4 py-3 text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-card border border-border"}`}
               >
                 <p
                   className={`mb-1 text-xs font-semibold ${mine ? "text-primary-foreground/80" : "text-primary"}`}
@@ -204,7 +204,7 @@ function DisputeChat() {
           <Button
             type="submit"
             disabled={sending || !content.trim()}
-            className="self-end bg-gradient-primary text-primary-foreground"
+            className="self-end bg-primary text-primary-foreground"
           >
             <Send className="h-4 w-4" />
           </Button>
@@ -212,7 +212,7 @@ function DisputeChat() {
       )}
 
       {chat.isAdmin && !closed && (
-        <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <div className="mt-6 rounded-lg border border-primary/30 bg-primary/5 p-4">
           <div className="flex items-center gap-2 font-semibold">
             <ShieldAlert className="h-4 w-4 text-primary" /> Panel administratora
           </div>

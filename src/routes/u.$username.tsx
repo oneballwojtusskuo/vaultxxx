@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase-browser";
 import { FollowButton } from "@/components/follow-button";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ProductCard } from "@/components/product-card";
+import { plural } from "@/lib/plural";
 import { Button } from "@/components/ui/button";
 import { MessageSquare, Users } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -117,7 +118,7 @@ function Profile() {
     return (
       <div className="min-h-screen flex flex-col">
         <SiteHeader />
-        <main className="flex-1 container mx-auto px-4 py-20 text-center">
+        <main className="flex-1 page-width py-20 text-center">
           <h1 className="font-display text-3xl font-bold">Nie znaleziono profilu</h1>
         </main>
         <SiteFooter />
@@ -131,10 +132,10 @@ function Profile() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1">
-        <div className="rounded-2xl bg-gradient-surface border border-border/40 p-6 md:p-8">
+      <main className="page-width py-10 flex-1">
+        <div className="rounded-lg bg-card border border-border p-6 md:p-8">
           <div className="flex flex-col md:flex-row md:items-center gap-6">
-            <div className="h-24 w-24 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0 shadow-glow">
+            <div className="h-24 w-24 rounded-full overflow-hidden bg-primary flex items-center justify-center shrink-0">
               {profile.avatar_url ? (
                 <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
               ) : (
@@ -160,7 +161,11 @@ function Profile() {
                   <Users className="h-4 w-4" /> {stats?.followers ?? 0} obserwujących
                 </span>
                 <span>{stats?.following ?? 0} obserwowanych</span>
-                <span>{products?.length ?? 0} produktów</span>
+                {products && (
+                  <span>
+                    {products.length} {plural(products.length, "produkt", "produkty", "produktów")}
+                  </span>
+                )}
                 <RatingSummary sellerId={profile.id!} />
               </div>
             </div>
@@ -188,8 +193,8 @@ function Profile() {
               <ProductCard key={p.id} p={p} />
             ))}
           </div>
-        ) : (
-          <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
+        ) : products === undefined ? null : (
+          <div className="text-center text-muted-foreground py-12 rounded-lg border border-dashed border-border">
             Ten twórca nie ma jeszcze opublikowanych produktów.
           </div>
         )}

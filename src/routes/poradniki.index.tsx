@@ -26,12 +26,12 @@ function Page() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-1 container mx-auto px-4 py-14 max-w-3xl">
+      <main className="flex-1 page-width py-14 max-w-3xl">
         <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Poradniki dla twórców</h1>
         <p className="mt-3 text-muted-foreground">{DESC}</p>
         <ul className="mt-10 space-y-6">
           {GUIDES.map((g) => (
-            <li key={g.slug} className="border-b border-border/50 pb-6">
+            <li key={g.slug} className="border-b border-border pb-6">
               <Link to="/poradniki/$slug" params={{ slug: g.slug }} className="text-xl font-semibold hover:text-primary">
                 {g.title}
               </Link>

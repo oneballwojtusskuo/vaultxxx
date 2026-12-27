@@ -14,7 +14,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Upload, Sparkles, CheckCircle2 } from "lucide-react";
+import { Upload, CheckCircle2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { validateUploadedFile } from "@/lib/upload-validate.functions";
 import { uploadAvatarFile } from "@/lib/avatar-upload";
@@ -155,7 +155,7 @@ export function OnboardingDialog() {
       window.dispatchEvent(new Event("vlnd:purchase-refresh"));
       return;
     }
-    toast.success("Profil gotowy! Witaj w vlnd 🎉");
+    toast.success("Profil gotowy! Witaj w vlnd");
     setOpen(false);
   };
 
@@ -166,14 +166,14 @@ export function OnboardingDialog() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <div className="flex flex-col items-center text-center gap-3 py-4">
-            <CheckCircle2 className="h-12 w-12 text-accent" />
+            <CheckCircle2 className="h-12 w-12 text-primary" />
             <DialogTitle className="font-display text-xl">Zakup został zrealizowany</DialogTitle>
             <DialogDescription>
               Dziękujemy! Konto jest gotowe, a kupiony plik czeka na Ciebie na stronie produktu i w
               zakładce Zakupy w Twoim panelu.
             </DialogDescription>
             <Button
-              className="w-full bg-gradient-primary text-primary-foreground"
+              className="w-full bg-primary text-primary-foreground"
               onClick={() => setOpen(false)}
             >
               Pobierz zakupiony plik
@@ -189,7 +189,6 @@ export function OnboardingDialog() {
       <DialogContent className="sm:max-w-md [&>button]:hidden">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />{" "}
             {isGuest ? "Dokończ zakładanie konta" : "Skonfiguruj swój profil"}
           </DialogTitle>
           <DialogDescription>
@@ -205,11 +204,11 @@ export function OnboardingDialog() {
             <Input
               value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ""))}
-              placeholder="np. john_doe"
+              placeholder="np. jan_kowalski"
               autoFocus
             />
             <p className="text-xs text-muted-foreground mt-1">
-              Twój profil: vlnd.lovable.app/u/{username || "twoja_nazwa"}
+              Twój profil: vlnd.pl/u/{username || "twoja_nazwa"}
             </p>
           </div>
 
@@ -230,7 +229,7 @@ export function OnboardingDialog() {
           )}
 
           <div className="flex items-center gap-4">
-            <div className="h-16 w-16 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
+            <div className="h-16 w-16 rounded-full overflow-hidden bg-primary flex items-center justify-center shrink-0">
               {avatarUrl ? (
                 <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
               ) : (
@@ -242,7 +241,7 @@ export function OnboardingDialog() {
             <div>
               <Label
                 htmlFor="onboarding-avatar"
-                className="cursor-pointer inline-flex items-center gap-2 text-sm border border-border rounded-md px-3 py-2 hover:bg-accent/10"
+                className="cursor-pointer inline-flex items-center gap-2 text-sm border border-border rounded-md px-3 py-2 hover:bg-accent"
               >
                 <Upload className="h-4 w-4" />{" "}
                 {uploading ? "Przesyłam..." : "Dodaj zdjęcie (opcjonalne)"}
@@ -270,7 +269,7 @@ export function OnboardingDialog() {
           <Button
             onClick={finish}
             disabled={saving || uploading}
-            className="w-full bg-gradient-primary text-primary-foreground"
+            className="w-full bg-primary text-primary-foreground"
           >
             {saving ? "Zapisuję..." : "Zaczynamy"}
           </Button>

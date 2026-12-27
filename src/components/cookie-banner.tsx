@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -118,11 +117,8 @@ export function CookieBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-4">
-      <div className="mx-auto max-w-3xl rounded-2xl glass border border-border/50 shadow-elevated p-4 sm:p-5">
+      <div className="mx-auto max-w-2xl rounded-lg border border-border bg-card shadow-lg p-4 sm:p-5">
         <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-            <Cookie className="h-5 w-5 text-primary-foreground" />
-          </div>
           <div className="flex-1 space-y-3">
             <div>
               <p className="font-semibold">Pliki cookies</p>
@@ -130,7 +126,7 @@ export function CookieBanner() {
                 Używamy plików cookies niezbędnych do działania vlnd oraz — za Twoją zgodą —
                 funkcjonalnych, analitycznych, afiliacyjnych i marketingowych. Zgodę możesz w każdej
                 chwili wycofać.{" "}
-                <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
+                <Link to="/polityka-prywatnosci" className="text-primary hover:underline">
                   Polityka prywatności i cookies
                 </Link>
                 .
@@ -138,7 +134,7 @@ export function CookieBanner() {
             </div>
 
             {details && (
-              <div className="space-y-3 rounded-xl border border-border/40 bg-background/40 p-3">
+              <div className="space-y-3 rounded-lg border border-border bg-background/40 p-3">
                 <div className="flex items-center justify-between gap-4 opacity-70">
                   <div>
                     <Label className="text-sm">Niezbędne</Label>
@@ -165,7 +161,7 @@ export function CookieBanner() {
 
             <div className="flex flex-wrap gap-2">
               <Button
-                className="bg-gradient-primary text-primary-foreground shadow-glow"
+                className="bg-primary text-primary-foreground"
                 onClick={() =>
                   persist({
                     necessary: true,

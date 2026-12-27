@@ -3,7 +3,7 @@ import { CreatorIntro, CreatorSteps } from "@/components/creator-intro";
 import { LaunchOffer } from "@/components/launch-offer";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Search, SlidersHorizontal, SearchX } from "lucide-react";
+import { Search } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ProductCard } from "@/components/product-card";
@@ -12,6 +12,13 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase-browser";
 import { z } from "zod";
 import { rankProductsForDiscovery } from "@/lib/catalogue-ranking";
+import { plural } from "@/lib/plural";
+
+const PAGE_SIZE = 24;
+const gridClass =
+  "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 xl:grid-cols-4 lg:gap-x-5 lg:gap-y-8";
+const selectClass =
+  "h-9 w-full rounded-md border border-input bg-card px-2.5 text-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring";
 
 const searchSchema = z.object({
   category: z.string().optional(),
@@ -23,6 +30,8 @@ const searchSchema = z.object({
   sort: z.enum(["relevance", "newest", "price_asc", "price_desc", "popular", "rating"]).optional(),
   freeOnly: z.boolean().optional(),
   tradableOnly: z.boolean().optional(),
+  // How many batches of results are shown; kept in the URL so "back" restores the list.
+  page: z.coerce.number().optional(),
 });
 
 export const Route = createFileRoute("/browse")({
@@ -40,7 +49,7 @@ export const Route = createFileRoute("/browse")({
 });
 
 function Browse() {
-  const sp = Route.useSearch();
+  const { page, ...sp } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [q, setQ] = useState(sp.q ?? "");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -49,9 +58,27 @@ function Browse() {
     setQ(sp.q ?? "");
   }, [sp.q]);
 
+  // Any change of filters starts the list from the beginning (drops `page`).
+  const setFilters = (patch: Partial<typeof sp>) =>
+    navigate({ resetScroll: false, search: { ...sp, ...patch } });
+
   const { data: cats } = useQuery({
-    queryKey: ["cats"],
-    queryFn: async () => (await supabase.from("categories").select("*").order("name")).data ?? [],
+    queryKey: ["categories-with-counts"],
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const rows = (await supabase.from("categories").select("id,name,slug").order("name")).data ?? [];
+      const counted = await Promise.all(
+        rows.map(async (row) => {
+          const { count } = await supabase
+            .from("products")
+            .select("id", { count: "exact", head: true })
+            .eq("category_id", row.id)
+            .eq("status", "published");
+          return { ...row, count };
+        }),
+      );
+      return counted.filter((row) => row.count !== 0);
+    },
   });
 
   const { data: users } = useQuery({
@@ -69,7 +96,7 @@ function Browse() {
     },
   });
 
-  const { data: products, isLoading } = useQuery({
+  const { data: products, isLoading, isError, refetch } = useQuery({
     queryKey: ["browse", sp],
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("search_products", {
@@ -129,37 +156,42 @@ function Browse() {
           : null,
       }));
 
-      if (sp.q || (sp.sort ?? "relevance") !== "relevance") return normalizedRows;
-
       const sellerIds = [...new Set<string>(normalizedRows.map((r: any) => r.seller_id as string).filter(Boolean))];
       const { data: sellers } = sellerIds.length
         ? await supabase.from("public_creator_profiles").select("id,username").in("id", sellerIds)
         : { data: [] };
       const usernameBySeller = new Map((sellers ?? []).map((seller) => [seller.id, seller.username]));
 
-      return rankProductsForDiscovery(normalizedRows.map((r: any) => ({
+      const withSellers = normalizedRows.map((r: any) => ({
         ...r,
         seller_username: usernameBySeller.get(r.seller_id) ?? null,
-      })));
+      }));
+
+      // Anything the visitor chose (search, category, filter, sort) keeps the search order.
+      const { sort, ...chosen } = sp;
+      if ((sort ?? "relevance") !== "relevance" || Object.values(chosen).some(Boolean)) return withSellers;
+      return rankProductsForDiscovery(withSellers);
     },
   });
 
   const guide = products?.find((p: any) => Number(p.price) === 0 && p.title.toLowerCase().includes("przewodnik sprzedaży"));
 
+  const total = products?.length ?? 0;
+  const batches = Math.max(1, Math.floor(page ?? 1));
+  const shown = (products ?? []).slice(0, batches * PAGE_SIZE);
+  const activeCategory = cats?.find((c) => c.slug === sp.category);
+  const hasFilters =
+    sp.minPrice != null || sp.maxPrice != null || sp.minRating != null || sp.minDownloads != null ||
+    !!sp.freeOnly || !!sp.tradableOnly;
+  const heading = sp.q ? `Wyniki dla „${sp.q}”` : (activeCategory?.name ?? "Wszystkie produkty");
+
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <SiteHeader />
       <CreatorIntro />
-      <LaunchOffer />
-      <main id="odkrywaj" className="mx-auto w-full max-w-7xl scroll-mt-20 px-5 py-10 sm:px-8 sm:py-12 flex-1">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="font-display text-3xl font-semibold">Odkrywaj</h2>
-          <p className="text-muted-foreground mt-2 text-sm">Materiały do pracy, nauki i własnych projektów.</p></div>
-          <Button asChild variant="link" className="px-0"><a href="#dla-tworcow">Chcesz sprzedawać?</a></Button>
-        </div>
-
+      <main id="odkrywaj" className="page-width flex-1 scroll-mt-16 pb-14 pt-5">
         <form
-          className="mt-6 flex gap-2"
+          className="flex gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
             await navigate({
@@ -171,153 +203,28 @@ function Browse() {
             document.getElementById("odkrywaj")?.scrollIntoView({ block: "start" });
           }}
         >
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <div className="relative min-w-0 flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               id="product-search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Szukaj produktów"
-              placeholder="Szukaj e-booków, plannerów, szablonów…"
-              className="pl-9"
+              placeholder="Np. matura z polskiego"
+              className="h-11 bg-card pl-9"
             />
           </div>
-          <Button type="submit">
+          <Button type="submit" className="h-11 px-5">
             Szukaj
           </Button>
         </form>
 
-        <div className="mt-4">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setFiltersOpen((value) => !value)}
-          >
-            <SlidersHorizontal className="h-4 w-4 mr-2" /> Filtry
-          </Button>
-          {filtersOpen && (
-            <div className="mt-3 grid gap-3 rounded-xl border border-border/40 bg-gradient-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Input
-                type="number"
-                min="0"
-                placeholder="Cena od"
-                className="bg-card"
-                value={sp.minPrice ?? ""}
-                disabled={sp.freeOnly === true}
-                onChange={(e) =>
-                  navigate({
-                    resetScroll: false,
-                    search: {
-                      ...sp,
-                      minPrice: e.target.value ? Number(e.target.value) : undefined,
-                    },
-                  })
-                }
-              />
-              <Input
-                type="number"
-                min="0"
-                placeholder="Cena do"
-                className="bg-card"
-                value={sp.maxPrice ?? ""}
-                disabled={sp.freeOnly === true}
-                onChange={(e) =>
-                  navigate({
-                    resetScroll: false,
-                    search: {
-                      ...sp,
-                      maxPrice: e.target.value ? Number(e.target.value) : undefined,
-                    },
-                  })
-                }
-              />
-              <select
-                className="h-10 rounded-md border border-input bg-card px-3 text-sm"
-                value={sp.minRating?.toString() ?? ""}
-                onChange={(e) =>
-                  navigate({
-                    resetScroll: false,
-                    search: {
-                      ...sp,
-                      minRating: e.target.value ? Number(e.target.value) : undefined,
-                    },
-                  })
-                }
-              >
-                <option value="">Ocena twórcy od</option>
-                {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((rating) => (
-                  <option key={rating} value={rating}>
-                    {rating.toFixed(1).replace(".0", "")} lub więcej
-                  </option>
-                ))}
-              </select>
-              <Input
-                type="number"
-                min="0"
-                placeholder="Pobrań od"
-                className="bg-card"
-                value={sp.minDownloads ?? ""}
-                onChange={(e) =>
-                  navigate({
-                    resetScroll: false,
-                    search: {
-                      ...sp,
-                      minDownloads: e.target.value ? Number(e.target.value) : undefined,
-                    },
-                  })
-                }
-              />
-              <select
-                className="h-10 rounded-md border border-input bg-card px-3 text-sm"
-                value={sp.sort ?? "relevance"}
-                onChange={(e) => navigate({ resetScroll: false, search: { ...sp, sort: e.target.value as any } })}
-              >
-                <option value="relevance">Najtrafniejsze</option>
-                <option value="newest">Najnowsze</option>
-                <option value="price_asc">Cena rosnąco</option>
-                <option value="price_desc">Cena malejąco</option>
-                <option value="popular">Najpopularniejsze</option>
-                <option value="rating">Najwyżej oceniani twórcy</option>
-              </select>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={sp.freeOnly ?? false}
-                  onChange={(e) =>
-                    navigate({
-                      resetScroll: false,
-                      search: {
-                        ...sp,
-                        freeOnly: e.target.checked || undefined,
-                        minPrice: e.target.checked ? undefined : sp.minPrice,
-                        maxPrice: e.target.checked ? undefined : sp.maxPrice,
-                      },
-                    })
-                  }
-                />{" "}
-                Tylko darmowe
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={sp.tradableOnly ?? false}
-                  onChange={(e) =>
-                    navigate({ resetScroll: false, search: { ...sp, tradableOnly: e.target.checked || undefined } })
-                  }
-                />{" "}
-                Możliwość wymiany
-              </label>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+        <nav aria-label="Kategorie" className="-mx-4 mt-3 flex gap-5 overflow-x-auto border-b border-border px-4 sm:-mx-6 sm:px-6 lg:hidden">
           <Link
             to="/browse"
             hash="odkrywaj"
             resetScroll={false}
-            className={`shrink-0 px-3 py-2 rounded-md text-sm border transition-colors ${!sp.category ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
+            className={`shrink-0 border-b-2 py-2.5 text-sm ${!sp.category ? "border-primary font-semibold" : "border-transparent text-muted-foreground"}`}
           >
             Wszystkie
           </Link>
@@ -328,75 +235,277 @@ function Browse() {
               hash="odkrywaj"
               resetScroll={false}
               search={{ category: c.slug }}
-              className={`shrink-0 px-3 py-2 rounded-md text-sm border transition-colors ${sp.category === c.slug ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
+              className={`shrink-0 border-b-2 py-2.5 text-sm ${sp.category === c.slug ? "border-primary font-semibold" : "border-transparent text-muted-foreground"}`}
             >
               {c.name}
             </Link>
           ))}
-        </div>
+        </nav>
 
-        {sp.q && users && users.length > 0 && (
-          <div className="mt-8">
-            <h2 className="font-display text-xl font-bold mb-3">Twórcy pasujący do „{sp.q}"</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {users.map((u) => {
-                const name = u.username ?? u.display_name ?? "Twórca";
-                const initials = name.slice(0, 1).toUpperCase();
-                return (
+        <div className="mt-5 lg:mt-8 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-10">
+          <aside className="text-sm">
+            <nav aria-label="Kategorie" className="hidden lg:block">
+              <p className="font-semibold">Kategorie</p>
+              <ul className="mt-2">
+                <li>
                   <Link
-                    key={u.id}
-                    to="/u/$username"
-                    params={{ username: u.username ?? "" }}
-                    className="flex items-center gap-3 rounded-xl bg-gradient-surface border border-border/40 p-3 hover:border-primary/40 transition-colors"
+                    to="/browse"
+                    hash="odkrywaj"
+                    resetScroll={false}
+                    className={`block py-1 hover:underline ${!sp.category ? "font-semibold text-primary" : ""}`}
                   >
-                    <div className="h-11 w-11 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
-                      {u.avatar_url ? (
-                        <img src={u.avatar_url} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-primary-foreground font-semibold text-sm">
-                          {initials}
-                        </span>
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold truncate">{name}</p>
-                      <p className="text-xs text-muted-foreground truncate">@{u.username}</p>
-                    </div>
+                    Wszystkie
                   </Link>
-                );
-              })}
+                </li>
+                {cats?.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      to="/browse"
+                      hash="odkrywaj"
+                      resetScroll={false}
+                      search={{ category: c.slug }}
+                      className={`flex justify-between gap-2 py-1 hover:underline ${sp.category === c.slug ? "font-semibold text-primary" : ""}`}
+                    >
+                      {c.name}
+                      {c.count != null && (
+                        <span className="font-normal tabular-nums text-muted-foreground">{c.count}</span>
+                      )}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div
+              id="filtry"
+              className={`${filtersOpen ? "mb-6 grid" : "hidden"} gap-4 rounded-md border border-border p-4 sm:grid-cols-2 lg:mb-0 lg:mt-7 lg:grid lg:grid-cols-1 lg:border-0 lg:p-0`}
+            >
+              <fieldset className="min-w-0">
+                <legend className="mb-1.5 font-semibold">Cena twórcy (zł)</legend>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min="0"
+                    aria-label="Cena od"
+                    placeholder="od"
+                    className="bg-card px-2.5"
+                    value={sp.minPrice ?? ""}
+                    disabled={sp.freeOnly === true}
+                    onChange={(e) => setFilters({ minPrice: e.target.value ? Number(e.target.value) : undefined })}
+                  />
+                  <Input
+                    type="number"
+                    min="0"
+                    aria-label="Cena do"
+                    placeholder="do"
+                    className="bg-card px-2.5"
+                    value={sp.maxPrice ?? ""}
+                    disabled={sp.freeOnly === true}
+                    onChange={(e) => setFilters({ maxPrice: e.target.value ? Number(e.target.value) : undefined })}
+                  />
+                </div>
+              </fieldset>
+              <div className="space-y-2">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={sp.freeOnly ?? false}
+                    onChange={(e) =>
+                      setFilters({
+                        freeOnly: e.target.checked || undefined,
+                        minPrice: e.target.checked ? undefined : sp.minPrice,
+                        maxPrice: e.target.checked ? undefined : sp.maxPrice,
+                      })
+                    }
+                  />
+                  Tylko darmowe
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-primary"
+                    checked={sp.tradableOnly ?? false}
+                    onChange={(e) => setFilters({ tradableOnly: e.target.checked || undefined })}
+                  />
+                  Możliwa wymiana
+                </label>
+              </div>
+              <label className="block">
+                <span className="mb-1.5 block font-semibold">Ocena twórcy</span>
+                <select
+                  className={selectClass}
+                  value={sp.minRating?.toString() ?? ""}
+                  onChange={(e) => setFilters({ minRating: e.target.value ? Number(e.target.value) : undefined })}
+                >
+                  <option value="">Dowolna</option>
+                  {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((rating) => (
+                    <option key={rating} value={rating}>
+                      od {rating.toString().replace(".", ",")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block font-semibold">Liczba pobrań</span>
+                <Input
+                  type="number"
+                  min="0"
+                  placeholder="od"
+                  className="bg-card px-2.5"
+                  value={sp.minDownloads ?? ""}
+                  onChange={(e) => setFilters({ minDownloads: e.target.value ? Number(e.target.value) : undefined })}
+                />
+              </label>
+              {hasFilters && (
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto w-fit p-0 font-normal underline"
+                  onClick={() =>
+                    setFilters({
+                      minPrice: undefined,
+                      maxPrice: undefined,
+                      minRating: undefined,
+                      minDownloads: undefined,
+                      freeOnly: undefined,
+                      tradableOnly: undefined,
+                    })
+                  }
+                >
+                  Wyczyść filtry
+                </Button>
+              )}
+            </div>
+          </aside>
+
+          <div className="min-w-0">
+            {sp.q && users && users.length > 0 && (
+              <section className="mb-8">
+                <h2 className="text-lg font-bold">Twórcy</h2>
+                <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+                  {users.map((u) => {
+                    const name = u.username ?? u.display_name ?? "Twórca";
+                    return (
+                      <li key={u.id}>
+                        <Link
+                          to="/u/$username"
+                          params={{ username: u.username ?? "" }}
+                          className="flex items-center gap-2 text-sm font-medium hover:underline"
+                        >
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                            {u.avatar_url ? (
+                              <img src={u.avatar_url} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              name.slice(0, 1).toUpperCase()
+                            )}
+                          </span>
+                          {name}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+              <h2 className="min-w-0 text-lg font-bold">
+                {heading}
+                {products && (
+                  <span className="ml-2 font-sans text-sm font-normal tracking-normal text-muted-foreground">
+                    {total} {plural(total, "produkt", "produkty", "produktów")}
+                  </span>
+                )}
+              </h2>
+              <div className="flex w-full items-center gap-2 sm:w-auto">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 sm:flex-none lg:hidden"
+                  aria-expanded={filtersOpen}
+                  aria-controls="filtry"
+                  onClick={() => setFiltersOpen((value) => !value)}
+                >
+                  {filtersOpen ? "Ukryj filtry" : "Filtry"}
+                </Button>
+                <select
+                  aria-label="Sortowanie"
+                  className={`${selectClass} flex-1 sm:w-auto sm:flex-none`}
+                  value={sp.sort ?? "relevance"}
+                  onChange={(e) => setFilters({ sort: e.target.value as typeof sp.sort })}
+                >
+                  <option value="relevance">Najtrafniejsze</option>
+                  <option value="newest">Najnowsze</option>
+                  <option value="price_asc">Cena rosnąco</option>
+                  <option value="price_desc">Cena malejąco</option>
+                  <option value="popular">Najpopularniejsze</option>
+                  <option value="rating">Najwyżej oceniani twórcy</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              {isLoading ? (
+                <div role="status" aria-label="Ładowanie produktów" className={gridClass}>
+                  {Array.from({ length: 8 }, (_, i) => (
+                    <div key={i}>
+                      <div className="aspect-[4/3] rounded-md bg-muted" />
+                      <div className="mt-3 h-4 w-4/5 rounded-sm bg-muted" />
+                      <div className="mt-2 h-4 w-1/3 rounded-sm bg-muted" />
+                    </div>
+                  ))}
+                </div>
+              ) : isError ? (
+                <div className="empty-state px-6 py-12 text-center">
+                  <p className="font-semibold">Nie udało się wczytać produktów</p>
+                  <Button variant="outline" className="mt-4" onClick={() => refetch()}>
+                    Spróbuj ponownie
+                  </Button>
+                </div>
+              ) : total > 0 ? (
+                <>
+                  <div className={gridClass}>
+                    {shown.map((p: any, index: number) => (
+                      <ProductCard key={p.id} p={p} priority={index < 2} />
+                    ))}
+                  </div>
+                  {shown.length < total && (
+                    <div className="mt-10 flex flex-col items-center gap-3 text-sm text-muted-foreground">
+                      <span>
+                        {shown.length} z {total}
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="lg"
+                        className="px-6 text-foreground"
+                        onClick={() =>
+                          navigate({ resetScroll: false, replace: true, search: { ...sp, page: batches + 1 } })
+                        }
+                      >
+                        Pokaż więcej
+                      </Button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="empty-state px-6 py-12 text-center">
+                  <p className="font-semibold">Brak wyników</p>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Spróbuj innej frazy albo{" "}
+                    <Link to="/browse" hash="odkrywaj" resetScroll={false} className="text-foreground underline underline-offset-4">
+                      pokaż wszystkie produkty
+                    </Link>
+                    .
+                  </p>
+                </div>
+              )}
             </div>
           </div>
-        )}
-
-        <div className="mt-8">
-          {isLoading ? (
-            <div className="text-center text-muted-foreground py-20">Ładowanie...</div>
-          ) : products && products.length > 0 ? (
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-              {products.map((p: any) => (
-                <ProductCard key={p.id} p={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state mx-auto max-w-xl px-6 py-14 text-center">
-              <SearchX className="mx-auto mb-4 h-8 w-8 text-muted-foreground" />
-              <h2 className="font-display text-xl font-semibold">
-                {sp.q ? "Nic tu jeszcze nie pasuje" : "Pierwsze materiały są w drodze"}
-              </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {sp.q
-                  ? "Brak produktów pasujących do zapytania. Spróbuj innej frazy lub wyczyść filtry."
-                  : "Nie ma jeszcze produktów w tym widoku. Sprawdź pozostałe kategorie lub dodaj własny materiał."}
-              </p>
-              <Link to="/sell" className="mt-6 inline-flex items-center rounded-full bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5">
-                Wystaw swój produkt
-              </Link>
-            </div>
-          )}
         </div>
       </main>
       <CreatorSteps guide={guide} />
+      <LaunchOffer />
       <SiteFooter />
     </div>
   );

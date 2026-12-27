@@ -6,7 +6,6 @@ import { SiteFooter } from "@/components/site-footer";
 import { supabase } from "@/lib/supabase-browser";
 import { useAuth } from "@/hooks/use-auth";
 import { ProductCard } from "@/components/product-card";
-import { Heart } from "lucide-react";
 
 export const Route = createFileRoute("/likes")({
   staticData: { sitemap: false },
@@ -52,10 +51,8 @@ function Likes() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1">
-        <h1 className="font-display text-3xl font-bold flex items-center gap-2">
-          <Heart className="h-6 w-6 fill-destructive text-destructive" /> Polubione produkty
-        </h1>
+      <main className="page-width py-10 flex-1">
+        <h1 className="font-display text-3xl font-bold">Polubione produkty</h1>
         <p className="text-muted-foreground mt-1">
           Twoja lista życzeń — wróć tu, gdy będziesz gotowy na zakup.
         </p>
@@ -68,7 +65,7 @@ function Likes() {
               ))}
             </div>
           ) : (
-            <div className="text-center text-muted-foreground py-16 rounded-xl border border-dashed border-border/50">
+            <div className="text-center text-muted-foreground py-16 rounded-lg border border-dashed border-border">
               Jeszcze nic nie polubiłeś. Kliknij ikonę serca na dowolnym produkcie.
             </div>
           )}

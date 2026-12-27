@@ -23,6 +23,7 @@ export function LikeButton({
 
   const { data: count = 0 } = useQuery({
     queryKey: ["likes-count", productId],
+    enabled: variant !== "icon",
     queryFn: async () => {
       const { count } = await supabase
         .from("product_likes")

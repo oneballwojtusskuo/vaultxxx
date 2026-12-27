@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankProductsForDiscovery } from "./catalogue-ranking";
+import { CURATED_PRODUCT_IDS, rankProductsForDiscovery } from "./catalogue-ranking";
 
 const product = (id: string, downloads_count: number, seller_username = "tworca") => ({
   id,
@@ -8,6 +8,12 @@ const product = (id: string, downloads_count: number, seller_username = "tworca"
 });
 
 describe("catalogue discovery ranking", () => {
+  it("opens with the hand-picked covers in their chosen order, even above bestsellers", () => {
+    const [first, second] = CURATED_PRODUCT_IDS as [string, string];
+    const ranked = rankProductsForDiscovery([product("popular", 500), product(second, 0), product(first, 0)]);
+    expect(ranked.map((p) => p.id)).toEqual([first, second, "popular"]);
+  });
+
   it("puts products with downloads before offers without downloads", () => {
     const ranked = rankProductsForDiscovery([
       product("nowa", 0),

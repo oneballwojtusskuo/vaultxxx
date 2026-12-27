@@ -199,7 +199,7 @@ function Dashboard() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1">
+      <main className="page-width py-10 flex-1">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">Mój panel</h1>
@@ -210,7 +210,7 @@ function Dashboard() {
           <div className="flex items-center gap-2 flex-wrap">
             <ProfileEditor />
             <Link to="/sell">
-              <Button className="bg-gradient-primary text-primary-foreground shadow-glow">
+              <Button className="bg-primary text-primary-foreground">
                 <Plus className="h-4 w-4 mr-1" /> Nowy produkt
               </Button>
             </Link>
@@ -230,7 +230,7 @@ function Dashboard() {
             {notifications.map((n: any) => (
               <div
                 key={n.id}
-                className={`flex items-start gap-3 rounded-xl border p-4 ${
+                className={`flex items-start gap-3 rounded-lg border p-4 ${
                   n.kind === "product_published" || n.kind === "launch_creator_awarded"
                     ? "border-success/40 bg-success/10"
                     : n.kind === "product_review_required"
@@ -298,13 +298,13 @@ function Dashboard() {
             {myProducts?.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-wrap items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="flex flex-wrap items-center gap-4 rounded-lg bg-card border border-border p-4"
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {p.preview_url ? (
                     <img src={p.preview_url} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-gradient-primary opacity-40" />
+                    <div className="w-full h-full bg-primary opacity-40" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -322,7 +322,7 @@ function Dashboard() {
                       </span>
                     )}
                     {p.status === "pending_review" && (
-                      <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
+                      <span className="rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] text-primary">
                         oczekuje na weryfikację
                       </span>
                     )}
@@ -375,7 +375,7 @@ function Dashboard() {
             {purchases?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="flex items-center gap-4 rounded-lg bg-card border border-border p-4"
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {t.product?.preview_url ? (
@@ -385,14 +385,14 @@ function Dashboard() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-primary opacity-40" />
+                    <div className="w-full h-full bg-primary opacity-40" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="font-semibold line-clamp-1">{t.product?.title}</p>
                     {t.source === "exchange" && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                         <Repeat2 className="h-3 w-3" /> z wymiany
                       </span>
                     )}
@@ -423,7 +423,7 @@ function Dashboard() {
             {sales?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="flex items-center justify-between rounded-lg bg-card border border-border p-4"
               >
                 <div>
                   <p className="font-semibold">{t.product?.title}</p>
@@ -432,7 +432,7 @@ function Dashboard() {
                   </p>
                 </div>
                 <span
-                  className={`font-bold ${t.status === "released" || t.status === "completed" ? "text-gradient" : "text-muted-foreground"}`}
+                  className={`font-bold ${t.status === "released" || t.status === "completed" ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   +{Number(t.seller_amount ?? t.amount).toFixed(2)} {t.currency}
                 </span>
@@ -441,9 +441,9 @@ function Dashboard() {
           </TabsContent>
 
           <TabsContent value="affiliate" className="mt-6 space-y-3">
-            <div className="rounded-2xl border border-accent/30 bg-accent/5 p-5 space-y-4">
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-5 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
                   <Link2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -488,7 +488,7 @@ function Dashboard() {
                 value={`${affiliateAvailable.toFixed(2)} PLN`}
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/40 bg-gradient-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
               <div className="text-sm text-muted-foreground">
                 <p>
                   Minimalny próg wypłaty: <strong className="text-foreground">100,00 PLN</strong>
@@ -509,7 +509,7 @@ function Dashboard() {
               </Button>
             </div>
             {wallet?.history && wallet.history.length > 0 && (
-              <div className="rounded-xl border border-border/40 bg-card p-4 space-y-2">
+              <div className="rounded-lg border border-border bg-card p-4 space-y-2">
                 <p className="text-sm font-semibold">Historia wypłat</p>
                 {wallet.history.map((p: any) => (
                   <div key={p.id} className="flex items-center justify-between text-sm gap-3">
@@ -532,7 +532,7 @@ function Dashboard() {
             {affiliateEarnings?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-xl bg-gradient-surface border border-border/40 p-4 gap-4"
+                className="flex items-center justify-between rounded-lg bg-card border border-border p-4 gap-4"
               >
                 <div className="min-w-0">
                   <p className="font-semibold line-clamp-1">{t.product?.title ?? "Produkt"}</p>
@@ -542,7 +542,7 @@ function Dashboard() {
                   </p>
                 </div>
                 <span
-                  className={`font-bold ${t.status === "released" || t.status === "completed" ? "text-gradient" : "text-muted-foreground"}`}
+                  className={`font-bold ${t.status === "released" || t.status === "completed" ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   +{Number(t.affiliate_amount).toFixed(2)} {t.currency}
                 </span>
@@ -570,7 +570,7 @@ function AffiliateStep({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-lg border border-border/40 bg-background/40 p-3">
+    <div className="rounded-lg border border-border bg-background/40 p-3">
       <div className="flex items-center gap-2">
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
           {number}
@@ -592,7 +592,7 @@ function AffiliateStat({
   value: string;
 }) {
   return (
-    <div className="rounded-xl border border-border/40 bg-gradient-surface p-4">
+    <div className="rounded-lg border border-border bg-card p-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {icon}
         {label}
@@ -624,15 +624,15 @@ function statusLabel(status: string): string {
 
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-2xl bg-gradient-surface border border-border/40 p-5">
+    <div className="rounded-lg bg-card border border-border p-5">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="font-display text-3xl font-bold mt-1 text-gradient">{value}</p>
+      <p className="font-display text-3xl font-bold mt-1 text-foreground">{value}</p>
     </div>
   );
 }
 function Empty({ msg }: { msg: string }) {
   return (
-    <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
+    <div className="text-center text-muted-foreground py-12 rounded-lg border border-dashed border-border">
       {msg}
     </div>
   );

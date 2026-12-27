@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Shield } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -42,16 +41,11 @@ function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-12 flex-1">
+      <main className="page-width py-12 flex-1">
         <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <Shield className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="font-display text-3xl font-bold">
+          <h1 className="mb-2 font-display text-3xl font-bold">
               Polityka Prywatności i Polityka Plików Cookies
             </h1>
-          </div>
           <p className="text-sm text-muted-foreground mb-10">
             Start serwisu: {LAUNCH_DATE} r. Wersja dokumentu: {UPDATED_DATE} r. Kontakt w sprawach prywatności:{" "}
             <a className="underline hover:text-foreground" href={`mailto:${OPERATOR_CONTACT}`}>
@@ -444,7 +438,7 @@ function PrivacyPage() {
               </p>
             </Section>
 
-            <p className="text-xs text-muted-foreground pt-6 border-t border-border/40">
+            <p className="text-xs text-muted-foreground pt-6 border-t border-border">
               Wszelkie pytania dotyczące ochrony danych osobowych i plików cookies prosimy kierować
               na adres:{" "}
               <a className="underline hover:text-foreground" href={`mailto:${OPERATOR_CONTACT}`}>
@@ -472,7 +466,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <section className="space-y-3">
       <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">{title}</h2>
-      <div className="text-sm sm:text-base text-muted-foreground space-y-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_b]:text-foreground [&_a]:text-accent">
+      <div className="text-sm sm:text-base text-muted-foreground space-y-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_b]:text-foreground [&_a]:text-primary">
         {children}
       </div>
     </section>

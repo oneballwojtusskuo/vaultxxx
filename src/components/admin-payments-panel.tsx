@@ -98,7 +98,7 @@ export function AdminPaymentsPanel() {
           ["Porzucone płatności", String(stats.abandoned)],
           ["Wymaga uwagi", String(stats.problems)],
         ].map(([l, v]) => (
-          <div key={l} className="rounded-xl border bg-card p-3">
+          <div key={l} className="rounded-lg border bg-card p-3">
             <div className="text-xs text-muted-foreground">{l}</div>
             <div className="text-lg font-semibold mt-1">{v}</div>
           </div>
@@ -115,7 +115,7 @@ export function AdminPaymentsPanel() {
         </Button>
       </div>
 
-      <div className="rounded-xl border bg-card overflow-x-auto">
+      <div className="rounded-lg border bg-card overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-left text-muted-foreground border-b">
             <tr>
@@ -184,7 +184,7 @@ export function AdminPaymentsPanel() {
 
       <div>
         <h3 className="font-semibold mb-2">Wypłaty z poleceń (afiliacja)</h3>
-        <div className="rounded-xl border bg-card overflow-x-auto">
+        <div className="rounded-lg border bg-card overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-muted-foreground border-b">
               <tr><th className="p-3">Data</th><th className="p-3">Osoba</th><th className="p-3">Kwota</th><th className="p-3">Status</th><th className="p-3">Szczegóły</th></tr>

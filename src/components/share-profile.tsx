@@ -64,7 +64,7 @@ export function MyProfileLinkCard({ userId }: { userId: string }) {
   if (!username) return null;
   const url = profileUrl(username);
   return (
-    <div className="mt-6 rounded-2xl border border-border/40 bg-gradient-surface p-5 flex flex-col md:flex-row md:items-center gap-4">
+    <div className="mt-6 rounded-lg border border-border bg-card p-5 flex flex-col md:flex-row md:items-center gap-4">
       <div className="flex-1 min-w-0">
         <p className="font-semibold">Twój link do profilu</p>
         <p className="text-sm text-muted-foreground">

@@ -54,7 +54,7 @@ export function FollowButton({ targetUserId }: { targetUserId: string }) {
     <Button
       onClick={toggle}
       variant={following ? "outline" : "default"}
-      className={following ? "" : "bg-gradient-primary text-primary-foreground shadow-glow"}
+      className={following ? "" : "bg-primary text-primary-foreground"}
     >
       {following ? <UserCheck className="h-4 w-4 mr-2" /> : <UserPlus className="h-4 w-4 mr-2" />}
       {following ? "Obserwujesz" : "Obserwuj"}

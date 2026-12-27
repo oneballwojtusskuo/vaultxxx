@@ -328,12 +328,12 @@ function ProductPage() {
     return (
       <div className="min-h-screen flex flex-col">
         <SiteHeader />
-        <main className="flex-1 container mx-auto px-4 py-20 text-center">
+        <main className="flex-1 page-width py-20 text-center">
           <h1 className="font-display text-4xl font-bold mb-3">Produkt niedostępny</h1>
           <p className="text-muted-foreground mb-6">
             Ten produkt nie istnieje, został usunięty albo czeka jeszcze na weryfikację.
           </p>
-          <Link to="/browse" className="inline-flex items-center gap-2 text-accent hover:underline">
+          <Link to="/browse" className="inline-flex items-center gap-2 text-primary hover:underline">
             <ArrowLeft className="h-4 w-4" /> Wróć do przeglądania
           </Link>
         </main>
@@ -479,22 +479,22 @@ function ProductPage() {
     <TooltipProvider>
       <div className="min-h-screen flex flex-col">
         <SiteHeader />
-        <main className="container mx-auto px-4 py-8 flex-1">
+        <main className="page-width py-8 flex-1">
           <BackLink />
 
           <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
             <div className="space-y-4 lg:col-span-7">
-              <div className="rounded-2xl overflow-hidden bg-gradient-surface border border-border/40 aspect-[4/3]">
+              <div className="rounded-lg overflow-hidden bg-card border border-border aspect-[4/3]">
                 {p.preview_url ? (
                   <img src={p.preview_url} alt={p.title} fetchPriority="high" className="w-full h-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-primary opacity-30" />
+                  <div className="w-full h-full bg-primary opacity-30" />
                 )}
               </div>
               {(p as any).sample_url && !myTransaction && !isOwner && (
-                <div className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
+                <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs uppercase tracking-wider text-accent font-medium">
+                    <span className="text-xs text-primary font-medium">
                       Próbka z zabezpieczeniem
                     </span>
                     <span className="text-xs text-muted-foreground">Pełna wersja po zakupie</span>
@@ -503,7 +503,7 @@ function ProductPage() {
                 </div>
               )}
               {(myTransaction || isOwner) && (
-                <div className="rounded-2xl border border-success/30 bg-success/5 p-4 text-sm text-success inline-flex items-center gap-2">
+                <div className="rounded-lg border border-success/30 bg-success/5 p-4 text-sm text-success inline-flex items-center gap-2">
                   <Check className="h-4 w-4" />
                   {isOwner
                     ? "To Twój produkt — widzisz pełną wersję poniżej."
@@ -513,9 +513,9 @@ function ProductPage() {
             </div>
 
             <aside className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-              <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
+              <div className="rounded-lg border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-24">
               {p.category && (
-                <span className="text-xs uppercase tracking-wider text-accent">
+                <span className="text-xs text-primary">
                   {(p.category as any).name}
                 </span>
               )}
@@ -568,7 +568,7 @@ function ProductPage() {
                   )}
                   {Number(p.price) > 0 && String(p.currency).toUpperCase() === "PLN" && (
                     <div className="mt-4">
-                      <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
+                      <p className="text-xs text-muted-foreground mb-2">
                         Metoda płatności
                       </p>
                       <div className="grid grid-cols-3 gap-2">
@@ -577,7 +577,7 @@ function ProductPage() {
                             key={m}
                             type="button"
                             onClick={() => setPayMethod(m)}
-                            className={`rounded-xl border px-3 py-2 text-left transition-colors ${payMethod === m ? "border-primary bg-primary/10" : "border-border/60 bg-card hover:border-primary/40"}`}
+                            className={`rounded-lg border px-3 py-2 text-left transition-colors ${payMethod === m ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/40"}`}
                           >
                             <span className="block text-sm font-medium">{PAYMENT_FEES[m].label}</span>
                             <span className="block text-xs text-muted-foreground">
@@ -592,7 +592,7 @@ function ProductPage() {
                 </>
               )}
               {!isPublished && (
-                <div className="mt-6 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm text-muted-foreground">
+                <div className="mt-6 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm text-muted-foreground">
                   {p.status === "archived"
                     ? myTransaction
                       ? "Sprzedawca zdjął to ogłoszenie z portalu. Twój dostęp do zakupionego pliku i licencji pozostaje bez zmian."
@@ -718,8 +718,8 @@ function ProductPage() {
               {p.tags && p.tags.length > 0 && (
                 <div className="mt-6 flex flex-wrap gap-2">
                   {p.tags.map((t: string) => (
-                    <span key={t} className="text-xs px-2.5 py-1 rounded-full glass">
-                      #{t}
+                    <span key={t} className="text-xs px-2.5 py-1 rounded-full border border-border bg-card">
+                      #{t.replace(/^#+\s*/, "")}
                     </span>
                   ))}
                 </div>
@@ -764,7 +764,7 @@ function ProductPage() {
                           Zaznacz jeden lub więcej swoich produktów, które chcesz zaoferować w
                           zamian.
                         </p>
-                        <div className="max-h-64 overflow-auto rounded-lg border border-border/40 divide-y divide-border/40">
+                        <div className="max-h-64 overflow-auto rounded-lg border border-border divide-y divide-border/40">
                           {(myProducts ?? []).length === 0 && (
                             <p className="p-3 text-sm text-muted-foreground">
                               Nie masz jeszcze produktów do wymiany.
@@ -802,7 +802,7 @@ function ProductPage() {
                         <Button
                           onClick={proposeExchange}
                           disabled={offeredIds.length === 0}
-                          className="bg-gradient-primary text-primary-foreground"
+                          className="bg-primary text-primary-foreground"
                         >
                           Wyślij propozycję
                           {offeredIds.length > 1 ? ` (${offeredIds.length} produkty)` : ""}
@@ -834,7 +834,7 @@ function ProductPage() {
         <GuestDoneDialog open={!!returnSession} onOpenChange={(o) => !o && setReturnSession(null)}>
           <GuestDoneContent className="max-h-[90vh] overflow-y-auto">
             <GuestDoneHeader>
-              <GuestDoneTitle>{returnDl?.status === "ready" ? "Płatność przyjęta — plik jest Twój 🎉" : "Potwierdzamy płatność…"}</GuestDoneTitle>
+              <GuestDoneTitle>{returnDl?.status === "ready" ? "Płatność przyjęta — plik jest Twój" : "Potwierdzamy płatność…"}</GuestDoneTitle>
               <GuestDoneDesc>
                 {returnDl?.status === "ready"
                   ? "Kliknij przycisk, żeby pobrać plik. Link do pobrania wysłaliśmy też na Twój e-mail."
@@ -849,7 +849,7 @@ function ProductPage() {
               </Button>
             ) : null}
             {returnDl?.status === "ready" ? (
-              <div className="rounded-lg border border-border/50 bg-muted/30 p-3">
+              <div className="rounded-lg border border-border bg-muted/30 p-3">
                 <p className="text-xs leading-relaxed text-muted-foreground">
                   <strong className="font-semibold text-foreground">Sprawdź e-mail.</strong> Link do
                   pliku wysłaliśmy na{" "}
@@ -871,7 +871,7 @@ function ProductPage() {
             ) : null}
             {returnDl?.status === "ready" && guestClaim && !user ? (
               claimBoxOpen ? (
-                <div className="space-y-3 rounded-lg border border-border/50 bg-muted/30 p-4">
+                <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
                   <p className="text-sm font-medium">
                     Chcesz mieć stały dostęp do zakupionych plików w panelu vlnd?
                   </p>
@@ -897,7 +897,7 @@ function ProductPage() {
         <GuestDoneDialog open={!!guestDoneEmail && !user && !returnSession} onOpenChange={(o) => !o && setGuestDoneEmail(null)}>
           <GuestDoneContent>
             <GuestDoneHeader>
-              <GuestDoneTitle>Gotowe — plik jest Twój 🎉</GuestDoneTitle>
+              <GuestDoneTitle>Gotowe — plik jest Twój</GuestDoneTitle>
               <GuestDoneDesc>
                 {guestDownloadUrl
                   ? "Kliknij przycisk, żeby pobrać plik. Konto nie jest potrzebne."
@@ -928,7 +928,7 @@ function ProductPage() {
                   Załóż konto i miej pliki w panelu
                 </Button>
               ) : (
-                <div className="space-y-3 rounded-lg border border-border/50 bg-muted/30 p-4">
+                <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
                   {guestDownloadUrl ? (
                     <p className="text-sm font-medium">Opcjonalnie: stały dostęp do plików w panelu vlnd.</p>
                   ) : null}
@@ -989,7 +989,7 @@ function ReferralButton({
       onClick={handle}
       size="lg"
       variant="outline"
-      className="h-12 border-primary/50 text-primary hover:bg-accent/10"
+      className="h-12 border-primary/50 text-primary hover:bg-accent"
     >
       {copied ? <Check className="h-4 w-4 mr-2" /> : <Share2 className="h-4 w-4 mr-2" />}
       {copied ? "Link partnera skopiowany" : earn > 0 ? `Zarabiaj ${formatPln(earn)} za polecenie` : `Generuj link polecający (${pct}%)`}
@@ -1093,7 +1093,7 @@ function LicenseSummary({
   const typeLabel = LICENSE_TYPE_LABELS[typeKey] ?? "Personal";
   const text = generateLicenseText({ terms: t, productTitle, sellerName });
   return (
-    <div className="mt-6 rounded-xl border border-border/40 bg-gradient-surface px-4 py-3">
+    <div className="mt-6 rounded-lg border border-border bg-card px-4 py-3">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
@@ -1111,7 +1111,7 @@ function LicenseSummary({
         </span>
       </button>
       {expanded && (
-        <div className="mt-3 border-t border-border/40 pt-3">
+        <div className="mt-3 border-t border-border pt-3">
           <pre className="text-[12px] leading-relaxed whitespace-pre-wrap font-mono max-h-60 overflow-auto text-foreground/85">
             {text}
           </pre>
@@ -1151,14 +1151,14 @@ function SecureStreamPlayer({
 
   if (isLoading) {
     return (
-      <div className="mt-6 rounded-xl border border-success/30 bg-success/5 p-4 text-sm text-muted-foreground">
+      <div className="mt-6 rounded-lg border border-success/30 bg-success/5 p-4 text-sm text-muted-foreground">
         <Lock className="h-4 w-4 inline mr-2" /> Przygotowuję bezpieczny dostęp...
       </div>
     );
   }
   if (error || !data?.url) {
     return (
-      <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+      <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
         Nie udało się załadować zawartości.
       </div>
     );
@@ -1258,12 +1258,12 @@ function SecureStreamPlayer({
   };
 
   return (
-    <div className="mt-6 rounded-xl border border-success/30 bg-success/5 p-4">
+    <div className="mt-6 rounded-lg border border-success/30 bg-success/5 p-4">
       <div className="flex items-center justify-between gap-2 mb-3">
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-success">
           <PlayCircle className="h-4 w-4" /> {headerLabel}
         </span>
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="text-[10px] text-muted-foreground">
           Link wygasa za ~1h
         </span>
       </div>
@@ -1316,7 +1316,7 @@ function SecureStreamPlayer({
           <Button
             onClick={handleDownload}
             disabled={dlState === "preparing"}
-            className="bg-gradient-primary text-primary-foreground shadow-glow"
+            className="bg-primary text-primary-foreground"
           >
             {dlState === "preparing" ? (
               <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -1378,7 +1378,7 @@ function DeliveryModeCallout({ mode }: { mode: "stream" | "download" | "both" })
           icon: <PlayCircle className="h-5 w-5" />,
           title: "Tylko streaming w przeglądarce",
           desc: "Po zakupie odtworzysz plik bezpośrednio na tej stronie. Sprzedawca nie udostępnia pobierania — nie zapiszesz kopii na dysku.",
-          cls: "border-accent/40 bg-accent/10 text-accent",
+          cls: "border-primary/40 bg-primary/10 text-primary",
         }
       : mode === "download"
         ? {
@@ -1394,7 +1394,7 @@ function DeliveryModeCallout({ mode }: { mode: "stream" | "download" | "both" })
             cls: "border-success/40 bg-success/10 text-success",
           };
   return (
-    <div className={`mt-4 rounded-xl border p-4 flex gap-3 ${cfg.cls}`}>
+    <div className={`mt-4 rounded-lg border p-4 flex gap-3 ${cfg.cls}`}>
       <div className="shrink-0 mt-0.5">{cfg.icon}</div>
       <div className="min-w-0">
         <div className="text-sm font-semibold">Sposób dostawy: {cfg.title}</div>
@@ -1475,7 +1475,7 @@ function MobileBuyBar({ label, cta }: { label: string; cta: string }) {
   }, []);
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200 lg:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200 lg:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
       aria-hidden={!visible}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">

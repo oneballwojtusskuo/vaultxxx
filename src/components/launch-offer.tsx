@@ -1,7 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase-browser";
 import { LAUNCH_CREATOR_LIMIT, launchSpotsRemaining } from "@/lib/launch";
 import { productUrlKey } from "@/lib/product-links";
@@ -53,95 +51,70 @@ export function LaunchOffer() {
   const remaining = awards ? launchSpotsRemaining(awards.length) : null;
   const visibleAwards = awards?.filter((award) => award.profile && award.product) ?? [];
 
+  const status = isLoading
+    ? null
+    : isError || remaining === null
+      ? null
+      : remaining === 0
+        ? "Wszystkie miejsca są już zajęte."
+        : `Wolne miejsca: ${remaining} z ${LAUNCH_CREATOR_LIMIT}.`;
+
   return (
-    <section className="border-b border-border bg-muted/45" aria-labelledby="launch-title">
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10">
-        <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">Akcja startowa</p>
-            <h2 id="launch-title" className="mt-2 font-display text-2xl font-semibold sm:text-3xl">
-              Pierwszy produkt. Trwałe miejsce na vlnd.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Pierwszych {LAUNCH_CREATOR_LIMIT} twórców z zatwierdzonym produktem otrzyma numer miejsca,
-              wyróżnienie na tej stronie i jedną bezpłatną promocję na profilu vlnd.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Button asChild>
-                <Link to="/auth" search={{ mode: "signup", next: "/sell" }}>
-                  Wystaw pierwszy produkt <ArrowUpRight />
-                </Link>
-              </Button>
-              <Link
-                to="/regulamin"
-                hash="akcja-startowa"
-                className="text-sm font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-              >
-                Zasady akcji
-              </Link>
-            </div>
-          </div>
-          <div className="flex items-baseline gap-3 border-l-2 border-primary pl-5 md:min-w-44 md:flex-col md:gap-0 md:pl-6">
-            <div>
-              <span className="font-display text-4xl font-semibold text-foreground sm:text-5xl">
-                {remaining ?? "—"}
-              </span>
-              <span className="ml-1 text-lg text-muted-foreground">/ {LAUNCH_CREATOR_LIMIT}</span>
-            </div>
-            <p className="text-sm text-muted-foreground md:mt-1">
-              {isLoading ? "Sprawdzamy miejsca" : isError ? "Licznik chwilowo niedostępny" : remaining === 0 ? "Wszystkie miejsca zajęte" : "Wolne miejsca"}
-            </p>
-          </div>
-        </div>
+    <section className="border-t border-border" aria-labelledby="launch-title">
+      <div className="page-width py-12">
+        <h2 id="launch-title" className="text-2xl font-bold">
+          Pierwszych {LAUNCH_CREATOR_LIMIT} twórców
+        </h2>
+        <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+          Za pierwszy zatwierdzony produkt dostajesz stały numer, miejsce na tej liście i jedną
+          bezpłatną promocję na profilu vlnd.{" "}
+          {status && <span className="font-medium text-foreground">{status} </span>}
+          <Link
+            to="/regulamin"
+            hash="akcja-startowa"
+            className="text-foreground underline underline-offset-4 hover:text-primary"
+          >
+            Zasady akcji
+          </Link>
+        </p>
 
         {visibleAwards.length > 0 && (
-          <div className="mt-8 border-t border-border pt-6">
-            <h3 className="text-sm font-semibold">Pierwsi twórcy na vlnd</h3>
-            <div className="mt-4 flex snap-x gap-3 overflow-x-auto pb-2" aria-label="Wyróżnieni twórcy">
-              {visibleAwards.map((award) => {
-                const profile = award.profile!;
-                const name = profile.display_name || profile.username || "Twórca";
-                return (
-                  <article
-                    key={award.seller_id}
-                    className="w-64 shrink-0 snap-start rounded-xl border border-border bg-card p-4 shadow-soft"
-                  >
-                    <div className="flex items-center gap-3">
-                      {profile.avatar_url ? (
-                        <img src={profile.avatar_url} alt="" className="h-11 w-11 rounded-full object-cover" loading="lazy" />
-                      ) : (
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-secondary font-semibold text-secondary-foreground">
-                          {name.slice(0, 1).toUpperCase()}
-                        </span>
-                      )}
-                      <div className="min-w-0">
-                        {profile.username ? (
-                          <Link to="/u/$username" params={{ username: profile.username }} className="block truncate font-semibold hover:underline">
-                            {name}
-                          </Link>
-                        ) : (
-                          <p className="truncate font-semibold">{name}</p>
-                        )}
-                        <p className="mt-0.5 text-xs font-medium text-primary">Miejsce #{String(award.slot).padStart(2, "0")}</p>
-                      </div>
-                    </div>
+          <ol className="mt-6 grid grid-cols-1 gap-x-8 min-[480px]:grid-cols-2 lg:grid-cols-4" aria-label="Pierwsi twórcy na vlnd">
+            {visibleAwards.map((award) => {
+              const profile = award.profile!;
+              const name = profile.display_name || profile.username || "Twórca";
+              return (
+                <li key={award.seller_id} className="grid grid-cols-[1.5rem_2rem_minmax(0,1fr)] items-center gap-2.5 border-t border-border py-2.5 text-sm">
+                  <span className="tabular-nums text-muted-foreground">{award.slot}.</span>
+                  <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                    {profile.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                    ) : (
+                      name.slice(0, 1).toUpperCase()
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    {profile.username ? (
+                      <Link to="/u/$username" params={{ username: profile.username }} className="block truncate font-medium hover:underline">
+                        {name}
+                      </Link>
+                    ) : (
+                      <span className="block truncate font-medium">{name}</span>
+                    )}
                     {award.product && (
                       <Link
                         to="/product/$id"
                         params={{ id: productUrlKey(award.product) }}
-                        className="mt-4 flex items-center gap-3 border-t border-border pt-3 text-sm text-muted-foreground hover:text-foreground"
+                        className="block truncate text-[13px] text-muted-foreground hover:underline"
                       >
-                        {award.product.preview_url && (
-                          <img src={award.product.preview_url} alt="" className="h-10 w-10 rounded-md object-cover" loading="lazy" />
-                        )}
-                        <span className="line-clamp-2">{award.product.title}</span>
+                        {award.product.title}
                       </Link>
                     )}
-                  </article>
-                );
-              })}
-            </div>
-          </div>
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
         )}
       </div>
     </section>

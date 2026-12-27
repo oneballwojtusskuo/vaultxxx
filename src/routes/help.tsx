@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Mail, LifeBuoy, Send, Shield, Repeat, Users, Percent, Award, FileText } from "lucide-react";
+import { Send } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Input } from "@/components/ui/input";
@@ -81,50 +81,44 @@ function HelpPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-12 flex-1">
+      <main className="page-width py-12 flex-1">
         <div className="max-w-3xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <LifeBuoy className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="font-display text-3xl font-bold">Centrum pomocy</h1>
-          </div>
+          <h1 className="mb-2 font-display text-3xl font-bold">Centrum pomocy</h1>
           <p className="text-muted-foreground mb-8">
             Masz pytanie, zgłoszenie lub potrzebujesz pomocy? Napisz do nas — odpowiadamy
             najszybciej jak to możliwe.
           </p>
 
           <section className="grid sm:grid-cols-2 gap-4 mb-10">
-            <FaqCard icon={<FileText className="h-4 w-4" />} title="Pliki cyfrowe i podatki">
+            <FaqCard title="Pliki cyfrowe i podatki">
               Na vlnd kupujesz dostęp do plików, np. PDF-ów, e-booków i notatek, a nie rzeczy
               materialnych. Progi DAC7 dla sprzedaży towarów nie dotyczą dostarczania tych plików.
               Twórca nadal rozlicza swoje podatki, a weryfikacja konta do wypłat odbywa się w Stripe.
             </FaqCard>
-            <FaqCard icon={<Shield className="h-4 w-4" />} title="Bezpieczeństwo (Escrow)">
+            <FaqCard title="Bezpieczeństwo (Escrow)">
               Środki kupującego trafiają do depozytu. Kupujący ma 24 godziny na potwierdzenie
               odbioru lub zgłoszenie problemu; po tym czasie środki są automatycznie zwalniane.
             </FaqCard>
-            <FaqCard icon={<Repeat className="h-4 w-4" />} title="Wymiany">
+            <FaqCard title="Wymiany">
               Możesz zaproponować wymianę pliku za plik. Dostęp odblokowuje się po obustronnym
               potwierdzeniu.
             </FaqCard>
-            <FaqCard icon={<Users className="h-4 w-4" />} title="Afiliacja">
+            <FaqCard title="Afiliacja">
               Udostępniaj linki polecające produktów — dostajesz % prowizji od każdej sprzedaży z
               Twojego linku.
             </FaqCard>
-            <FaqCard icon={<Percent className="h-4 w-4" />} title="Prowizja platformy">
+            <FaqCard title="Prowizja platformy">
               Twórca otrzymuje 100% swojej ceny. Kupujący dopłaca opłatę serwisową: 10% dla
               platformy plus koszt płatności (BLIK 1,6% + 1 zł, karta i Przelewy24 1,9% + 1 zł).
             </FaqCard>
-            <FaqCard icon={<Award className="h-4 w-4" />} title="Pierwszych 30 twórców">
+            <FaqCard title="Pierwszych 30 twórców">
               Wystaw produkt i poczekaj na akceptację. Pierwszych 30 twórców otrzyma trwały numer,
               wyróżnienie na stronie głównej i jedną bezpłatną promocję na profilu vlnd.
             </FaqCard>
           </section>
 
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-6">
+          <div className="rounded-lg border border-border bg-card/50 p-6">
             <div className="flex items-center gap-2 mb-4">
-              <Mail className="h-4 w-4 text-accent" />
               <h2 className="font-display text-xl font-semibold">Formularz kontaktowy</h2>
             </div>
             <p className="text-xs text-muted-foreground mb-6">
@@ -186,7 +180,7 @@ function HelpPage() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-gradient-primary text-primary-foreground"
+                  className="bg-primary text-primary-foreground"
                 >
                   <Send className="h-4 w-4 mr-1.5" />
                   {loading ? "Wysyłanie…" : "Wyślij wiadomość"}
@@ -202,18 +196,15 @@ function HelpPage() {
 }
 
 function FaqCard({
-  icon,
   title,
   children,
 }: {
-  icon: React.ReactNode;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card/40 p-4">
+    <div className="rounded-lg border border-border bg-card/40 p-4">
       <div className="flex items-center gap-2 mb-1.5 text-sm font-semibold">
-        <span className="text-accent">{icon}</span>
         {title}
       </div>
       <p className="text-xs text-muted-foreground leading-relaxed">{children}</p>

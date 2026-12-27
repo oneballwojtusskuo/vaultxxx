@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copyright, Send, AlertTriangle } from "lucide-react";
+import { Send, AlertTriangle } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Input } from "@/components/ui/input";
@@ -102,21 +102,16 @@ function ReportInfringementPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-12 flex-1">
+      <main className="page-width py-12 flex-1">
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <Copyright className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="font-display text-3xl font-bold">Zgłoś naruszenie praw autorskich</h1>
-          </div>
+          <h1 className="mb-2 font-display text-3xl font-bold">Zgłoś naruszenie praw autorskich</h1>
           <p className="text-muted-foreground mb-8">
             Jeśli znalazłeś ogłoszenie lub produkt, który narusza Twoje prawa autorskie, wypełnij
             poniższy formularz. Każde zgłoszenie weryfikujemy indywidualnie.
           </p>
 
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-6">
-            <div className="flex items-start gap-3 mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
+          <div className="rounded-lg border border-border bg-card/50 p-6">
+            <div className="flex items-start gap-3 mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
               <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
               <div className="text-sm">
                 <p className="font-semibold text-amber-500 mb-1">Ważne informacje</p>
@@ -208,7 +203,7 @@ function ReportInfringementPage() {
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-gradient-primary text-primary-foreground"
+                  className="bg-primary text-primary-foreground"
                 >
                   <Send className="h-4 w-4 mr-1.5" />
                   {loading ? "Wysyłanie…" : "Wyślij zgłoszenie"}

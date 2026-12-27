@@ -134,7 +134,7 @@ function AdminPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1 max-w-6xl">
+      <main className="page-width py-10 flex-1 max-w-6xl">
         <div className="flex items-center gap-3">
           <ShieldCheck className="h-7 w-7 text-primary" />
           <h1 className="font-display text-4xl font-bold">Panel administratora</h1>
@@ -202,17 +202,17 @@ function AdminPage() {
                   products.map((p) => (
                     <div
                       key={p.id}
-                      className="rounded-2xl border border-border/40 bg-gradient-surface p-5"
+                      className="rounded-lg border border-border bg-card p-5"
                     >
                       <div className="flex flex-col md:flex-row gap-5">
                         {p.preview_url ? (
                           <img
                             src={p.preview_url}
                             alt={p.title}
-                            className="w-full md:w-48 h-32 object-cover rounded-lg border border-border/40"
+                            className="w-full md:w-48 h-32 object-cover rounded-lg border border-border"
                           />
                         ) : (
-                          <div className="w-full md:w-48 h-32 rounded-lg border border-border/40 bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">
+                          <div className="w-full md:w-48 h-32 rounded-lg border border-border bg-muted/30 flex items-center justify-center text-xs text-muted-foreground">
                             brak okładki
                           </div>
                         )}
@@ -289,7 +289,7 @@ function AdminPage() {
                                   <Button
                                     size="sm"
                                     onClick={() => moderate(p.id, "published")}
-                                    className="bg-gradient-primary text-primary-foreground shadow-glow"
+                                    className="bg-primary text-primary-foreground"
                                   >
                                     <Check className="h-4 w-4 mr-1" /> Zatwierdź
                                   </Button>
@@ -380,14 +380,14 @@ function DisputesPanel() {
       ) : error ? (
         <p className="py-10 text-center text-destructive">Nie udało się załadować sporów.</p>
       ) : openThreads.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border/50 py-12 text-center text-muted-foreground">
+        <div className="rounded-lg border border-dashed border-border py-12 text-center text-muted-foreground">
           Brak otwartych sporów.
         </div>
       ) : (
         openThreads.map((thread: any) => (
           <div
             key={thread.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/40 bg-gradient-surface p-4"
+            className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4"
           >
             <div className="min-w-0">
               <p className="font-semibold truncate">{thread.product?.title ?? "Produkt cyfrowy"}</p>
@@ -405,7 +405,7 @@ function DisputesPanel() {
               )}
             </div>
             <Link to="/spory/$transactionId" params={{ transactionId: thread.transaction_id }}>
-              <Button size="sm" className="bg-gradient-primary text-primary-foreground">
+              <Button size="sm" className="bg-primary text-primary-foreground">
                 <MessageSquare className="h-4 w-4 mr-1.5" /> Otwórz spór
               </Button>
             </Link>
@@ -540,7 +540,7 @@ function ReportsPanel() {
           </div>
         ) : (
           reports.map((r) => (
-            <div key={r.id} className="rounded-2xl border border-border/40 bg-gradient-surface p-5">
+            <div key={r.id} className="rounded-lg border border-border bg-card p-5">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -575,7 +575,7 @@ function ReportsPanel() {
                 </p>
               )}
 
-              <div className="mt-4 rounded-lg border border-border/40 bg-background/40 p-3 text-sm">
+              <div className="mt-4 rounded-lg border border-border bg-background/40 p-3 text-sm">
                 {r.target_type === "product" ? (
                   r.product ? (
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -661,7 +661,7 @@ function ReportsPanel() {
                   </Button>
                   <Button
                     size="sm"
-                    className="bg-gradient-primary text-primary-foreground"
+                    className="bg-primary text-primary-foreground"
                     onClick={() => setRStatus(r.id, "resolved")}
                   >
                     <Check className="h-4 w-4 mr-1" /> Oznacz rozwiązane
@@ -703,19 +703,19 @@ function TaxRevenuePanel() {
 
   return (
     <div className="mt-6 space-y-8">
-      <div className="rounded-2xl border border-border/40 bg-gradient-surface p-5 space-y-3">
+      <div className="rounded-lg border border-border bg-card p-5 space-y-3">
         <h2 className="font-semibold">
           Przychód z prowizji — {stats.quarter}. kwartał {stats.quarterYear}
         </h2>
         <div className="text-sm">{stats.quarterRevenuePln.toFixed(2)} zł</div>
       </div>
 
-      <div className="rounded-2xl border border-border/40 bg-gradient-surface p-5">
+      <div className="rounded-lg border border-border bg-card p-5">
         <h2 className="font-semibold mb-3">Przychód z prowizji — ostatnie 12 miesięcy</h2>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-muted-foreground border-b border-border/40">
+              <tr className="text-left text-muted-foreground border-b border-border">
                 <th className="py-2 pr-4">Miesiąc</th>
                 <th className="py-2">Przychód</th>
               </tr>
@@ -732,7 +732,7 @@ function TaxRevenuePanel() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border/40 bg-gradient-surface p-5">
+      <div className="rounded-lg border border-border bg-card p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <h2 className="font-semibold">
@@ -751,7 +751,7 @@ function TaxRevenuePanel() {
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
               <thead>
-                <tr className="border-b border-border/40 text-left text-xs text-muted-foreground">
+                <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="py-2 pr-3">Użytkownik</th>
                   <th className="py-2 pr-3">Sprzedaż sprzedawcy</th>
                   <th className="py-2 pr-3">Wypłaty afilianta</th>
@@ -892,9 +892,9 @@ function TaxRevenuePanel() {
         )}
       </div>
 
-      <div className="rounded-2xl border border-border/40 bg-gradient-surface p-5">
+      <div className="rounded-lg border border-border bg-card p-5">
         <h2 className="font-semibold">Przychód z prowizji — bieżący rok</h2>
-        <p className="font-display text-3xl font-bold mt-1 text-gradient">
+        <p className="font-display text-3xl font-bold mt-1 text-foreground">
           {stats.yearRevenuePln.toFixed(2)} zł
         </p>
       </div>
@@ -910,7 +910,7 @@ function DetailBlock({
   items: [string, string | null | undefined][];
 }) {
   return (
-    <div className="rounded-xl border border-border/40 bg-background/60 p-3">
+    <div className="rounded-lg border border-border bg-background/60 p-3">
       <p className="font-semibold mb-2">{title}</p>
       <dl className="space-y-1">
         {items.map(([label, value]) => (
