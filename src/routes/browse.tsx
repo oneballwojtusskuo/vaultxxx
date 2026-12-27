@@ -129,29 +129,18 @@ function Browse() {
           : null,
       }));
 
-      const sellerIds = [...new Set<string>(normalizedRows.map((r: any) => r.seller_id as string).filter(Boolean))];
-      const productIds = normalizedRows.map((r: any) => r.id as string);
-      const [{ data: sellers }, { data: links }] = await Promise.all([
-        sellerIds.length
-          ? supabase.from("public_creator_profiles").select("id,username,display_name").in("id", sellerIds)
-          : Promise.resolve({ data: [] }),
-        productIds.length
-          ? supabase.from("products").select("id,slug").in("id", productIds)
-          : Promise.resolve({ data: [] }),
-      ]);
-      const sellerById = new Map((sellers ?? []).map((seller) => [seller.id, seller]));
-      const slugById = new Map((links ?? []).map((product) => [product.id, product.slug]));
-      const enrichedRows = normalizedRows.map((r: any) => ({
-        ...r,
-        slug: r.slug ?? slugById.get(r.id) ?? null,
-        seller_username: sellerById.get(r.seller_id)?.username ?? null,
-        seller_display_name: sellerById.get(r.seller_id)?.display_name ?? null,
-      }));
+      if (sp.q || (sp.sort ?? "relevance") !== "relevance") return normalizedRows;
 
-      // Explicit visitor choices always retain the search service's order.
-      const filtered = !!(sp.q || sp.category || sp.minPrice != null || sp.maxPrice != null || sp.minRating != null || sp.minDownloads != null || sp.freeOnly || sp.tradableOnly);
-      if (filtered || (sp.sort ?? "relevance") !== "relevance") return enrichedRows;
-      return rankProductsForDiscovery(enrichedRows);
+      const sellerIds = [...new Set<string>(normalizedRows.map((r: any) => r.seller_id as string).filter(Boolean))];
+      const { data: sellers } = sellerIds.length
+        ? await supabase.from("public_creator_profiles").select("id,username").in("id", sellerIds)
+        : { data: [] };
+      const usernameBySeller = new Map((sellers ?? []).map((seller) => [seller.id, seller.username]));
+
+      return rankProductsForDiscovery(normalizedRows.map((r: any) => ({
+        ...r,
+        seller_username: usernameBySeller.get(r.seller_id) ?? null,
+      })));
     },
   });
 
@@ -161,14 +150,16 @@ function Browse() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <CreatorIntro />
-      <main id="odkrywaj" className="mx-auto w-full max-w-7xl scroll-mt-20 px-5 py-6 sm:px-8 sm:py-8 flex-1">
+      <LaunchOffer />
+      <main id="odkrywaj" className="mx-auto w-full max-w-7xl scroll-mt-20 px-5 py-10 sm:px-8 sm:py-12 flex-1">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="font-display text-xl font-semibold sm:text-2xl">Katalog produktów</h2>
-          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">Materiały do nauki, pracy i codziennych spraw.</p></div>
+          <div><h2 className="font-display text-3xl font-semibold">Odkrywaj</h2>
+          <p className="text-muted-foreground mt-2 text-sm">Materiały do pracy, nauki i własnych projektów.</p></div>
+          <Button asChild variant="link" className="px-0"><a href="#dla-tworcow">Chcesz sprzedawać?</a></Button>
         </div>
 
         <form
-          className="mt-5 flex gap-2"
+          className="mt-6 flex gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
             await navigate({
@@ -180,7 +171,7 @@ function Browse() {
             document.getElementById("odkrywaj")?.scrollIntoView({ block: "start" });
           }}
         >
-          <div className="relative min-w-0 flex-1">
+          <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               id="product-search"
@@ -188,10 +179,10 @@ function Browse() {
               onChange={(e) => setQ(e.target.value)}
               aria-label="Szukaj produktów"
               placeholder="Szukaj e-booków, plannerów, szablonów…"
-              className="h-11 pl-9 bg-card"
+              className="pl-9"
             />
           </div>
-          <Button type="submit" className="h-11 px-5">
+          <Button type="submit">
             Szukaj
           </Button>
         </form>
@@ -206,7 +197,7 @@ function Browse() {
             <SlidersHorizontal className="h-4 w-4 mr-2" /> Filtry
           </Button>
           {filtersOpen && (
-            <div className="mt-3 grid gap-3 rounded-sm border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-3 grid gap-3 rounded-xl border border-border/40 bg-gradient-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
               <Input
                 type="number"
                 min="0"
@@ -321,12 +312,12 @@ function Browse() {
           )}
         </div>
 
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
+        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
           <Link
             to="/browse"
             hash="odkrywaj"
             resetScroll={false}
-            className={`shrink-0 px-3 py-2 rounded-sm text-xs sm:text-sm border transition-colors ${!sp.category ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
+            className={`shrink-0 px-3 py-2 rounded-md text-sm border transition-colors ${!sp.category ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
           >
             Wszystkie
           </Link>
@@ -337,7 +328,7 @@ function Browse() {
               hash="odkrywaj"
               resetScroll={false}
               search={{ category: c.slug }}
-              className={`shrink-0 px-3 py-2 rounded-sm text-xs sm:text-sm border transition-colors ${sp.category === c.slug ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
+              className={`shrink-0 px-3 py-2 rounded-md text-sm border transition-colors ${sp.category === c.slug ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
             >
               {c.name}
             </Link>
@@ -378,13 +369,13 @@ function Browse() {
           </div>
         )}
 
-        <div className="mt-5">
+        <div className="mt-8">
           {isLoading ? (
             <div className="text-center text-muted-foreground py-20">Ładowanie...</div>
           ) : products && products.length > 0 ? (
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
-              {products.map((p: any, index: number) => (
-                <ProductCard key={p.id} p={p} priority={index === 0} />
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+              {products.map((p: any) => (
+                <ProductCard key={p.id} p={p} />
               ))}
             </div>
           ) : (
@@ -405,7 +396,6 @@ function Browse() {
           )}
         </div>
       </main>
-      <LaunchOffer />
       <CreatorSteps guide={guide} />
       <SiteFooter />
     </div>

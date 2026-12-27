@@ -104,7 +104,7 @@ export function LaunchOffer() {
                 return (
                   <article
                     key={award.seller_id}
-                    className="w-64 shrink-0 snap-start rounded-sm border border-border bg-card p-4"
+                    className="w-64 shrink-0 snap-start rounded-xl border border-border bg-card p-4 shadow-soft"
                   >
                     <div className="flex items-center gap-3">
                       {profile.avatar_url ? (

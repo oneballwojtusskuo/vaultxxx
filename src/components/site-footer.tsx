@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-muted/30">
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 space-y-6">
+    <footer className="border-t border-border/40 mt-24">
+      <div className="container mx-auto px-4 py-10 space-y-6">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="text-sm text-foreground/75">

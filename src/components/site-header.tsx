@@ -190,7 +190,7 @@ export function SiteHeader() {
                 <Button
                   variant="default"
                   size="sm"
-                  className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-none ml-1"
+                  className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow ml-1"
                 >
                   <Plus className="h-4 w-4 mr-1" /> Wystaw
                 </Button>
