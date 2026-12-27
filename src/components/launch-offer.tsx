@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase-browser";
 import { LAUNCH_CREATOR_LIMIT, launchSpotsRemaining } from "@/lib/launch";
 import { productUrlKey } from "@/lib/product-links";
 
-export function LaunchOffer() {
+export function LaunchOffer({ compact = false }: { compact?: boolean }) {
   const { data: awards, isLoading, isError } = useQuery({
     queryKey: ["launch-creators"],
     staleTime: 60_000,
@@ -52,6 +52,29 @@ export function LaunchOffer() {
 
   const remaining = awards ? launchSpotsRemaining(awards.length) : null;
   const visibleAwards = awards?.filter((award) => award.profile && award.product) ?? [];
+
+  if (compact) return (
+    <section className="border-t border-border" aria-labelledby="launch-title">
+      <div className="mx-auto max-w-[1440px] px-4 py-7 lg:px-8">
+        <h2 id="launch-title" className="text-base font-semibold">Pierwsi twórcy na vlnd</h2>
+        <div className="mt-4 flex gap-6 overflow-x-auto pb-2" aria-label="Wyróżnieni twórcy">
+          {visibleAwards.map((award) => {
+            const profile = award.profile!;
+            const name = profile.display_name || profile.username || "Twórca";
+            return (
+              <article key={award.seller_id} className="flex w-48 shrink-0 items-center gap-3">
+                {profile.avatar_url ? <img src={profile.avatar_url} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full object-cover" loading="lazy" /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">{name.slice(0, 1).toUpperCase()}</span>}
+                <div className="min-w-0">
+                  {profile.username ? <Link to="/u/$username" params={{ username: profile.username }} className="block truncate text-sm font-medium hover:underline">{name}</Link> : <p className="truncate text-sm font-medium">{name}</p>}
+                  {award.product && <Link to="/product/$id" params={{ id: productUrlKey(award.product) }} className="mt-1 block truncate text-xs text-muted-foreground hover:text-foreground">{award.product.title}</Link>}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
 
   return (
     <section className="border-b border-border bg-muted/45" aria-labelledby="launch-title">

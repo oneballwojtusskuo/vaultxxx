@@ -176,3 +176,21 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* The supplied-banner catalogue is intentionally scoped to the homepage. */
+.vlnd-home {
+  --background: oklch(1 0 0);
+  --muted: oklch(0.96 0 0);
+  font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+.vlnd-home h1, .vlnd-home h2, .vlnd-home h3,
+.vlnd-home .font-sans, .vlnd-home .font-display, .vlnd-home .font-editorial {
+  font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
+}
+.vlnd-home footer { margin-top: 0; }
+.vlnd-home #catalogue-products h3 { overflow-wrap: anywhere; }
+@media (max-width: 1023px) {
+  .vlnd-home #catalogue-products h3 { font-size: 0.8125rem; line-height: 1.2rem; }
+  .vlnd-home #catalogue-products h3 + span { font-size: 0.8125rem; }
+  .vlnd-home #catalogue-products h3 + span { white-space: nowrap; }
+}

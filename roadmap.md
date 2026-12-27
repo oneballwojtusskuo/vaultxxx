@@ -86,3 +86,8 @@
 - [x] Replace the large photo with a compact editorial introduction and flat categories.
 - [x] Simplify product cards, show public creator names and move creator promotions below products.
 - [x] Verify mobile/desktop browsing, filters and expansion without changing checkout (13 regression tests and browser checks passed).
+
+# Supplied-banner homepage layout
+- [x] Apply homepage-only Figtree layout, header, search and supplied banners.
+- [x] Show 12 products with more button and compact first-creators strip only.
+- [x] Verify 390px and desktop, search/category navigation and unchanged other pages (browser checks and 13 regression tests passed).

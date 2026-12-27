@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import {
   Search,
+  Menu,
   ShoppingBag,
   Plus,
   LogOut,
@@ -36,7 +37,8 @@ function UnreadBadge({ count }: { count: number }) {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
+  const homepage = homepageSearch != null;
   const { user, isAdmin, signOut } = useAuth();
 
   const { data: unreadNotif = 0, refetch: refetchNotif } = useQuery({
@@ -98,44 +100,9 @@ export function SiteHeader() {
     };
   }, [user, refetchNotif, refetchMsg]);
 
-  return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card">
-      <div className="mx-auto max-w-7xl flex h-16 items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="group inline-flex">
-          <span className="font-display text-3xl font-bold lowercase text-foreground">
-            vlnd
-          </span>
-        </Link>
-
-        <nav className="hidden md:flex items-center gap-1">
-          <Link
-            to="/browse"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Odkrywaj
-          </Link>
-          <Link
-            to="/exchanges"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Wymiany
-          </Link>
-          <Link
-            to="/sell"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Sprzedawaj
-          </Link>
-          <Link
-            to="/polecaj-i-zarabiaj"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Polecaj i zarabiaj
-          </Link>
-        </nav>
-
-        <div className="flex items-center gap-1">
-          <Link
+  const accountControls = (
+        <div className={homepage ? "flex items-center justify-end gap-2" : "flex items-center gap-1"}>
+          {!homepage && <Link
             to="/browse"
             hash="odkrywaj"
             resetScroll={false}
@@ -153,8 +120,8 @@ export function SiteHeader() {
             >
               <Search className="h-4 w-4" />
             </Button>
-          </Link>
-          <Link to="/help">
+          </Link>}
+          {!homepage && <Link to="/help">
             <Button
               variant="ghost"
               size="icon"
@@ -163,10 +130,10 @@ export function SiteHeader() {
             >
               <HelpCircle className="h-4 w-4" />
             </Button>
-          </Link>
+          </Link>}
           {user ? (
             <>
-              <Link to="/messages" className="relative">
+              <Link to="/messages" className={homepage ? "relative hidden lg:block" : "relative"}>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -176,7 +143,7 @@ export function SiteHeader() {
                   <UnreadBadge count={unreadMsg} />
                 </Button>
               </Link>
-              <Link to="/notifications" className="relative">
+              <Link to="/notifications" className={homepage ? "relative hidden lg:block" : "relative"}>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -186,11 +153,11 @@ export function SiteHeader() {
                   <UnreadBadge count={unreadNotif} />
                 </Button>
               </Link>
-              <Link to="/sell">
+              <Link to="/sell" className={homepage ? "hidden lg:block" : undefined}>
                 <Button
                   variant="default"
                   size="sm"
-                  className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow ml-1"
+                  className={homepage ? "rounded-full px-5 shadow-none" : "bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow ml-1"}
                 >
                   <Plus className="h-4 w-4 mr-1" /> Wystaw
                 </Button>
@@ -282,6 +249,17 @@ export function SiteHeader() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
+          ) : homepage ? (
+            <>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu konta"><UserIcon className="size-5" /></Button></DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild><Link to="/auth">Zaloguj</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/auth" search={{ mode: "signup" }}>Załóż konto</Link></DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button asChild className="hidden rounded-full px-5 shadow-none lg:inline-flex"><Link to="/sell">Wystaw</Link></Button>
+            </>
           ) : (
             <>
               <Button asChild size="sm" variant="ghost"><Link to="/auth">Zaloguj</Link></Button>
@@ -289,6 +267,70 @@ export function SiteHeader() {
             </>
           )}
         </div>
+  );
+
+  if (homepage) return (
+    <header className="border-b border-border bg-card">
+      <div className="mx-auto grid h-20 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 lg:h-24 lg:px-8">
+        <div className="min-w-0">
+          <div className="hidden lg:block">{homepageSearch}</div>
+          <div className="lg:hidden">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Otwórz menu"><Menu className="size-6" /></Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-56">
+                <DropdownMenuItem asChild><Link to="/browse">Odkrywaj</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/sell">Wystaw</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/polecaj-i-zarabiaj">Polecaj i zarabiaj</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/help">Pomoc</Link></DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+        <Link to="/" className="font-display text-4xl font-bold tracking-tight text-foreground">vlnd</Link>
+        {accountControls}
+      </div>
+      <div className="px-4 pb-5 lg:hidden">{homepageSearch}</div>
+    </header>
+  );
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-border bg-card">
+      <div className="mx-auto max-w-7xl flex h-16 items-center justify-between px-5 sm:px-8">
+        <Link to="/" className="group inline-flex">
+          <span className="font-display text-3xl font-bold lowercase text-foreground">
+            vlnd
+          </span>
+        </Link>
+
+        <nav className="hidden md:flex items-center gap-1">
+          <Link
+            to="/browse"
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
+          >
+            Odkrywaj
+          </Link>
+          <Link
+            to="/exchanges"
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
+          >
+            Wymiany
+          </Link>
+          <Link
+            to="/sell"
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
+          >
+            Sprzedawaj
+          </Link>
+          <Link
+            to="/polecaj-i-zarabiaj"
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
+          >
+            Polecaj i zarabiaj
+          </Link>
+        </nav>
+
+        {accountControls}
       </div>
     </header>
   );
