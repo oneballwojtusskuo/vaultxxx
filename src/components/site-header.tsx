@@ -99,36 +99,36 @@ export function SiteHeader() {
   }, [user, refetchNotif, refetchMsg]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background">
-      <div className="mx-auto max-w-7xl flex h-[4.5rem] items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="group inline-flex shrink-0" aria-label="VLND — strona główna">
+    <header className="sticky top-0 z-50 border-b border-border bg-card">
+      <div className="mx-auto max-w-7xl flex h-16 items-center justify-between px-5 sm:px-8">
+        <Link to="/" className="group inline-flex">
           <span className="font-display text-3xl font-bold lowercase text-foreground">
             vlnd
           </span>
         </Link>
 
-        <nav aria-label="Nawigacja główna" className="marketplace-nav hidden md:flex items-center gap-1">
+        <nav className="hidden md:flex items-center gap-1">
           <Link
             to="/browse"
-            activeProps={{ "aria-current": "page" }}
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
           >
             Odkrywaj
           </Link>
           <Link
             to="/exchanges"
-            activeProps={{ "aria-current": "page" }}
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
           >
             Wymiany
           </Link>
           <Link
             to="/sell"
-            activeProps={{ "aria-current": "page" }}
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
           >
             Sprzedawaj
           </Link>
           <Link
             to="/polecaj-i-zarabiaj"
-            activeProps={{ "aria-current": "page" }}
+            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
           >
             Polecaj i zarabiaj
           </Link>
@@ -190,7 +190,7 @@ export function SiteHeader() {
                 <Button
                   variant="default"
                   size="sm"
-                  className="ml-1"
+                  className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow ml-1"
                 >
                   <Plus className="h-4 w-4 mr-1" /> Wystaw
                 </Button>

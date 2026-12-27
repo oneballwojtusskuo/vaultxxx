@@ -127,8 +127,8 @@ function Exchanges() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="container mx-auto px-4 py-10 flex-1">
-        <h1 className="editorial-heading text-3xl sm:text-4xl">
-          Wymiany
+        <h1 className="font-display text-4xl font-bold flex items-center gap-3">
+          <Repeat2 className="h-8 w-8 text-accent" /> Wymiany
         </h1>
         <p className="text-muted-foreground mt-1">
           Zarządzaj propozycjami wymian z innymi twórcami.
@@ -179,7 +179,7 @@ function ExchangeRow({
   const requestedList: any[] = ex.requestedList ?? [ex.requested].filter(Boolean);
 
   return (
-    <div className="rounded-md bg-card border border-border p-4">
+    <div className="rounded-xl bg-gradient-surface border border-border/40 p-4">
       <div className="flex items-start gap-4 flex-wrap">
         <div className="space-y-2">
           {offeredList.map((p: any) => (
@@ -255,7 +255,7 @@ function Mini({ p, label }: { p: any; label: string }) {
 }
 function Empty({ msg }: { msg: string }) {
   return (
-    <div className="text-center text-muted-foreground py-12 rounded-md border border-dashed border-border">
+    <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
       {msg}
     </div>
   );

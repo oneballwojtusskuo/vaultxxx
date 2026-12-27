@@ -85,7 +85,7 @@ export function SellerReviews({ sellerId }: { sellerId: string }) {
 
   if (!reviews || reviews.length === 0) {
     return (
-      <div className="text-center text-muted-foreground py-8 rounded-md border border-dashed border-border/50">
+      <div className="text-center text-muted-foreground py-8 rounded-xl border border-dashed border-border/50">
         Ten twórca nie ma jeszcze opinii.
       </div>
     );
@@ -97,7 +97,7 @@ export function SellerReviews({ sellerId }: { sellerId: string }) {
         const name = r.buyer?.username ?? r.buyer?.display_name ?? "Kupujący";
         const initials = name.slice(0, 1).toUpperCase();
         return (
-          <div key={r.id} className="rounded-md bg-gradient-surface border border-border p-4">
+          <div key={r.id} className="rounded-xl bg-gradient-surface border border-border/40 p-4">
             <div className="flex items-start gap-3">
               <div className="h-9 w-9 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
                 {r.buyer?.avatar_url ? (
@@ -203,7 +203,7 @@ export function ProductReviews({
       <h2 className="font-display text-2xl font-bold mb-4">Opinie</h2>
 
       {canReview && (
-        <div className="rounded-md bg-gradient-surface border border-primary/30 p-4 mb-4">
+        <div className="rounded-xl bg-gradient-surface border border-primary/30 p-4 mb-4">
           <p className="text-sm font-semibold mb-2">Wystaw opinię — kupiłeś ten produkt</p>
           <div className="flex items-center gap-2 mb-3">
             <Stars value={rating} size={6} onChange={setRating} />
@@ -219,7 +219,7 @@ export function ProductReviews({
           <Button
             onClick={submit}
             disabled={submitting}
-            className="bg-gradient-primary text-primary-foreground shadow-none"
+            className="bg-gradient-primary text-primary-foreground shadow-glow"
           >
             {submitting ? "Wysyłanie..." : "Opublikuj opinię"}
           </Button>
@@ -227,7 +227,7 @@ export function ProductReviews({
       )}
 
       {!reviews || reviews.length === 0 ? (
-        <div className="text-center text-muted-foreground py-8 rounded-md border border-dashed border-border/50">
+        <div className="text-center text-muted-foreground py-8 rounded-xl border border-dashed border-border/50">
           Brak opinii. Bądź pierwszy!
         </div>
       ) : (
@@ -239,7 +239,7 @@ export function ProductReviews({
             return (
               <div
                 key={r.id}
-                className="rounded-md bg-gradient-surface border border-border p-4"
+                className="rounded-xl bg-gradient-surface border border-border/40 p-4"
               >
                 <div className="flex items-start gap-3">
                   <div className="h-9 w-9 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">

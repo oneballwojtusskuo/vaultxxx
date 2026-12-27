@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CreatorIntro, CreatorSteps, MarketplaceOpportunities } from "@/components/creator-intro";
+import { CreatorIntro, CreatorSteps } from "@/components/creator-intro";
 import { LaunchOffer } from "@/components/launch-offer";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -129,30 +129,18 @@ function Browse() {
           : null,
       }));
 
+      if (sp.q || (sp.sort ?? "relevance") !== "relevance") return normalizedRows;
+
       const sellerIds = [...new Set<string>(normalizedRows.map((r: any) => r.seller_id as string).filter(Boolean))];
       const { data: sellers } = sellerIds.length
         ? await supabase.from("public_creator_profiles").select("id,username").in("id", sellerIds)
         : { data: [] };
       const usernameBySeller = new Map((sellers ?? []).map((seller) => [seller.id, seller.username]));
 
-      const withCreators = normalizedRows.map((r: any) => ({
+      return rankProductsForDiscovery(normalizedRows.map((r: any) => ({
         ...r,
         seller_username: usernameBySeller.get(r.seller_id) ?? null,
-      }));
-      if (sp.q || (sp.sort ?? "relevance") !== "relevance") return withCreators;
-      return rankProductsForDiscovery(withCreators);
-    },
-  });
-
-  const { data: latestProducts } = useQuery({
-    queryKey: ["browse-latest-editorial"],
-    staleTime: 60_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("products")
-        .select("id,slug,title,price,currency,preview_url,is_tradable,downloads_count")
-        .eq("status", "published").order("created_at", { ascending: false }).order("id").limit(4);
-      if (error) throw error;
-      return data ?? [];
+      })));
     },
   });
 
@@ -161,16 +149,17 @@ function Browse() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <CreatorIntro products={products ?? []} />
+      <CreatorIntro />
+      <LaunchOffer />
       <main id="odkrywaj" className="mx-auto w-full max-w-7xl scroll-mt-20 px-5 py-10 sm:px-8 sm:py-12 flex-1">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="editorial-heading text-3xl">Odkrywaj</h2>
+          <div><h2 className="font-display text-3xl font-semibold">Odkrywaj</h2>
           <p className="text-muted-foreground mt-2 text-sm">Materiały do pracy, nauki i własnych projektów.</p></div>
           <Button asChild variant="link" className="px-0"><a href="#dla-tworcow">Chcesz sprzedawać?</a></Button>
         </div>
 
         <form
-          className="mt-6 flex gap-2 rounded-md border border-input bg-card p-1.5"
+          className="mt-6 flex gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
             await navigate({
@@ -190,10 +179,10 @@ function Browse() {
               onChange={(e) => setQ(e.target.value)}
               aria-label="Szukaj produktów"
               placeholder="Szukaj e-booków, plannerów, szablonów…"
-              className="h-11 border-0 bg-transparent pl-9 shadow-none"
+              className="pl-9"
             />
           </div>
-          <Button type="submit" className="h-11 px-5">
+          <Button type="submit">
             Szukaj
           </Button>
         </form>
@@ -208,11 +197,10 @@ function Browse() {
             <SlidersHorizontal className="h-4 w-4 mr-2" /> Filtry
           </Button>
           {filtersOpen && (
-            <div className="mt-3 grid gap-3 rounded-md border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-3 grid gap-3 rounded-xl border border-border/40 bg-gradient-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
               <Input
                 type="number"
                 min="0"
-                aria-label="Cena od"
                 placeholder="Cena od"
                 className="bg-card"
                 value={sp.minPrice ?? ""}
@@ -230,7 +218,6 @@ function Browse() {
               <Input
                 type="number"
                 min="0"
-                aria-label="Cena do"
                 placeholder="Cena do"
                 className="bg-card"
                 value={sp.maxPrice ?? ""}
@@ -247,7 +234,6 @@ function Browse() {
               />
               <select
                 className="h-10 rounded-md border border-input bg-card px-3 text-sm"
-                aria-label="Minimalna ocena twórcy"
                 value={sp.minRating?.toString() ?? ""}
                 onChange={(e) =>
                   navigate({
@@ -269,7 +255,6 @@ function Browse() {
               <Input
                 type="number"
                 min="0"
-                aria-label="Pobrań od"
                 placeholder="Pobrań od"
                 className="bg-card"
                 value={sp.minDownloads ?? ""}
@@ -285,7 +270,6 @@ function Browse() {
               />
               <select
                 className="h-10 rounded-md border border-input bg-card px-3 text-sm"
-                aria-label="Sortowanie produktów"
                 value={sp.sort ?? "relevance"}
                 onChange={(e) => navigate({ resetScroll: false, search: { ...sp, sort: e.target.value as any } })}
               >
@@ -328,13 +312,12 @@ function Browse() {
           )}
         </div>
 
-        <div className="mt-6 flex gap-6 overflow-x-auto border-b border-border">
+        <div className="mt-6 flex gap-2 overflow-x-auto pb-2">
           <Link
             to="/browse"
             hash="odkrywaj"
             resetScroll={false}
-            aria-current={!sp.category ? "page" : undefined}
-            className="catalogue-category shrink-0 text-sm"
+            className={`shrink-0 px-3 py-2 rounded-md text-sm border transition-colors ${!sp.category ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
           >
             Wszystkie
           </Link>
@@ -345,8 +328,7 @@ function Browse() {
               hash="odkrywaj"
               resetScroll={false}
               search={{ category: c.slug }}
-              aria-current={sp.category === c.slug ? "page" : undefined}
-              className="catalogue-category shrink-0 text-sm"
+              className={`shrink-0 px-3 py-2 rounded-md text-sm border transition-colors ${sp.category === c.slug ? "bg-primary text-primary-foreground border-primary" : "border-border hover:border-primary/50"}`}
             >
               {c.name}
             </Link>
@@ -365,13 +347,13 @@ function Browse() {
                     key={u.id}
                     to="/u/$username"
                     params={{ username: u.username ?? "" }}
-                    className="flex items-center gap-3 rounded-md bg-card border border-border p-3 hover:border-primary/40 transition-colors"
+                    className="flex items-center gap-3 rounded-xl bg-gradient-surface border border-border/40 p-3 hover:border-primary/40 transition-colors"
                   >
-                    <div className="h-11 w-11 rounded-full overflow-hidden bg-secondary flex items-center justify-center shrink-0">
+                    <div className="h-11 w-11 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
                       {u.avatar_url ? (
                         <img src={u.avatar_url} alt="" className="w-full h-full object-cover" />
                       ) : (
-                        <span className="text-secondary-foreground font-semibold text-sm">
+                        <span className="text-primary-foreground font-semibold text-sm">
                           {initials}
                         </span>
                       )}
@@ -387,12 +369,11 @@ function Browse() {
           </div>
         )}
 
-        <div className="mt-8" data-testid="catalogue">
-          {!sp.q && !sp.category && !sp.sort && <h3 className="mb-5 text-base font-semibold">Polecane produkty</h3>}
+        <div className="mt-8">
           {isLoading ? (
             <div className="text-center text-muted-foreground py-20">Ładowanie...</div>
           ) : products && products.length > 0 ? (
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
               {products.map((p: any) => (
                 <ProductCard key={p.id} p={p} />
               ))}
@@ -408,19 +389,13 @@ function Browse() {
                   ? "Brak produktów pasujących do zapytania. Spróbuj innej frazy lub wyczyść filtry."
                   : "Nie ma jeszcze produktów w tym widoku. Sprawdź pozostałe kategorie lub dodaj własny materiał."}
               </p>
-              <Link to="/sell" className="mt-6 inline-flex items-center rounded-md bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition-colors hover:bg-primary hover:text-primary-foreground">
+              <Link to="/sell" className="mt-6 inline-flex items-center rounded-full bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5">
                 Wystaw swój produkt
               </Link>
             </div>
           )}
         </div>
       </main>
-      {!sp.q && !sp.category && latestProducts && latestProducts.length > 0 && <section className="marketplace-shell border-t border-border py-12" aria-labelledby="latest-title">
-        <div className="mb-6 flex items-end justify-between gap-4"><h2 id="latest-title" className="editorial-heading text-3xl">Ostatnio dodane</h2><Link to="/browse" search={{ sort: "newest" }} hash="odkrywaj" resetScroll={false} className="text-sm font-medium text-primary underline underline-offset-4">Zobacz wszystkie</Link></div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 sm:gap-x-6">{latestProducts.map((p) => <ProductCard key={p.id} p={p} />)}</div>
-      </section>}
-      <MarketplaceOpportunities products={products ?? []} />
-      <LaunchOffer />
       <CreatorSteps guide={guide} />
       <SiteFooter />
     </div>
