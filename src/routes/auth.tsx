@@ -49,15 +49,6 @@ function safeNext(next: string | undefined): string | null {
   } catch { return null; }
 }
 
-// Tells signed-out visitors why the page they opened needs an account.
-function signInReason(next: string | null): string | null {
-  if (next?.startsWith("/sell"))
-    return "Żeby wystawić plik, potrzebujesz konta. Potem dodajesz okładkę, opis i cenę, a my sprawdzamy ogłoszenie przed publikacją. Wystawianie jest bezpłatne.";
-  if (next?.startsWith("/exchanges"))
-    return "Wymiana to plik za plik, bez płacenia: proponujesz swój produkt za cudzy, a po zgodzie obu stron każdy dostaje dostęp. Zaloguj się, żeby zobaczyć propozycje.";
-  return null;
-}
-
 function GoogleIcon() {
   return (
     <svg className="h-4 w-4" viewBox="0 0 48 48" aria-hidden="true">
@@ -85,7 +76,6 @@ function AuthPage() {
   const navigate = useNavigate();
   const { next, mode } = Route.useSearch();
   const nextPath = safeNext(next);
-  const reason = signInReason(nextPath);
   const lovableAuth = createLovableAuth();
   const [tab, setTab] = useState<"signin" | "signup">(mode ?? "signin");
   const [loading, setLoading] = useState(false);
@@ -188,15 +178,14 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-background">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-hero">
       <div className="w-full max-w-md">
         <Link to="/" className="flex items-center justify-center mb-8">
           <span className="font-display text-3xl font-bold lowercase">vlnd</span>
         </Link>
 
-        <div className="rounded-lg bg-card border border-border p-6">
-          <h1 className="mb-5 text-2xl font-semibold">{tab === "signup" ? "Załóż konto" : "Zaloguj się"}</h1>
-          {reason && <p className="-mt-3 mb-5 text-sm leading-relaxed text-muted-foreground">{reason}</p>}
+        <div className="rounded-lg bg-card border border-border p-6 shadow-soft">
+          <h1 className="mb-5 text-2xl font-semibold">{tab === "signup" ? "Dołącz do vlnd" : "Dobrze Cię widzieć"}</h1>
           <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")}>
             <TabsList className="w-full grid grid-cols-2">
               <TabsTrigger value="signin">Zaloguj</TabsTrigger>
@@ -263,14 +252,14 @@ function AuthPage() {
                     setResetEmail(email);
                     setResetOpen(true);
                   }}
-                  className="text-xs text-primary hover:underline"
+                  className="text-xs text-accent hover:underline"
                 >
                   Nie pamiętam hasła
                 </button>
                 <Button
                   disabled={loading}
                   type="submit"
-                  className="w-full bg-primary text-primary-foreground"
+                  className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
                 >
                   Zaloguj się
                 </Button>
@@ -331,25 +320,25 @@ function AuthPage() {
                   <span>
                     Mam ukończone 18 lat albo co najmniej 13 lat i zgodę rodzica/opiekuna prawnego.
                     Akceptuję{" "}
-                    <Link to="/regulamin" className="text-primary hover:underline">
+                    <Link to="/regulamin" className="text-accent hover:underline">
                       Regulamin
                     </Link>{" "}
                     i zapoznałem/am się z{" "}
-                    <Link to="/polityka-prywatnosci" className="text-primary hover:underline">
+                    <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
                       Polityką prywatności
                     </Link>
                     . <span className="text-destructive">*</span>
                   </span>
                 </label>
                 <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
-                  Po rejestracji otrzymasz email z linkiem aktywacyjnym. Musisz potwierdzić adres
+                  📧 Po rejestracji otrzymasz email z linkiem aktywacyjnym. Musisz potwierdzić adres
                   przed pierwszym logowaniem.
                 </div>
 
                 <Button
                   disabled={loading || !acceptRegistration}
                   type="submit"
-                  className="w-full bg-primary text-primary-foreground"
+                  className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
                 >
                   Utwórz konto
                 </Button>
@@ -360,9 +349,9 @@ function AuthPage() {
       </div>
 
       <AlertDialog open={showSpamNotice} onOpenChange={setShowSpamNotice}>
-        <AlertDialogContent className="">
+        <AlertDialogContent className="glass border-primary/30">
           <AlertDialogHeader>
-            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
+            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary shadow-glow">
               <MailCheck className="h-6 w-6 text-primary-foreground" />
             </div>
             <AlertDialogTitle className="text-center">
@@ -399,7 +388,7 @@ function AuthPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogAction className="w-full bg-primary text-primary-foreground">
+            <AlertDialogAction className="w-full bg-gradient-primary text-primary-foreground shadow-glow">
               Rozumiem
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -407,7 +396,7 @@ function AuthPage() {
       </AlertDialog>
 
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
-        <AlertDialogContent className="">
+        <AlertDialogContent className="glass border-primary/30">
           <AlertDialogHeader>
             <AlertDialogTitle>Zresetuj hasło</AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -429,7 +418,7 @@ function AuthPage() {
             <Button
               disabled={loading}
               onClick={sendReset}
-              className="bg-primary text-primary-foreground"
+              className="bg-gradient-primary text-primary-foreground shadow-glow"
             >
               Wyślij link
             </Button>

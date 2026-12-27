@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -116,17 +117,20 @@ export function CookieBanner() {
   ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4 sm:pt-4">
-      <section aria-label="Ustawienia plików cookies" className="cookie-panel mx-auto max-w-2xl overflow-y-auto rounded-lg border border-input border-t-4 border-t-primary bg-card p-4 text-card-foreground sm:p-5">
+    <div className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-4">
+      <div className="mx-auto max-w-3xl rounded-2xl glass border border-border/50 shadow-elevated p-4 sm:p-5">
         <div className="flex items-start gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
+            <Cookie className="h-5 w-5 text-primary-foreground" />
+          </div>
           <div className="flex-1 space-y-3">
             <div>
-              <h2 className="font-sans text-base font-semibold tracking-normal">Pliki cookies</h2>
-              <p className="mt-1 text-sm leading-5 text-muted-foreground">
+              <p className="font-semibold">Pliki cookies</p>
+              <p className="text-sm text-muted-foreground">
                 Używamy plików cookies niezbędnych do działania vlnd oraz — za Twoją zgodą —
                 funkcjonalnych, analitycznych, afiliacyjnych i marketingowych. Zgodę możesz w każdej
                 chwili wycofać.{" "}
-                <Link to="/polityka-prywatnosci" className="text-primary hover:underline">
+                <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
                   Polityka prywatności i cookies
                 </Link>
                 .
@@ -134,25 +138,23 @@ export function CookieBanner() {
             </div>
 
             {details && (
-              <div className="space-y-4 rounded-md border border-border bg-muted p-3">
-                <div className="flex items-center justify-between gap-4">
+              <div className="space-y-3 rounded-xl border border-border/40 bg-background/40 p-3">
+                <div className="flex items-center justify-between gap-4 opacity-70">
                   <div>
                     <Label className="text-sm">Niezbędne</Label>
                     <p className="text-xs text-muted-foreground">
                       Logowanie, bezpieczeństwo, koszyk i płatności. Zawsze aktywne.
                     </p>
                   </div>
-                  <Switch checked disabled aria-label="Niezbędne — zawsze aktywne" className="shrink-0" />
+                  <Switch checked disabled />
                 </div>
                 {rows.map((r) => (
                   <div key={r.key} className="flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <Label htmlFor={`cookie-${r.key}`} className="text-sm">{r.label}</Label>
+                    <div>
+                      <Label className="text-sm">{r.label}</Label>
                       <p className="text-xs text-muted-foreground">{r.desc}</p>
                     </div>
                     <Switch
-                      id={`cookie-${r.key}`}
-                      className="shrink-0"
                       checked={prefs[r.key]}
                       onCheckedChange={(v) => setPrefs((p) => ({ ...p, [r.key]: v }))}
                     />
@@ -161,10 +163,9 @@ export function CookieBanner() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
-                variant="outline"
-                className="h-auto min-h-11 whitespace-normal border-input px-2 py-2 leading-5"
+                className="bg-gradient-primary text-primary-foreground shadow-glow"
                 onClick={() =>
                   persist({
                     necessary: true,
@@ -177,22 +178,22 @@ export function CookieBanner() {
               >
                 Akceptuję wszystkie
               </Button>
-              <Button variant="outline" className="h-auto min-h-11 whitespace-normal border-input px-2 py-2 leading-5" onClick={() => persist(ALL_OFF)}>
+              <Button variant="outline" onClick={() => persist(ALL_OFF)}>
                 Tylko niezbędne
               </Button>
               {details ? (
-                <Button className="col-span-2 min-h-11" onClick={() => persist(prefs)}>
+                <Button variant="ghost" onClick={() => persist(prefs)}>
                   Zapisz mój wybór
                 </Button>
               ) : (
-                <Button variant="ghost" className="col-span-2 min-h-11" onClick={() => setDetails(true)}>
+                <Button variant="ghost" onClick={() => setDetails(true)}>
                   Ustawienia
                 </Button>
               )}
             </div>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

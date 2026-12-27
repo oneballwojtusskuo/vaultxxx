@@ -53,14 +53,14 @@ function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-background">
-      <div className="w-full max-w-md rounded-lg border border-border bg-card p-6">
+    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-hero">
+      <div className="w-full max-w-md rounded-2xl glass border border-border/40 p-6 shadow-elevated">
         <div className="flex items-center justify-center mb-6">
           <span className="font-display text-3xl font-bold lowercase">vlnd</span>
         </div>
 
         <h1 className="font-display text-xl font-bold flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-primary" /> Ustaw nowe hasło
+          <KeyRound className="h-5 w-5 text-accent" /> Ustaw nowe hasło
         </h1>
 
         {!ready ? (
@@ -96,7 +96,7 @@ function ResetPasswordPage() {
             <Button
               disabled={saving}
               type="submit"
-              className="w-full bg-primary text-primary-foreground"
+              className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
             >
               Zapisz nowe hasło
             </Button>

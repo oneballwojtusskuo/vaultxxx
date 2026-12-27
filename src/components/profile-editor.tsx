@@ -126,7 +126,7 @@ export function ProfileEditor() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="flex items-center gap-4">
-              <div className="h-20 w-20 rounded-full overflow-hidden bg-primary flex items-center justify-center shrink-0">
+              <div className="h-20 w-20 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
                 ) : (
@@ -138,7 +138,7 @@ export function ProfileEditor() {
               <div>
                 <Label
                   htmlFor="avatar-upload"
-                  className="cursor-pointer inline-flex items-center gap-2 text-sm border border-border rounded-md px-3 py-2 hover:bg-accent"
+                  className="cursor-pointer inline-flex items-center gap-2 text-sm border border-border rounded-md px-3 py-2 hover:bg-accent/10"
                 >
                   <Upload className="h-4 w-4" /> {uploading ? "Przesyłam..." : "Zmień zdjęcie"}
                 </Label>
@@ -175,7 +175,7 @@ export function ProfileEditor() {
             <Button
               onClick={save}
               disabled={saving}
-              className="bg-primary text-primary-foreground"
+              className="bg-gradient-primary text-primary-foreground"
             >
               Zapisz
             </Button>

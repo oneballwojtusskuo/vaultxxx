@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Share2, Store, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -56,37 +56,40 @@ function Page() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="flex-1">
-        <section className="page-width max-w-4xl pb-10 pt-8 sm:pt-12">
-          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
-            Polecaj produkty twórców i zarabiaj prowizję
+        <section className="container mx-auto px-4 py-14 md:py-20 max-w-4xl">
+          <p className="text-sm font-medium text-primary">Polecaj i zarabiaj</p>
+          <h1 className="mt-3 font-display text-4xl md:text-5xl font-bold leading-tight">
+            Polecaj produkty twórców i zarabiaj prowizję.
           </h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-            Wybierasz produkty, które sam byś polecił, udostępniasz swój link i dostajesz część z każdej sprzedaży, która z niego przyjdzie.
+          <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
+            Wybierz produkty, które naprawdę Ci się podobają, udostępnij swój link i dostawaj część z każdej sprzedaży, która przyjdzie od Ciebie.
           </p>
-          <div className="mt-6">
+          <div className="mt-8 flex flex-wrap gap-3">
             {user ? (
-              <Button asChild size="lg" className="px-5"><a href="#produkty">Wybierz produkty do polecania</a></Button>
+              <Button asChild size="lg"><a href="#produkty">Wybierz produkty do polecania</a></Button>
             ) : (
-              <Button asChild size="lg" className="px-5"><Link to="/auth" search={{ mode: "signup", next: "/polecaj-i-zarabiaj" }}>Załóż darmowe konto</Link></Button>
+              <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Załóż darmowe konto</Link></Button>
             )}
           </div>
-          <ol className="mt-10 grid list-inside list-decimal gap-6 border-t border-border pt-6 marker:font-semibold md:grid-cols-3">
-            {[
-              ["Wybierz", "Dodaj produkty do swojej witryny na profilu albo skopiuj link do jednego z nich."],
-              ["Udostępnij", "Wrzuć link do bio, rolki, relacji albo na grupę. Jeden link do profilu pokazuje całą Twoją witrynę."],
-              ["Zarabiaj", "Za każdy zakup z Twojego linku dostajesz prowizję ustaloną przez twórcę. Widzisz ją w panelu."],
-            ].map(([t, d]) => (
-              <li key={t}>
-                <span className="font-semibold">{t}</span>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{d}</p>
-              </li>
-            ))}
-          </ol>
+        </section>
+
+        <section className="container mx-auto px-4 max-w-4xl grid gap-4 md:grid-cols-3">
+          {[
+            { icon: Store, t: "1. Wybierz", d: "Dodaj produkty do swojej witryny na profilu albo skopiuj link do jednego z nich." },
+            { icon: Share2, t: "2. Udostępnij", d: "Wrzuć link do bio, rolki, relacji albo na grupę. Jeden link do profilu pokazuje całą Twoją witrynę." },
+            { icon: Wallet, t: "3. Zarabiaj", d: "Za każdy zakup z Twojego linku dostajesz prowizję ustaloną przez twórcę. Widzisz ją w panelu." },
+          ].map(({ icon: Icon, t, d }) => (
+            <div key={t} className="rounded-xl border border-border bg-card p-5">
+              <Icon className="h-5 w-5 text-primary" />
+              <h2 className="mt-3 font-semibold">{t}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{d}</p>
+            </div>
+          ))}
         </section>
 
         {top > 0 && (
-          <section className="page-width max-w-4xl">
-            <div className="rounded-lg border border-border bg-card p-6">
+          <section className="container mx-auto px-4 max-w-4xl mt-10">
+            <div className="rounded-xl border border-border bg-card p-6">
               <h2 className="font-display text-xl font-semibold">Ile możesz zarobić?</h2>
               <label className="mt-4 block text-sm text-muted-foreground" htmlFor="sales">
                 Sprzedaże miesięcznie z Twojego linku: <strong className="text-foreground">{sales}</strong>
@@ -98,10 +101,10 @@ function Page() {
           </section>
         )}
 
-        <section id="produkty" className="page-width max-w-4xl py-12">
+        <section id="produkty" className="container mx-auto px-4 max-w-4xl py-12">
           <h2 className="font-display text-2xl font-bold">Produkty, na których zarobisz najwięcej</h2>
           {!user && <p className="mt-2 text-sm text-muted-foreground">Zaloguj się, żeby kopiować swoje linki i budować witrynę.</p>}
-          <div className="mt-6 divide-y divide-border rounded-lg border border-border bg-card">
+          <div className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
             {(products ?? []).map((p) => (
               <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4 sm:flex sm:items-center">
                 <Link to="/product/$id" params={{ id: productUrlKey(p) }} className="flex min-w-0 flex-1 items-center gap-3">

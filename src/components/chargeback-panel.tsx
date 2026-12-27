@@ -153,7 +153,7 @@ export function ChargebackPanel() {
       ) : filtered.length === 0 ? (
         <p className="text-sm text-muted-foreground">Brak transakcji.</p>
       ) : (
-        <div className="rounded-lg border border-border divide-y divide-border/60">
+        <div className="rounded-lg border border-border/60 divide-y divide-border/60">
           {filtered.map((t) => (
             <div key={t.id} className="p-3 flex flex-wrap items-center gap-3 justify-between">
               <div className="min-w-0">

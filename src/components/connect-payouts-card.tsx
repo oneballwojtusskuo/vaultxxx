@@ -78,9 +78,9 @@ export function ConnectPayoutsCard({
   const ready = !!status?.transfersEnabled;
 
   return (
-    <div className="rounded-lg border border-border bg-card p-5 space-y-3">
+    <div className="rounded-2xl border border-border/40 bg-card p-5 space-y-3">
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
           {ready ? <CheckCircle2 className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
         </div>
         <div className="min-w-0">

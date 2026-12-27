@@ -28,7 +28,7 @@ export function CheckoutDialog({
           <DialogTitle>Płatność — {PAYMENT_FEES[paymentMethod].label}</DialogTitle>
         </DialogHeader>
         {hasPrice && (
-          <div className="mx-6 mt-2 rounded-lg border border-border bg-card p-4 text-sm space-y-1.5">
+          <div className="mx-6 mt-2 rounded-xl border border-border/60 bg-card p-4 text-sm space-y-1.5">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Cena produktu</span>
               <span>{formatPrice(sellerPrice, currency)}</span>
@@ -37,7 +37,7 @@ export function CheckoutDialog({
               <span className="text-muted-foreground">Opłata serwisowa i realizacja płatności</span>
               <span>{formatPrice(fee, currency)}</span>
             </div>
-            <div className="flex justify-between border-t border-border pt-2 font-semibold">
+            <div className="flex justify-between border-t border-border/60 pt-2 font-semibold">
               <span>Łącznie do zapłaty</span>
               <span>{formatPrice(total, currency)}</span>
             </div>

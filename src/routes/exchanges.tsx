@@ -29,7 +29,7 @@ function Exchanges() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth", search: { next: "/exchanges" }, replace: true });
+    if (!loading && !user) navigate({ to: "/auth" });
   }, [user, loading, navigate]);
 
   const withItems = async (rows: any[]) => {
@@ -126,8 +126,10 @@ function Exchanges() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="page-width py-10 flex-1">
-        <h1 className="font-display text-3xl font-bold">Wymiany</h1>
+      <main className="container mx-auto px-4 py-10 flex-1">
+        <h1 className="font-display text-4xl font-bold flex items-center gap-3">
+          <Repeat2 className="h-8 w-8 text-accent" /> Wymiany
+        </h1>
         <p className="text-muted-foreground mt-1">
           Zarządzaj propozycjami wymian z innymi twórcami.
         </p>
@@ -167,7 +169,7 @@ function ExchangeRow({
   onAction: (id: string, s: any) => void;
 }) {
   const statusColor: Record<string, string> = {
-    pending: "text-primary",
+    pending: "text-accent",
     accepted: "text-success",
     rejected: "text-destructive",
     cancelled: "text-muted-foreground",
@@ -177,14 +179,14 @@ function ExchangeRow({
   const requestedList: any[] = ex.requestedList ?? [ex.requested].filter(Boolean);
 
   return (
-    <div className="rounded-lg bg-card border border-border p-4">
+    <div className="rounded-xl bg-gradient-surface border border-border/40 p-4">
       <div className="flex items-start gap-4 flex-wrap">
         <div className="space-y-2">
           {offeredList.map((p: any) => (
             <Mini key={p.id} p={p} label={kind === "incoming" ? "Oferują" : "Twoja oferta"} />
           ))}
         </div>
-        <Repeat2 className="h-5 w-5 text-primary shrink-0 mt-4" />
+        <Repeat2 className="h-5 w-5 text-accent shrink-0 mt-4" />
         <div className="space-y-2">
           {requestedList.map((p: any) => (
             <Mini key={p.id} p={p} label={kind === "incoming" ? "Za Twoje" : "Chcesz"} />
@@ -241,7 +243,7 @@ function Mini({ p, label }: { p: any; label: string }) {
         {p?.preview_url ? (
           <img src={p.preview_url} alt="" className="w-full h-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-primary opacity-40" />
+          <div className="w-full h-full bg-gradient-primary opacity-40" />
         )}
       </div>
       <div className="min-w-0">
@@ -253,7 +255,7 @@ function Mini({ p, label }: { p: any; label: string }) {
 }
 function Empty({ msg }: { msg: string }) {
   return (
-    <div className="text-center text-muted-foreground py-12 rounded-lg border border-dashed border-border">
+    <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
       {msg}
     </div>
   );

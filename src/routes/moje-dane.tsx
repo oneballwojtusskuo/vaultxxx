@@ -95,13 +95,13 @@ function MyDataPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-1 page-width py-10 max-w-3xl space-y-8">
+      <main className="flex-1 container mx-auto px-4 py-10 max-w-3xl space-y-8">
         <header className="space-y-2">
           <h1 className="font-display text-3xl font-bold">Moje dane i prywatność</h1>
           <p className="text-muted-foreground text-sm">
             Realizujemy prawa z RODO. Tutaj pobierzesz kopię swoich danych, złożysz wniosek o ich
             sprostowanie lub usunięcie oraz zmienisz zgody na cookies. Szczegóły znajdziesz w{" "}
-            <Link to="/polityka-prywatnosci" className="text-primary hover:underline">
+            <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
               polityce prywatności
             </Link>
             .
@@ -109,22 +109,22 @@ function MyDataPage() {
         </header>
 
         {!user && !loading ? (
-          <div className="rounded-lg border border-border bg-card p-6 text-sm">
+          <div className="rounded-xl border border-border/40 bg-gradient-surface p-6 text-sm">
             Zaloguj się, aby pobrać dane lub złożyć wniosek.{" "}
-            <Link to="/auth" className="text-primary hover:underline">
+            <Link to="/auth" className="text-accent hover:underline">
               Przejdź do logowania
             </Link>
             . Wniosek możesz też wysłać na{" "}
-            <a href="mailto:vlndmarketplace@gmail.com" className="text-primary hover:underline">
+            <a href="mailto:vlndmarketplace@gmail.com" className="text-accent hover:underline">
               vlndmarketplace@gmail.com
             </a>
             .
           </div>
         ) : (
           <>
-            <section className="rounded-lg border border-border bg-card p-6 space-y-3">
+            <section className="rounded-xl border border-border/40 bg-gradient-surface p-6 space-y-3">
               <div className="flex items-center gap-2">
-                <Download className="h-5 w-5 text-primary" />
+                <Download className="h-5 w-5 text-accent" />
                 <h2 className="font-semibold">Pobierz kopię swoich danych</h2>
               </div>
               <p className="text-sm text-muted-foreground">
@@ -134,13 +134,13 @@ function MyDataPage() {
               <Button
                 onClick={() => exportMutation.mutate()}
                 disabled={exportMutation.isPending}
-                className="bg-primary text-primary-foreground"
+                className="bg-gradient-primary text-primary-foreground shadow-glow"
               >
                 {exportMutation.isPending ? "Przygotowuję…" : "Pobierz moje dane (JSON)"}
               </Button>
             </section>
 
-            <section className="rounded-lg border border-border bg-card p-6 space-y-4">
+            <section className="rounded-xl border border-border/40 bg-gradient-surface p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <Trash2 className="h-5 w-5 text-destructive" />
                 <h2 className="font-semibold">Wniosek RODO</h2>
@@ -185,7 +185,7 @@ function MyDataPage() {
                 <div className="space-y-2 pt-2">
                   <p className="text-sm font-medium">Twoje wnioski</p>
                   {requests.map((r) => (
-                    <div key={r.id} className="rounded-lg border border-border p-3 text-sm">
+                    <div key={r.id} className="rounded-lg border border-border/40 p-3 text-sm">
                       <div className="flex items-center justify-between gap-3">
                         <span>{KIND_LABELS[r.kind] ?? r.kind}</span>
                         <span className="text-xs text-muted-foreground">{r.status}</span>
@@ -202,9 +202,9 @@ function MyDataPage() {
           </>
         )}
 
-        <section className="rounded-lg border border-border bg-card p-6 space-y-3">
+        <section className="rounded-xl border border-border/40 bg-gradient-surface p-6 space-y-3">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-primary" />
+            <ShieldCheck className="h-5 w-5 text-accent" />
             <h2 className="font-semibold">Zgody na cookies</h2>
           </div>
           <p className="text-sm text-muted-foreground">

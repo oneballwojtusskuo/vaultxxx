@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { FileText } from "lucide-react";
+import { Download, Repeat2, FileText } from "lucide-react";
 import { LikeButton } from "@/components/like-button";
 import { catalogueBuyerPriceOf, formatPrice } from "@/lib/pricing";
 import { productUrlKey } from "@/lib/product-links";
-import { plural } from "@/lib/plural";
 
 export interface ProductCardData {
   id: string;
@@ -14,76 +13,50 @@ export interface ProductCardData {
   preview_url: string | null;
   is_tradable: boolean;
   downloads_count: number;
-  seller_id?: string | null;
-  seller_username?: string | null;
   category?: { name: string; icon: string | null } | null;
 }
 
-export function ProductCard({
-  p,
-  refId,
-  priority = false,
-}: {
-  p: ProductCardData;
-  refId?: string;
-  priority?: boolean;
-}) {
-  const isFree = Number(p.price) === 0;
-  const source = p.seller_username ?? p.category?.name ?? "Produkt cyfrowy";
-
+export function ProductCard({ p, refId }: { p: ProductCardData; refId?: string }) {
   return (
     <Link
       to="/product/$id"
       params={{ id: productUrlKey(p) }}
       search={(refId ? { ref: refId } : {}) as never}
-      className="group flex h-full min-w-0 flex-col rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+      className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-lg bg-card border border-border shadow-soft transition-shadow hover:shadow-elevated"
     >
-      <div className="relative aspect-[4/3] overflow-hidden rounded-md border border-border bg-muted">
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {p.preview_url ? (
           <img
             src={p.preview_url}
-            alt=""
+            alt={p.title}
             className="h-full w-full object-cover"
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
+            loading="lazy"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">
-            <FileText className="h-8 w-8" />
-          </div>
+          <div className="flex h-full items-center justify-center text-muted-foreground"><FileText className="h-10 w-10" /></div>
         )}
-        <LikeButton
-          productId={p.id}
-          sellerId={p.seller_id ?? null}
-          variant="icon"
-          className="absolute right-1.5 top-1.5 h-8 w-8 bg-card hover:bg-card"
-        />
-      </div>
-      <h3 className="mt-2.5 line-clamp-2 font-sans text-sm font-medium leading-5 tracking-normal group-hover:underline">
-        {p.title}
-      </h3>
-      <p className="mt-0.5 truncate text-[13px] text-muted-foreground">
-        {source}
-        {p.is_tradable && " · wymiana"}
-      </p>
-      <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-1.5">
-        <span
-          className="text-base font-semibold tabular-nums"
-          title={
-            isFree
-              ? undefined
-              : "Cena zawiera opłatę serwisową i płatniczą. Ostateczna kwota zależy od wybranej metody płatności."
-          }
-        >
-          {isFree
-            ? "Za darmo"
-            : `${p.currency.toUpperCase() === "PLN" ? "od " : ""}${formatPrice(catalogueBuyerPriceOf(p.price, p.currency), p.currency)}`}
-        </span>
-        {p.downloads_count > 0 && (
-          <span className="text-xs text-muted-foreground">
-            {p.downloads_count} {plural(p.downloads_count, "pobranie", "pobrania", "pobrań")}
+        {p.is_tradable && (
+          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full glass px-2.5 py-1 text-xs font-medium">
+            <Repeat2 className="h-3 w-3" /> wymiana
           </span>
         )}
+        <div className="absolute top-2 left-2 glass rounded-full">
+          <LikeButton productId={p.id} sellerId={(p as any).seller_id ?? null} variant="icon" />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <span className="block h-4 truncate text-xs leading-4 text-muted-foreground">
+          {p.category?.name ?? "Produkt cyfrowy"}
+        </span>
+        <h3 className="mt-2 h-12 font-display text-base font-semibold line-clamp-2 leading-6">{p.title}</h3>
+        <div className="mt-auto flex flex-wrap gap-2 items-center justify-between pt-3">
+          <span className="text-base font-bold tabular-nums text-foreground sm:text-lg" title={Number(p.price) > 0 ? "Cena zawiera opłatę serwisową i płatniczą. Ostateczna kwota zależy od wybranej metody płatności." : undefined}>
+            {Number(p.price) === 0 ? "Bezpłatny" : `${p.currency.toUpperCase() === "PLN" ? "od " : ""}${formatPrice(catalogueBuyerPriceOf(p.price, p.currency), p.currency)}`}
+          </span>
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <Download className="h-3 w-3" /> {p.downloads_count}
+          </span>
+        </div>
       </div>
     </Link>
   );

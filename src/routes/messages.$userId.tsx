@@ -131,7 +131,7 @@ function Conversation() {
   return (
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="page-width py-6 flex-1 max-w-3xl w-full flex flex-col">
+      <main className="container mx-auto px-4 py-6 flex-1 max-w-3xl w-full flex flex-col">
         <Link
           to="/messages"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4"
@@ -142,9 +142,9 @@ function Conversation() {
         <Link
           to="/u/$username"
           params={{ username: other?.username ?? "" }}
-          className="flex items-center gap-3 rounded-lg bg-card border border-border p-3 hover:border-primary/40 transition-colors"
+          className="flex items-center gap-3 rounded-xl bg-gradient-surface border border-border/40 p-3 hover:border-primary/40 transition-colors"
         >
-          <div className="h-10 w-10 rounded-full overflow-hidden bg-primary flex items-center justify-center">
+          <div className="h-10 w-10 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center">
             {other?.avatar_url ? (
               <img src={other.avatar_url} alt="" className="w-full h-full object-cover" />
             ) : (
@@ -168,8 +168,8 @@ function Conversation() {
             return (
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[75%] rounded-lg px-4 py-2 text-sm ${
-                    mine ? "bg-primary text-primary-foreground" : "bg-muted"
+                  className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
+                    mine ? "bg-gradient-primary text-primary-foreground" : "bg-muted"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{m.content}</p>
@@ -206,7 +206,7 @@ function Conversation() {
           />
           <Button
             type="submit"
-            className="bg-primary text-primary-foreground self-end"
+            className="bg-gradient-primary text-primary-foreground shadow-glow self-end"
           >
             <Send className="h-4 w-4" />
           </Button>

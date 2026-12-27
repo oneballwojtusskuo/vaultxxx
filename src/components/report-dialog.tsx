@@ -100,7 +100,7 @@ export function ReportDialog({ targetType, targetId }: Props) {
           <Button
             onClick={submit}
             disabled={loading}
-            className="bg-primary text-primary-foreground"
+            className="bg-gradient-primary text-primary-foreground"
           >
             Wyślij zgłoszenie
           </Button>
