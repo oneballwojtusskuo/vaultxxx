@@ -198,12 +198,12 @@ function Browse() {
           </picture>
         </Link>
       </div>}
-      {!showingResults && <div className="mx-auto hidden w-full max-w-[1440px] px-4 pt-5 lg:block lg:px-8 lg:pt-7">
-        <section aria-label="Znajdź coś dla siebie" className="home-search-strip grid items-center gap-3 rounded-2xl px-5 py-4 lg:min-h-[130px] lg:grid-cols-2 lg:gap-10 lg:px-9 lg:py-6">
-          <h2 className="text-xl font-semibold tracking-tight lg:text-3xl">Znajdź coś dla siebie</h2>
+      {!showingResults && <div className="mx-auto hidden w-full max-w-[1440px] px-4 pt-5 lg:block lg:px-8 lg:pt-6">
+        <section aria-label="Znajdź coś dla siebie" className="home-search-strip grid items-center gap-3 rounded-2xl px-5 py-4 lg:min-h-[88px] lg:grid-cols-2 lg:gap-10 lg:px-8 lg:py-4">
+          <h2 className="text-xl font-semibold tracking-tight lg:text-2xl">Znajdź coś dla siebie</h2>
           <form onSubmit={submitSearch} className="flex min-w-0 items-center gap-2 rounded-full border border-border bg-card p-1.5 pl-5">
-            <Input aria-label="Znajdź produkt" placeholder="np. planner, motywy na maturę" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0 lg:h-12 lg:text-base" />
-            <Button type="submit" size="icon" aria-label="Wyszukaj produkty" className="size-10 shrink-0 rounded-full shadow-none lg:size-12"><ArrowRight className="size-5" /></Button>
+            <Input aria-label="Znajdź produkt" placeholder="np. planner, motywy na maturę" value={q} onChange={(e) => setQ(e.target.value)} className="h-10 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0 lg:h-11 lg:text-sm" />
+            <Button type="submit" size="icon" aria-label="Wyszukaj produkty" className="size-10 shrink-0 rounded-full shadow-none lg:size-11"><ArrowRight className="size-5" /></Button>
           </form>
         </section>
       </div>}
