@@ -198,3 +198,41 @@
 }
 
 .vlnd-home .home-search-strip { background-color: var(--home-search); }
+
+/* Keep the approved homepage untouched; align only the remaining pages. */
+.vlnd-platform {
+  --background: oklch(1 0 0);
+  --muted: oklch(0.96 0 0);
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --shadow-glow: none;
+  --shadow-soft: none;
+  --shadow-elevated: none;
+  background: var(--background);
+  font-family: var(--font-sans);
+}
+.vlnd-platform h1, .vlnd-platform h2, .vlnd-platform h3, .vlnd-platform h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+.vlnd-platform main { min-width: 0; }
+.vlnd-platform main.container { max-width: 1280px; }
+.vlnd-platform .glass {
+  backdrop-filter: none;
+  box-shadow: none;
+  background: var(--card);
+}
+.vlnd-platform :is(.shadow, .shadow-sm, .shadow-soft, .shadow-glow, .shadow-elevated) { box-shadow: none; }
+.vlnd-platform :is(.rounded-2xl, .rounded-3xl) { border-radius: 0.75rem; }
+.vlnd-platform :is(button, a).bg-primary { border-radius: 9999px; }
+.vlnd-platform :is(button, a).bg-gradient-primary { border-radius: 9999px; }
+.vlnd-platform .empty-state {
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.vlnd-platform footer { background: var(--card); }
+@media (max-width: 639px) {
+  .vlnd-platform main.container { padding-left: 1rem; padding-right: 1rem; }
+  .vlnd-platform main h1 { overflow-wrap: anywhere; }
+}

@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import {
-  Search,
   Menu,
   ShoppingBag,
   Plus,
@@ -12,7 +11,6 @@ import {
   Bell,
   MessageSquare,
   Heart,
-  HelpCircle,
   LayoutDashboard,
   Repeat2,
   Link2,
@@ -101,39 +99,10 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
   }, [user, refetchNotif, refetchMsg]);
 
   const accountControls = (
-        <div className={homepage ? "flex items-center justify-end gap-2" : "flex items-center gap-1"}>
-          {!homepage && <Link
-            to="/browse"
-            hash="odkrywaj"
-            resetScroll={false}
-            hashScrollIntoView={{ block: "start", behavior: "instant" }}
-            onClick={() => {
-              document.getElementById("odkrywaj")?.scrollIntoView({ block: "start" });
-              document.getElementById("product-search")?.focus({ preventScroll: true });
-            }}
-          >
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Wyszukaj"
-              className="hidden sm:inline-flex text-foreground hover:text-foreground"
-            >
-              <Search className="h-4 w-4" />
-            </Button>
-          </Link>}
-          {!homepage && <Link to="/help">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Pomoc"
-              className="text-foreground hover:text-foreground"
-            >
-              <HelpCircle className="h-4 w-4" />
-            </Button>
-          </Link>}
+        <div className="flex items-center justify-end gap-2">
           {user ? (
             <>
-              <Link to="/messages" className={homepage ? "relative hidden lg:block" : "relative"}>
+              <Link to="/messages" className="relative hidden lg:block">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -143,7 +112,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                   <UnreadBadge count={unreadMsg} />
                 </Button>
               </Link>
-              <Link to="/notifications" className={homepage ? "relative hidden lg:block" : "relative"}>
+              <Link to="/notifications" className="relative hidden lg:block">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -153,11 +122,11 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                   <UnreadBadge count={unreadNotif} />
                 </Button>
               </Link>
-              <Link to="/sell" className={homepage ? "hidden lg:block" : undefined}>
+              <Link to="/sell" className="hidden lg:block">
                 <Button
                   variant="default"
                   size="sm"
-                  className={homepage ? "rounded-full px-5 shadow-none" : "bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow ml-1"}
+                  className="rounded-full px-5 shadow-none"
                 >
                   <Plus className="h-4 w-4 mr-1" /> Wystaw
                 </Button>
@@ -249,7 +218,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
-          ) : homepage ? (
+          ) : (
             <>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu konta"><UserIcon className="size-5" /></Button></DropdownMenuTrigger>
@@ -259,11 +228,6 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
               <Button asChild className="hidden rounded-full px-5 shadow-none lg:inline-flex"><Link to="/sell">Wystaw</Link></Button>
-            </>
-          ) : (
-            <>
-              <Button asChild size="sm" variant="ghost"><Link to="/auth">Zaloguj</Link></Button>
-              <Button asChild size="sm" className="ml-1 h-9 px-3"><Link to="/auth" search={{ mode: "signup" }}>Załóż konto</Link></Button>
             </>
           )}
         </div>
@@ -295,41 +259,21 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-card">
-      <div className="mx-auto max-w-7xl flex h-16 items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="group inline-flex">
-          <span className="font-display text-3xl font-bold lowercase text-foreground">
-            vlnd
-          </span>
-        </Link>
-
-        <nav className="hidden md:flex items-center gap-1">
-          <Link
-            to="/browse"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Odkrywaj
-          </Link>
-          <Link
-            to="/exchanges"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Wymiany
-          </Link>
-          <Link
-            to="/sell"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Sprzedawaj
-          </Link>
-          <Link
-            to="/polecaj-i-zarabiaj"
-            className="px-3 py-2 text-sm font-medium text-foreground/85 hover:text-foreground transition-colors"
-          >
-            Polecaj i zarabiaj
-          </Link>
-        </nav>
-
+    <header className="border-b border-border bg-card">
+      <div className="mx-auto grid h-20 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 lg:h-24 lg:px-8">
+        <div className="min-w-0">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Otwórz menu"><Menu className="size-6" /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem asChild><Link to="/browse">Odkrywaj</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link to="/sell">Wystaw</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link to="/polecaj-i-zarabiaj">Polecaj i zarabiaj</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link to="/help">Pomoc</Link></DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+        <Link to="/" className="font-display text-4xl font-bold tracking-tight text-foreground">vlnd</Link>
         {accountControls}
       </div>
     </header>

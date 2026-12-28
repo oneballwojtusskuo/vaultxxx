@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -110,6 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap",
       },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
     ],
   }),
@@ -137,12 +139,16 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isHomepage = pathname === "/" || pathname === "/browse";
 
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <PaymentTestModeBanner />
-        <Outlet />
+        <div className={isHomepage ? undefined : "vlnd-platform"}>
+          <Outlet />
+        </div>
         <WelcomePopup />
         <OnboardingDialog />
         <CookieBanner />
