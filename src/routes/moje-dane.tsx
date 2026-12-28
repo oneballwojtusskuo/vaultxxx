@@ -2,10 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Download, ShieldCheck, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { FormSection, PageHeading, PageShell } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -93,58 +91,49 @@ function MyDataPage() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="flex-1 container mx-auto px-4 py-10 max-w-3xl space-y-8">
-        <header className="space-y-2">
-          <h1 className="font-display text-3xl font-bold">Moje dane i prywatność</h1>
-          <p className="text-muted-foreground text-sm">
+    <PageShell>
+        <PageHeading
+          title="Moje dane i prywatność"
+          description={<>
             Realizujemy prawa z RODO. Tutaj pobierzesz kopię swoich danych, złożysz wniosek o ich
             sprostowanie lub usunięcie oraz zmienisz zgody na cookies. Szczegóły znajdziesz w{" "}
-            <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
+            <Link to="/polityka-prywatnosci" className="text-primary underline underline-offset-4">
               polityce prywatności
             </Link>
             .
-          </p>
-        </header>
-
+          </>}
+        />
+        <div className="page-form mt-10 lg:mt-14">
         {!user && !loading ? (
-          <div className="rounded-xl border border-border/40 bg-gradient-surface p-6 text-sm">
+          <div className="border-t border-border py-9 leading-relaxed">
             Zaloguj się, aby pobrać dane lub złożyć wniosek.{" "}
-            <Link to="/auth" className="text-accent hover:underline">
+            <Link to="/auth" className="text-primary hover:underline">
               Przejdź do logowania
             </Link>
             . Wniosek możesz też wysłać na{" "}
-            <a href="mailto:vlndmarketplace@gmail.com" className="text-accent hover:underline">
+            <a href="mailto:vlndmarketplace@gmail.com" className="text-primary hover:underline">
               vlndmarketplace@gmail.com
             </a>
             .
           </div>
         ) : (
           <>
-            <section className="rounded-xl border border-border/40 bg-gradient-surface p-6 space-y-3">
-              <div className="flex items-center gap-2">
-                <Download className="h-5 w-5 text-accent" />
-                <h2 className="font-semibold">Pobierz kopię swoich danych</h2>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Plik JSON zawiera profil, produkty, zakupy i sprzedaże, opinie, historię zgód oraz
-                wnioski RODO.
-              </p>
+            <FormSection
+              title="Pobierz kopię swoich danych"
+              description="Plik JSON zawiera profil, produkty, zakupy i sprzedaże, opinie, historię zgód oraz wnioski RODO."
+            >
               <Button
                 onClick={() => exportMutation.mutate()}
                 disabled={exportMutation.isPending}
-                className="bg-gradient-primary text-primary-foreground shadow-glow"
               >
                 {exportMutation.isPending ? "Przygotowuję…" : "Pobierz moje dane (JSON)"}
               </Button>
-            </section>
+            </FormSection>
 
-            <section className="rounded-xl border border-border/40 bg-gradient-surface p-6 space-y-4">
-              <div className="flex items-center gap-2">
-                <Trash2 className="h-5 w-5 text-destructive" />
-                <h2 className="font-semibold">Wniosek RODO</h2>
-              </div>
+            <FormSection
+              title="Wniosek RODO"
+              description="Uwaga: dane rozliczeniowe transakcji przechowujemy przez okres wymagany przepisami podatkowymi, nawet po usunięciu konta."
+            >
               <div className="space-y-2">
                 <Label>Rodzaj wniosku</Label>
                 <Select value={kind} onValueChange={setKind}>
@@ -169,10 +158,6 @@ function MyDataPage() {
                   placeholder="Opisz czego dotyczy wniosek…"
                 />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Uwaga: dane rozliczeniowe transakcji przechowujemy przez okres wymagany przepisami
-                podatkowymi, nawet po usunięciu konta.
-              </p>
               <Button
                 onClick={() => requestMutation.mutate()}
                 disabled={requestMutation.isPending}
@@ -185,7 +170,7 @@ function MyDataPage() {
                 <div className="space-y-2 pt-2">
                   <p className="text-sm font-medium">Twoje wnioski</p>
                   {requests.map((r) => (
-                    <div key={r.id} className="rounded-lg border border-border/40 p-3 text-sm">
+                    <div key={r.id} className="border-t border-border py-3 text-sm">
                       <div className="flex items-center justify-between gap-3">
                         <span>{KIND_LABELS[r.kind] ?? r.kind}</span>
                         <span className="text-xs text-muted-foreground">{r.status}</span>
@@ -198,25 +183,19 @@ function MyDataPage() {
                   ))}
                 </div>
               )}
-            </section>
+            </FormSection>
           </>
         )}
 
-        <section className="rounded-xl border border-border/40 bg-gradient-surface p-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-accent" />
-            <h2 className="font-semibold">Zgody na cookies</h2>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            W każdej chwili możesz zmienić lub wycofać zgody na cookies funkcjonalne, analityczne,
-            afiliacyjne i marketingowe.
-          </p>
+        <FormSection
+          title="Zgody na cookies"
+          description="W każdej chwili możesz zmienić lub wycofać zgody na cookies funkcjonalne, analityczne, afiliacyjne i marketingowe."
+        >
           <Button variant="outline" onClick={openCookieSettings}>
             Zmień ustawienia cookies
           </Button>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+        </FormSection>
+        </div>
+    </PageShell>
   );
 }

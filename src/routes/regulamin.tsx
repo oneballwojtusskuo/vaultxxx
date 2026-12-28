@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ScrollText } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { DocLayout, DocSection } from "@/components/doc-layout";
 
 import {
   OPERATOR_NAME,
@@ -41,26 +39,17 @@ export const Route = createFileRoute("/regulamin")({
 
 function RegulaminPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-12 flex-1">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <ScrollText className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="font-display text-3xl font-bold">Regulamin serwisu vlnd</h1>
-          </div>
-          <p className="text-sm text-muted-foreground mb-10">
+    <DocLayout
+      title="Regulamin serwisu vlnd"
+      meta={<>
             Start serwisu: {LAUNCH_DATE} r. Wersja dokumentu: {UPDATED_DATE} r. Kontakt:{" "}
             <a className="underline hover:text-foreground" href={`mailto:${OPERATOR_CONTACT}`}>
               {OPERATOR_CONTACT}
             </a>
             .
-          </p>
-
-          <article className="prose prose-invert prose-sm sm:prose-base max-w-none space-y-8 leading-relaxed">
-            <Section title="§ 1. Postanowienia ogólne i definicje">
+      </>}
+    >
+            <DocSection title="§ 1. Postanowienia ogólne i definicje">
               <p>
                 Niniejszy Regulamin (dalej: <b>„Regulamin”</b>) określa zasady świadczenia usług
                 drogą elektroniczną przez operatora platformy internetowej VLND dostępnej pod domeną
@@ -118,14 +107,14 @@ function RegulaminPage() {
                   przez Kupującego.
                 </li>
               </ul>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 2. Rola Platformy i podział odpowiedzialności">
+            <DocSection title="§ 2. Rola Platformy i podział odpowiedzialności">
               <ol>
                 <li>
                   Platforma stanowi wyłącznie <b>infrastrukturę technologiczną</b> umożliwiającą
                   Sprzedawcom prezentację Produktów Cyfrowych, a Kupującym ich nabycie. Operator
-                  działa jako <b>pośrednik</b>
+                  działa jako <b>pośrednik</b>{" "}
                   (dostawca usługi hostingu i platformy internetowej w rozumieniu art. 6 DSA) i nie
                   jest stroną Umowy Sprzedaży.
                 </li>
@@ -170,9 +159,9 @@ function RegulaminPage() {
                   (lucrum cessans).
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 3. Rejestracja i warunki korzystania. Wiek Użytkowników">
+            <DocSection title="§ 3. Rejestracja i warunki korzystania. Wiek Użytkowników">
               <ol>
                 <li>
                   Korzystanie z podstawowych funkcji przeglądania Platformy nie wymaga rejestracji.
@@ -228,9 +217,9 @@ function RegulaminPage() {
                   spór dotyczący tych środków.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 4. Mechanizm płatności Escrow i Operator Płatności">
+            <DocSection title="§ 4. Mechanizm płatności Escrow i Operator Płatności">
               <ol>
                 <li>
                   Wszelkie płatności na Platformie procesowane są wyłącznie przez zewnętrznego,{" "}
@@ -330,9 +319,9 @@ function RegulaminPage() {
                   przyczynę wstrzymania.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 5. Prawa autorskie. Procedura Notice &amp; Takedown (DSA)">
+            <DocSection title="§ 5. Prawa autorskie. Procedura Notice &amp; Takedown (DSA)">
               <ol>
                 <li>
                   Sprzedawca oświadcza i gwarantuje, że posiada{" "}
@@ -413,9 +402,9 @@ function RegulaminPage() {
                   wyłączeń dla mikroprzedsiębiorstw i małych przedsiębiorstw.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 6. Postępowanie reklamacyjne i spory (Escrow Dispute)">
+            <DocSection title="§ 6. Postępowanie reklamacyjne i spory (Escrow Dispute)">
               <ol>
                 <li>
                   Kupujący uprawniony jest do zgłoszenia sporu w mechanizmie escrow („Zgłoś
@@ -453,9 +442,9 @@ function RegulaminPage() {
                   właściwych dla danego podmiotu i sporu.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 7. Prawo konsumenckie. Utrata prawa odstąpienia od umowy">
+            <DocSection title="§ 7. Prawo konsumenckie. Utrata prawa odstąpienia od umowy">
               <ol>
                 <li>
                   Umowa Sprzedaży dotyczy dostarczenia treści cyfrowej niedostarczanej na nośniku
@@ -485,9 +474,9 @@ function RegulaminPage() {
                   dyrektywy 2019/770).
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 8. Treści cyfrowe i obowiązki podatkowe">
+            <DocSection title="§ 8. Treści cyfrowe i obowiązki podatkowe">
               <ol>
                 <li>
                   Platforma obsługuje wyłącznie dostarczanie gotowych treści cyfrowych drogą
@@ -534,9 +523,9 @@ function RegulaminPage() {
                   UOKiK, jasno informując o komercyjnym charakterze rekomendacji i relacji afiliacyjnej.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section id="akcja-startowa" title="§ 9. Akcja dla pierwszych 30 twórców">
+            <DocSection id="akcja-startowa" title="§ 9. Akcja dla pierwszych 30 twórców">
               <ol>
                 <li>
                   Akcja obejmuje 30 twórców, których pierwszy Produkt Cyfrowy uzyska status
@@ -562,9 +551,9 @@ function RegulaminPage() {
                   zamknięta, a miejsca już przyznane zachowają swój numer.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 10. Dane osobowe i pliki cookies">
+            <DocSection title="§ 10. Dane osobowe i pliki cookies">
               <ol>
                 <li>
                   Administratorem danych osobowych Użytkowników jest Operator. Szczegółowe
@@ -577,9 +566,9 @@ function RegulaminPage() {
                   Cookies.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 11. Zmiany Regulaminu. Postanowienia końcowe">
+            <DocSection title="§ 11. Zmiany Regulaminu. Postanowienia końcowe">
               <ol>
                 <li>
                   Operator zastrzega sobie prawo do zmiany Regulaminu z ważnych przyczyn (zmiana
@@ -604,9 +593,9 @@ function RegulaminPage() {
                   zawiadomienia i terminów wskazanych powyżej, bez działania wstecz.
                 </li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <p className="text-xs text-muted-foreground pt-6 border-t border-border/40">
+            <p className="border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
               Kontakt w sprawach związanych z Regulaminem, zgłoszeniami DSA (Notice &amp; Takedown),
               dostarczaniem treści cyfrowych oraz reklamacjami:{" "}
               <a className="underline hover:text-foreground" href={`mailto:${OPERATOR_CONTACT}`}>
@@ -618,21 +607,6 @@ function RegulaminPage() {
               </Link>
               .
             </p>
-          </article>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
-}
-
-function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
-  return (
-    <section id={id} className="scroll-mt-24 space-y-3">
-      <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">{title}</h2>
-      <div className="text-sm sm:text-base text-muted-foreground space-y-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_b]:text-foreground [&_a]:text-accent">
-        {children}
-      </div>
-    </section>
+    </DocLayout>
   );
 }

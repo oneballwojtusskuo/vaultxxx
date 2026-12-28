@@ -1,8 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { EmptyState, PageHeading, PageShell } from "@/components/page-layout";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase-browser";
 import { useAuth } from "@/hooks/use-auth";
 import { ProductCard } from "@/components/product-card";
@@ -50,31 +50,21 @@ function Likes() {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1">
-        <h1 className="font-display text-3xl font-bold flex items-center gap-2">
-          <Heart className="h-6 w-6 fill-destructive text-destructive" /> Polubione produkty
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Twoja lista życzeń — wróć tu, gdy będziesz gotowy na zakup.
-        </p>
-
-        <div className="mt-8">
-          {products && products.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {products.map((p: any) => (
-                <ProductCard key={p.id} p={p} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center text-muted-foreground py-16 rounded-xl border border-dashed border-border/50">
-              Jeszcze nic nie polubiłeś. Kliknij ikonę serca na dowolnym produkcie.
-            </div>
-          )}
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+    <PageShell width="wide">
+      <PageHeading title="Polubione produkty" description="Twoja lista życzeń — wróć tu, gdy będziesz gotowy na zakup." />
+      <div className="mt-8 border-t border-border pt-8 lg:mt-12 lg:pt-12">
+        {products && products.length > 0 ? (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-10">
+            {products.map((p: any) => (
+              <ProductCard key={p.id} p={p} />
+            ))}
+          </div>
+        ) : products ? (
+          <EmptyState icon={Heart} tone="coral" action={<Button asChild variant="outline" className="rounded-full px-6"><Link to="/browse">Odkrywaj</Link></Button>}>
+            Jeszcze nic nie polubiłeś. Kliknij ikonę serca na dowolnym produkcie.
+          </EmptyState>
+        ) : null}
+      </div>
+    </PageShell>
   );
 }

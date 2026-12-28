@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { EmptyState, PageHeading, PageShell } from "@/components/page-layout";
 import { supabase } from "@/lib/supabase-browser";
 import { useAuth } from "@/hooks/use-auth";
 import { MessageSquare } from "lucide-react";
@@ -61,18 +60,14 @@ function Inbox() {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1 max-w-3xl">
-        <h1 className="font-display text-3xl font-bold">Wiadomości</h1>
-        <p className="text-muted-foreground mt-1">Twoje rozmowy z innymi twórcami.</p>
+    <PageShell width="narrow">
+        <PageHeading title="Wiadomości" description="Twoje rozmowy z innymi twórcami." />
 
-        <div className="mt-8 space-y-2">
-          {(!conversations || conversations.length === 0) && (
-            <div className="text-center text-muted-foreground py-16 rounded-xl border border-dashed border-border/50">
-              <MessageSquare className="h-8 w-8 mx-auto mb-2 opacity-40" />
+        <div className="mt-8 divide-y divide-border border-y border-border lg:mt-10">
+          {conversations?.length === 0 && (
+            <EmptyState icon={MessageSquare} tone="blue">
               Brak wiadomości. Odwiedź profil twórcy i napisz do niego.
-            </div>
+            </EmptyState>
           )}
           {conversations?.map((c: any) => {
             const name = c.profile?.username ?? c.profile?.display_name ?? "Użytkownik";
@@ -82,13 +77,13 @@ function Inbox() {
                 key={c.otherId}
                 to="/messages/$userId"
                 params={{ userId: c.otherId }}
-                className="flex items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4 hover:border-primary/40 transition-colors"
+                className="flex items-center gap-4 py-5 transition-colors hover:bg-tint sm:px-3"
               >
-                <div className="h-12 w-12 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
+                <div className="h-12 w-12 rounded-full overflow-hidden bg-secondary flex items-center justify-center shrink-0">
                   {c.profile?.avatar_url ? (
                     <img src={c.profile.avatar_url} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <span className="text-primary-foreground font-semibold">{initials}</span>
+                    <span className="text-secondary-foreground font-semibold">{initials}</span>
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -112,8 +107,6 @@ function Inbox() {
             );
           })}
         </div>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   );
 }

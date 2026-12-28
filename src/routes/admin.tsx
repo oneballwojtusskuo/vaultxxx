@@ -135,15 +135,12 @@ function AdminPage() {
     <div className="min-h-screen flex flex-col">
       <SiteHeader />
       <main className="container mx-auto px-4 py-10 flex-1 max-w-6xl">
-        <div className="flex items-center gap-3">
-          <ShieldCheck className="h-7 w-7 text-primary" />
-          <h1 className="font-display text-4xl font-bold">Panel administratora</h1>
-        </div>
+        <h1 className="page-title text-[2rem] leading-tight lg:text-[2.75rem]">Panel administratora</h1>
         <p className="text-muted-foreground mt-1">Moderacja produktów cyfrowych.</p>
 
         {
           <Tabs defaultValue="products" className="mt-6">
-            <TabsList className="flex-wrap h-auto">
+            <TabsList className="page-tabs">
               <TabsTrigger value="products">
                 <ShieldCheck className="h-4 w-4 mr-1.5" /> Produkty
               </TabsTrigger>

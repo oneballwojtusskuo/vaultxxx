@@ -78,13 +78,11 @@ export function ConnectPayoutsCard({
   const ready = !!status?.transfersEnabled;
 
   return (
-    <div className="rounded-2xl border border-border/40 bg-card p-5 space-y-3">
+    <div className="space-y-5 rounded-2xl bg-tint p-5 lg:p-8">
       <div className="flex items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-          {ready ? <CheckCircle2 className="h-5 w-5" /> : <ShieldCheck className="h-5 w-5" />}
-        </div>
+        {ready ? <CheckCircle2 aria-hidden="true" strokeWidth={1.25} className="size-10 shrink-0 text-tone-teal" /> : <ShieldCheck aria-hidden="true" strokeWidth={1.25} className="size-10 shrink-0 text-tone-blue" />}
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold">
+          <h2 className="page-subtitle text-lg">
             {ready ? "Konto Stripe połączone" : "Połącz konto Stripe, aby otrzymywać wypłaty"}
           </h2>
           {!compact && (

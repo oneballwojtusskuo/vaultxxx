@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Check, Copy, Share2, Store, Wallet } from "lucide-react";
+import { Check, Copy, PiggyBank, Send, Store } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { CoverCollage } from "@/components/cover-collage";
+import { PageShell, Topic } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
 import { PickButton } from "@/components/pick-button";
 import { supabase } from "@/lib/supabase-browser";
@@ -31,11 +31,14 @@ export const Route = createFileRoute("/polecaj-i-zarabiaj")({
   component: Page,
 });
 
+const BATCH = 12;
+
 type Row = { id: string; slug: string | null; title: string; price: number; preview_url: string | null; affiliate_commission_pct: number };
 
 function Page() {
   const { user } = useAuth();
   const [sales, setSales] = useState(10);
+  const [visible, setVisible] = useState(BATCH);
   const { data: products } = useQuery({
     queryKey: ["referral-products"],
     queryFn: async () => {
@@ -53,84 +56,80 @@ function Page() {
   const top = products?.[0]?.earn ?? 0;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <section className="container mx-auto px-4 py-14 md:py-20 max-w-4xl">
-          <p className="text-sm font-medium text-primary">Polecaj i zarabiaj</p>
-          <h1 className="mt-3 font-display text-4xl md:text-5xl font-bold leading-tight">
+    <PageShell width="wide">
+      <section className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+        <div>
+          <h1 className="page-title text-[2.25rem] leading-[1.2] lg:text-[3.25rem]">
             Polecaj produkty twórców i zarabiaj prowizję.
           </h1>
-          <p className="mt-5 text-lg text-muted-foreground max-w-2xl">
+          <p className="mt-5 max-w-lg leading-relaxed text-foreground/75 lg:text-lg">
             Wybierz produkty, które naprawdę Ci się podobają, udostępnij swój link i dostawaj część z każdej sprzedaży, która przyjdzie od Ciebie.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild size="lg" className="mt-8 h-12 px-8 text-base">
             {user ? (
-              <Button asChild size="lg"><a href="#produkty">Wybierz produkty do polecania</a></Button>
+              <a href="#produkty">Wybierz produkty do polecania</a>
             ) : (
-              <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Załóż darmowe konto</Link></Button>
+              <Link to="/auth" search={{ mode: "signup" }}>Załóż darmowe konto</Link>
             )}
+          </Button>
+        </div>
+        <CoverCollage />
+      </section>
+
+      <section className="mt-16 grid gap-12 lg:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <h2 className="page-subtitle text-2xl lg:text-[2rem]">Jak to działa</h2>
+          <div className="mt-3 divide-y divide-border">
+            <div className="py-7"><Topic as="h3" icon={Store} tone="blue" title="Wybierz">Dodaj produkty do swojej witryny na profilu albo skopiuj link do jednego z nich.</Topic></div>
+            <div className="py-7"><Topic as="h3" icon={Send} tone="coral" title="Udostępnij">Wrzuć link do bio, rolki, relacji albo na grupę. Jeden link do profilu pokazuje całą Twoją witrynę.</Topic></div>
+            <div className="py-7"><Topic as="h3" icon={PiggyBank} tone="teal" title="Zarabiaj">Za każdy zakup z Twojego linku dostajesz prowizję ustaloną przez twórcę. Widzisz ją w panelu.</Topic></div>
           </div>
-        </section>
-
-        <section className="container mx-auto px-4 max-w-4xl grid gap-4 md:grid-cols-3">
-          {[
-            { icon: Store, t: "1. Wybierz", d: "Dodaj produkty do swojej witryny na profilu albo skopiuj link do jednego z nich." },
-            { icon: Share2, t: "2. Udostępnij", d: "Wrzuć link do bio, rolki, relacji albo na grupę. Jeden link do profilu pokazuje całą Twoją witrynę." },
-            { icon: Wallet, t: "3. Zarabiaj", d: "Za każdy zakup z Twojego linku dostajesz prowizję ustaloną przez twórcę. Widzisz ją w panelu." },
-          ].map(({ icon: Icon, t, d }) => (
-            <div key={t} className="rounded-xl border border-border bg-card p-5">
-              <Icon className="h-5 w-5 text-primary" />
-              <h2 className="mt-3 font-semibold">{t}</h2>
-              <p className="mt-1 text-sm text-muted-foreground">{d}</p>
-            </div>
-          ))}
-        </section>
-
+        </div>
         {top > 0 && (
-          <section className="container mx-auto px-4 max-w-4xl mt-10">
-            <div className="rounded-xl border border-border bg-card p-6">
-              <h2 className="font-display text-xl font-semibold">Ile możesz zarobić?</h2>
-              <label className="mt-4 block text-sm text-muted-foreground" htmlFor="sales">
-                Sprzedaże miesięcznie z Twojego linku: <strong className="text-foreground">{sales}</strong>
-              </label>
-              <input id="sales" type="range" min={1} max={100} value={sales} onChange={(e) => setSales(Number(e.target.value))} className="mt-2 w-full accent-primary" />
-              <p className="mt-4 text-3xl font-bold">{formatPln(top * sales)}<span className="text-base font-normal text-muted-foreground"> / miesiąc</span></p>
-              <p className="text-xs text-muted-foreground">Przy najlepiej płatnym produkcie ({formatPln(top)} za sprzedaż). To przykład, nie obietnica zarobku.</p>
-            </div>
-          </section>
-        )}
-
-        <section id="produkty" className="container mx-auto px-4 max-w-4xl py-12">
-          <h2 className="font-display text-2xl font-bold">Produkty, na których zarobisz najwięcej</h2>
-          {!user && <p className="mt-2 text-sm text-muted-foreground">Zaloguj się, żeby kopiować swoje linki i budować witrynę.</p>}
-          <div className="mt-6 divide-y divide-border rounded-xl border border-border bg-card">
-            {(products ?? []).map((p) => (
-              <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 p-4 sm:flex sm:items-center">
-                <Link to="/product/$id" params={{ id: productUrlKey(p) }} className="flex min-w-0 flex-1 items-center gap-3">
-                  <div className="h-12 w-16 shrink-0 overflow-hidden rounded bg-muted">
-                    {p.preview_url && <img src={p.preview_url} alt="" loading="lazy" className="h-full w-full object-cover" />}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{p.title}</p>
-                    <p className="text-sm text-muted-foreground">{p.affiliate_commission_pct}% prowizji</p>
-                  </div>
-                </Link>
-                <p className="shrink-0 text-right font-semibold text-primary">{formatPln(p.earn)}<span className="block text-xs font-normal text-muted-foreground">za sprzedaż</span></p>
-                {user && (
-                  <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1">
-                    <CopyLink productId={p.id} productKey={productUrlKey(p)} userId={user.id} />
-                    <PickButton userId={user.id} productId={p.id} size="sm" />
-                  </div>
-                )}
-              </div>
-            ))}
-            {products && products.length === 0 && <p className="p-6 text-center text-muted-foreground">Na razie brak produktów z prowizją.</p>}
+          <div className="self-start rounded-2xl bg-tint px-6 py-9 lg:px-12 lg:py-12">
+            <h2 className="page-subtitle text-2xl lg:text-[2rem]">Ile możesz zarobić?</h2>
+            <p className="mt-8 text-4xl font-medium tabular-nums lg:text-6xl">{formatPln(top * sales)}</p>
+            <p className="mt-2 text-foreground/75">miesięcznie</p>
+            <label className="mt-9 block text-foreground/75" htmlFor="sales">
+              Sprzedaże miesięcznie z Twojego linku: <strong className="font-semibold text-foreground">{sales}</strong>
+            </label>
+            <input id="sales" type="range" min={1} max={100} value={sales} onChange={(e) => setSales(Number(e.target.value))} className="mt-3 w-full accent-primary" />
+            <p className="mt-7 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">Przy najlepiej płatnym produkcie ({formatPln(top)} za sprzedaż). To przykład, nie obietnica zarobku.</p>
           </div>
-        </section>
-      </main>
-      <SiteFooter />
-    </div>
+        )}
+      </section>
+
+      <section id="produkty" className="mt-16 scroll-mt-6 lg:mt-28">
+        <h2 className="page-subtitle text-2xl lg:text-[2rem]">Produkty, na których zarobisz najwięcej</h2>
+        {!user && <p className="mt-2 text-foreground/75">Zaloguj się, żeby kopiować swoje linki i budować witrynę.</p>}
+        <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-x-7 lg:gap-y-12">
+          {(products ?? []).slice(0, visible).map((p) => (
+            <article key={p.id} className="flex min-w-0 flex-col">
+              <Link to="/product/$id" params={{ id: productUrlKey(p) }} className="group block">
+                <div className="aspect-[4/3] overflow-hidden rounded-sm bg-muted">
+                  {p.preview_url && <img src={p.preview_url} alt="" width={640} height={480} loading="lazy" className="size-full object-cover" />}
+                </div>
+                <p className="mt-3 text-lg font-semibold tabular-nums">{formatPln(p.earn)} <span className="text-sm font-normal text-muted-foreground">za sprzedaż</span></p>
+                <h3 className="mt-1 line-clamp-2 break-words text-sm font-medium leading-5 underline-offset-4 group-hover:underline">{p.title}</h3>
+                <p className="mt-1 text-xs text-muted-foreground">{p.affiliate_commission_pct}% prowizji</p>
+              </Link>
+              {user && (
+                <div className="mt-auto flex flex-col items-stretch gap-2 pt-3">
+                  <CopyLink productId={p.id} productKey={productUrlKey(p)} userId={user.id} />
+                  <PickButton userId={user.id} productId={p.id} size="sm" />
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+        {products && products.length === 0 && <p className="py-10 text-center text-muted-foreground">Na razie brak produktów z prowizją.</p>}
+        {products && visible < products.length && (
+          <div className="mt-10 flex justify-center">
+            <Button variant="outline" className="h-11 rounded-full px-8" onClick={() => setVisible(visible + BATCH)}>Pokaż więcej</Button>
+          </div>
+        )}
+      </section>
+    </PageShell>
   );
 }
 

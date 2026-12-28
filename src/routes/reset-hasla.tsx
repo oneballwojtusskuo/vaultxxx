@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { KeyRound } from "lucide-react";
+import { AuthShell } from "@/components/auth-shell";
 import { supabase } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,23 +53,16 @@ function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-hero">
-      <div className="w-full max-w-md rounded-2xl glass border border-border/40 p-6 shadow-elevated">
-        <div className="flex items-center justify-center mb-6">
-          <span className="font-display text-3xl font-bold lowercase">vlnd</span>
-        </div>
-
-        <h1 className="font-display text-xl font-bold flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-accent" /> Ustaw nowe hasło
-        </h1>
+    <AuthShell>
+        <h1 className="page-title text-[2rem] leading-tight">Ustaw nowe hasło</h1>
 
         {!ready ? (
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-4 leading-relaxed text-foreground/75">
             Otwórz tę stronę z linku wysłanego na Twój adres e-mail. Jeśli link wygasł, poproś o
             nowy na stronie logowania.
           </p>
         ) : (
-          <form onSubmit={save} className="mt-4 space-y-4">
+          <form onSubmit={save} className="mt-6 space-y-4">
             <div className="space-y-2">
               <Label>Nowe hasło</Label>
               <Input
@@ -96,13 +89,13 @@ function ResetPasswordPage() {
             <Button
               disabled={saving}
               type="submit"
-              className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
+              size="lg"
+              className="h-12 w-full text-base"
             >
               Zapisz nowe hasło
             </Button>
           </form>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 }

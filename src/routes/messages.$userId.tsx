@@ -1,8 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { PageShell } from "@/components/page-layout";
 import { supabase } from "@/lib/supabase-browser";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -129,9 +128,7 @@ function Conversation() {
   const initials = name.slice(0, 1).toUpperCase();
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-6 flex-1 max-w-3xl w-full flex flex-col">
+    <PageShell width="narrow" className="flex flex-col py-6 lg:py-10">
         <Link
           to="/messages"
           className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4"
@@ -142,17 +139,17 @@ function Conversation() {
         <Link
           to="/u/$username"
           params={{ username: other?.username ?? "" }}
-          className="flex items-center gap-3 rounded-xl bg-gradient-surface border border-border/40 p-3 hover:border-primary/40 transition-colors"
+          className="flex items-center gap-4 border-b border-border pb-5"
         >
-          <div className="h-10 w-10 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center">
+          <div className="h-12 w-12 shrink-0 rounded-full overflow-hidden bg-secondary flex items-center justify-center">
             {other?.avatar_url ? (
               <img src={other.avatar_url} alt="" className="w-full h-full object-cover" />
             ) : (
-              <span className="text-primary-foreground font-semibold text-sm">{initials}</span>
+              <span className="text-secondary-foreground font-semibold">{initials}</span>
             )}
           </div>
           <div>
-            <p className="font-semibold">{name}</p>
+            <h1 className="page-subtitle text-xl">{name}</h1>
             {other?.username && <p className="text-xs text-muted-foreground">@{other.username}</p>}
           </div>
         </Link>
@@ -169,12 +166,12 @@ function Conversation() {
               <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[75%] rounded-2xl px-4 py-2 text-sm ${
-                    mine ? "bg-gradient-primary text-primary-foreground" : "bg-muted"
+                    mine ? "bg-primary text-primary-foreground" : "bg-tint"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{m.content}</p>
                   <p
-                    className={`text-[10px] mt-1 ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
+                    className={`text-[11px] mt-1 ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
                   >
                     {new Date(m.created_at).toLocaleString("pl-PL")}
                   </p>
@@ -186,7 +183,7 @@ function Conversation() {
         </div>
 
         <form
-          className="mt-4 flex gap-2"
+          className="page-form mt-4 flex gap-2 border-t border-border pt-5"
           onSubmit={(e) => {
             e.preventDefault();
             send();
@@ -206,13 +203,13 @@ function Conversation() {
           />
           <Button
             type="submit"
-            className="bg-gradient-primary text-primary-foreground shadow-glow self-end"
+            size="icon"
+            aria-label="Wyślij wiadomość"
+            className="size-11 shrink-0 self-end"
           >
             <Send className="h-4 w-4" />
           </Button>
         </form>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   );
 }

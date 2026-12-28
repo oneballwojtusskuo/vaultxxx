@@ -4,8 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { getEditableListing, updateOwnListing } from "@/lib/listing-edit.functions";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { FormSection, PageHeading, PageShell } from "@/components/page-layout";
 import { Input } from "@/components/ui/input";
 import { CoverEditor } from "@/components/cover-editor";
 import { Label } from "@/components/ui/label";
@@ -22,7 +21,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase-browser";
 import { toast } from "sonner";
-import { Upload, ShieldCheck, FileText, Droplets, Loader2, Info, X, Plus } from "lucide-react";
+import { Droplets, Loader2, Info, X, Plus } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useServerFn } from "@tanstack/react-start";
 import { validateUploadedFile } from "@/lib/upload-validate.functions";
@@ -243,7 +242,7 @@ function deviatesFromPreset(
 function DeviationNote({ show, licType }: { show: boolean; licType: LicenseType }) {
   if (!show) return null;
   return (
-    <p className="text-[11px] text-amber-500">
+    <p className="text-[11px] text-amber-700">
       Ta zmiana odbiega od standardowej licencji {LICENSE_TYPE_LABELS[licType]} — upewnij się, że to
       zamierzone.
     </p>
@@ -591,20 +590,15 @@ function Sell() {
   };
 
   if (loading || !user) return null;
-  if (edit && (editLoading || editError || !cats?.length)) return <div className="min-h-screen flex flex-col"><SiteHeader /><main className="container mx-auto px-4 py-10 flex-1"><p>{editError ? editError.message : "Ładowanie ogłoszenia…"}</p><Button variant="outline" onClick={() => navigate({ to: "/dashboard" })}>Wróć do panelu</Button></main><SiteFooter /></div>;
+  if (edit && (editLoading || editError || !cats?.length)) return <PageShell><p>{editError ? editError.message : "Ładowanie ogłoszenia…"}</p><Button variant="outline" className="mt-5 rounded-full" onClick={() => navigate({ to: "/dashboard" })}>Wróć do panelu</Button></PageShell>;
 
   return (
     <TooltipProvider delayDuration={150}>
-      <div className="min-h-screen flex flex-col">
-        <SiteHeader />
-        <main className="container mx-auto px-4 py-10 flex-1 max-w-3xl">
-          <h1 className="font-display text-4xl font-bold">{edit ? "Edytuj ogłoszenie" : "Wystaw produkt"}</h1>
-          <p className="text-muted-foreground mt-1">Podziel się swoją pracą ze społecznością.</p>
+      <PageShell>
+          <PageHeading title={edit ? "Edytuj ogłoszenie" : "Wystaw produkt"} description="Podziel się swoją pracą ze społecznością." />
 
-          <form key={edit ?? "new"}
-            onSubmit={submit}
-            className="mt-8 space-y-5 rounded-2xl bg-gradient-surface border border-border/40 p-6"
-          >
+          <form key={edit ?? "new"} onSubmit={submit} className="page-form mt-10 lg:mt-14">
+            <FormSection title="O produkcie">
             <div className="space-y-2">
               <Label>Tytuł *</Label>
               <Input required value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -675,9 +669,15 @@ function Sell() {
                 placeholder="design, ui, dark"
               />
             </div>
-            <div className="space-y-2 rounded-lg border border-accent/30 bg-accent/5 p-4">
+            </FormSection>
+
+            <FormSection
+              title="Prowizja partnerska"
+              description="0% oznacza brak zachęty dla partnerów — taki produkt jest dużo trudniej wypromować. Polecamy 10–20%."
+            >
+            <div className="space-y-2">
               <Label className="flex items-center gap-2">
-                💸 Prowizja partnerska (%)
+                Prowizja partnerska (%)
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Info className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
@@ -706,7 +706,7 @@ function Sell() {
                 const commission = +(net * (pct / 100)).toFixed(2);
                 const sellerGets = +(net - commission).toFixed(2);
                 return (
-                  <div className="rounded-md border border-border/40 bg-background/40 p-2 text-[11px] leading-relaxed">
+                  <div className="rounded-xl bg-tint p-4 text-sm leading-relaxed">
                     <p className="text-foreground">
                       Cena dla kupującego:{" "}
                       <span className="font-medium">{buyerPrice.toFixed(2)} PLN</span> · Prowizja
@@ -724,15 +724,14 @@ function Sell() {
                   </div>
                 );
               })()}
-              <p className="text-[11px] text-muted-foreground">
-                0% oznacza brak zachęty dla partnerów — taki produkt jest dużo trudniej wypromować.
-                Polecamy 10–20%.
-              </p>
             </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            </FormSection>
+
+            <FormSection title="Okładka i pliki">
+            <div className="grid gap-8 md:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="product-cover" className="flex items-center gap-2">
-                  <Upload className="h-4 w-4" /> Okładka (obraz){" "}
+                  Okładka (obraz){" "}
                   <span className="text-destructive">*</span>
                 </Label>
                 <Input
@@ -754,12 +753,12 @@ function Sell() {
                 />
                 <CoverEditor file={previewFile} existingUrl={existing?.preview_url} onChange={setPreviewFile} />
                 {previewFile && (
-                  <p className="text-xs text-muted-foreground truncate">✓ {previewFile.name}</p>
+                  <p className="text-xs text-muted-foreground truncate">{previewFile.name}</p>
                 )}
               </div>
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
-                  <Upload className="h-4 w-4" /> Plik produktu{" "}
+                  Plik produktu{" "}
                   <span className="text-destructive">*</span>
                 </Label>
                 <p className="text-xs text-muted-foreground">
@@ -792,7 +791,7 @@ function Sell() {
                     ))}
                     {productFiles.map((file, idx) => (
                       <li key={`${file.name}-${file.size}-${idx}`} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
-                        <span className="min-w-0 truncate">✓ {file.name}</span>
+                        <span className="min-w-0 truncate">{file.name}</span>
                         <button type="button" aria-label="Usuń plik" className="shrink-0 rounded p-1 text-muted-foreground hover:text-destructive" onClick={() => setProductFiles((prev) => prev.filter((_, i) => i !== idx))}>
                           <X className="h-4 w-4" />
                         </button>
@@ -806,28 +805,22 @@ function Sell() {
                 </Button>
               </div>
             </div>
-            <div className="space-y-3 rounded-lg border border-accent/30 bg-accent/5 p-4">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="h-5 w-5 text-accent mt-0.5 shrink-0" />
-                <div>
-                  <Label className="text-base">Próbka z zabezpieczeniem (opcjonalnie)</Label>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Wgraj wersję demo z znakiem wodnym lub krótki fragment (np. beat z voice tagiem,
-                    PDF z watermarkiem, niska jakość). Kupujący zobaczy/odsłucha tę próbkę przed
-                    zakupem — pełny plik dostanie dopiero po opłaceniu.
-                  </p>
-                </div>
-              </div>
+            </FormSection>
+
+            <FormSection
+              title="Próbka z zabezpieczeniem (opcjonalnie)"
+              description="Wgraj wersję demo ze znakiem wodnym lub krótki fragment (np. beat z voice tagiem, PDF z watermarkiem, niska jakość). Kupujący zobaczy/odsłucha tę próbkę przed zakupem — pełny plik dostanie dopiero po opłaceniu."
+            >
               <Input
+                aria-label="Plik próbki"
                 type="file"
                 accept="audio/*,video/*,image/*,application/pdf"
                 onChange={(e) => { setSampleFile(e.target.files?.[0] ?? null); setRemoveSample(false); }}
               />
               {existing?.sample_url && !sampleFile && <div className="flex items-center gap-3"><span className="text-xs text-muted-foreground">{removeSample ? "Próbka zostanie usunięta" : "Obecna próbka"}</span><Button type="button" variant="outline" size="sm" onClick={() => setRemoveSample((value) => !value)}>{removeSample ? "Zachowaj próbkę" : "Usuń próbkę"}</Button></div>}
-              <div className="rounded-md border border-dashed border-accent/40 bg-background/40 p-3 space-y-2">
-                <div className="flex items-start gap-2">
-                  <Droplets className="h-4 w-4 text-accent mt-0.5 shrink-0" />
-                  <div className="text-xs text-muted-foreground">
+              <div className="space-y-4 rounded-xl bg-tint p-5">
+                <div>
+                  <div className="text-sm leading-relaxed text-muted-foreground">
                     <p className="font-semibold text-foreground">Automatyczny znak wodny</p>
                     <p className="mt-0.5">
                       Nałóż na wgraną próbkę (obraz) Twoją nazwę (
@@ -876,22 +869,15 @@ function Sell() {
                   </p>
                 )}
               </div>
-            </div>
-            <div className="space-y-4 rounded-lg border border-primary/30 bg-primary/5 p-4">
-              <div className="flex items-start gap-3">
-                <FileText className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <Label className="text-base">Licencja</Label>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Wybierz typ licencji i dopasuj opcje. Aplikacja automatycznie wygeneruje
-                    profesjonalny tekst umowy, który pojawi się na stronie produktu i w PDF
-                    dołączanym do każdego zamówienia.
-                  </p>
-                </div>
-              </div>
+            </FormSection>
+
+            <FormSection
+              title="Licencja"
+              description="Wybierz typ licencji i dopasuj opcje. Aplikacja automatycznie wygeneruje profesjonalny tekst umowy, który pojawi się na stronie produktu i w PDF dołączanym do każdego zamówienia."
+            >
 
               <div className="space-y-2">
-                <Label className="text-xs uppercase tracking-wider">Typ licencji</Label>
+                <Label >Typ licencji</Label>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   {(Object.keys(LICENSE_TYPE_LABELS) as LicenseType[]).map((k) => (
                     <Tooltip key={k}>
@@ -901,8 +887,8 @@ function Sell() {
                           onClick={() => applyPreset(k)}
                           className={`rounded-lg border px-3 py-2 text-sm font-medium transition-all ${
                             licType === k
-                              ? "border-primary bg-primary/15 text-foreground shadow-glow"
-                              : "border-border/40 bg-background/40 text-muted-foreground hover:border-primary/40"
+                              ? "border-primary bg-secondary text-foreground"
+                              : "border-border bg-card text-muted-foreground hover:border-primary"
                           }`}
                         >
                           {LICENSE_TYPE_LABELS[k]}
@@ -962,7 +948,7 @@ function Sell() {
                     ))}
                   </SelectContent>
                 </Select>
-                <div className="rounded-md border border-border/40 bg-background/40 p-2 text-[11px] leading-relaxed text-muted-foreground space-y-1">
+                <div className="space-y-1.5 pt-1 text-xs leading-relaxed text-muted-foreground">
                   <div>
                     <span className="text-foreground font-medium">Streaming na stronie</span> —
                     obsługiwane formaty:{" "}
@@ -1033,7 +1019,7 @@ function Sell() {
                           />
                         </div>
                       )}
-                      {warning && <p className="pl-8 pr-2 text-[11px] text-amber-500">{warning}</p>}
+                      {warning && <p className="pl-8 pr-2 text-[11px] text-amber-700">{warning}</p>}
                       {!warning && (
                         <div className="pl-8 pr-2">
                           <DeviationNote show={deviates} licType={licType} />
@@ -1195,11 +1181,11 @@ function Sell() {
                 </div>
               </div>
 
-              <div className="rounded-lg border border-border/40 bg-background/50 p-3">
-                <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-2">
+              <div className="rounded-xl bg-tint p-5">
+                <div className="mb-3 text-sm font-medium">
                   Podgląd wygenerowanej licencji
                 </div>
-                <pre className="text-[11px] leading-relaxed whitespace-pre-wrap font-mono max-h-56 overflow-auto text-foreground/80">
+                <pre className="text-xs leading-relaxed whitespace-pre-wrap font-mono max-h-56 overflow-auto text-foreground/80">
                   {generateLicenseText({
                     terms: {
                       ...licTerms,
@@ -1212,10 +1198,10 @@ function Sell() {
                   })}
                 </pre>
               </div>
-            </div>
+            </FormSection>
+
             {Number(String(price).replace(",", ".")) > 0 && (
-              <div className="space-y-2">
-                <Label className="text-base">Wypłaty *</Label>
+              <FormSection title="Wypłaty *">
                 <ConnectPayoutsCard compact returnTo={edit ? "dashboard" : "sell"} onBeforeRedirect={edit ? undefined : saveDraft} />
                 {!connectStatus?.transfersEnabled && (
                   <p className="text-xs text-muted-foreground">
@@ -1223,28 +1209,31 @@ function Sell() {
                     nie wymagają konta.
                   </p>
                 )}
-              </div>
+              </FormSection>
             )}
 
-            <div className="flex items-center gap-3 rounded-lg border border-border/40 p-3">
+            <FormSection title="Wymiany">
+            <div className="flex items-center gap-3">
               <Switch checked={tradable} onCheckedChange={setTradable} id="tradable" />
               <Label htmlFor="tradable" className="cursor-pointer">
                 Pozwól na wymianę
               </Label>
             </div>
+            </FormSection>
 
+            <div className="flex flex-col gap-3 border-t border-border pt-9 sm:flex-row sm:justify-end">
             <Button
               type="submit"
+              size="lg"
               disabled={submitting || (!!edit && !existing)}
-              className="w-full h-12 bg-gradient-primary text-primary-foreground shadow-glow"
+              className="h-12 px-10 text-base sm:order-2"
             >
               {submitting ? (edit ? "Zapisuję…" : "Publikuję...") : edit ? "Zapisz zmiany" : "Opublikuj produkt"}
             </Button>
-            {edit && <Button type="button" variant="outline" className="w-full" disabled={submitting} onClick={() => navigate({ to: "/dashboard" })}>Anuluj</Button>}
+            {edit && <Button type="button" size="lg" variant="outline" className="h-12 rounded-full" disabled={submitting} onClick={() => navigate({ to: "/dashboard" })}>Anuluj</Button>}
+            </div>
           </form>
-        </main>
-        <SiteFooter />
-      </div>
+      </PageShell>
     </TooltipProvider>
   );
 }

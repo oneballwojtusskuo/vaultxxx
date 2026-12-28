@@ -1,7 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Shield } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { DocLayout, DocSection } from "@/components/doc-layout";
 
 import {
   OPERATOR_NAME,
@@ -40,28 +38,17 @@ export const Route = createFileRoute("/polityka-prywatnosci")({
 
 function PrivacyPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-12 flex-1">
-        <div className="max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <Shield className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="font-display text-3xl font-bold">
-              Polityka Prywatności i Polityka Plików Cookies
-            </h1>
-          </div>
-          <p className="text-sm text-muted-foreground mb-10">
+    <DocLayout
+      title="Polityka Prywatności i Polityka Plików Cookies"
+      meta={<>
             Start serwisu: {LAUNCH_DATE} r. Wersja dokumentu: {UPDATED_DATE} r. Kontakt w sprawach prywatności:{" "}
             <a className="underline hover:text-foreground" href={`mailto:${OPERATOR_CONTACT}`}>
               {OPERATOR_CONTACT}
             </a>
             .
-          </p>
-
-          <article className="prose prose-invert prose-sm sm:prose-base max-w-none space-y-8 leading-relaxed">
-            <Section title="§ 1. Administrator danych osobowych">
+      </>}
+    >
+            <DocSection title="§ 1. Administrator danych osobowych">
               <p>
                 Administratorem danych osobowych i operatorem Platformy VLND jest{" "}
                 <b>{OPERATOR_NAME}</b>, {OPERATOR_LEGAL_FORM}, adres do korespondencji:{" "}
@@ -82,9 +69,9 @@ function PrivacyPage() {
                 w szczególności art. 398 i 399 obowiązujące od 10 listopada 2024 r., oraz właściwe przepisy
                 podatkowe i rachunkowe.
               </p>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 2. Kategorie zbieranych danych i cele przetwarzania">
+            <DocSection title="§ 2. Kategorie zbieranych danych i cele przetwarzania">
               <p>
                 Zakres przetwarzanych danych zależy od roli Użytkownika oraz od zakresu korzystania
                 z Platformy. Poniżej wskazano cele, kategorie danych oraz podstawy prawne
@@ -169,9 +156,9 @@ function PrivacyPage() {
                 handlowe dotyczące własnych usług. Zgoda może być cofnięta w dowolnym momencie bez
                 wpływu na zgodność z prawem przetwarzania dokonanego przed jej cofnięciem.
               </p>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 3. Odbiorcy danych (podmioty przetwarzające)">
+            <DocSection title="§ 3. Odbiorcy danych (podmioty przetwarzające)">
               <p>
                 Dane Użytkowników mogą być powierzane lub udostępniane następującym kategoriom
                 odbiorców, wyłącznie w zakresie niezbędnym do realizacji wskazanych powyżej celów:
@@ -226,9 +213,9 @@ function PrivacyPage() {
                 zabezpieczenia, w szczególności standardowe klauzule umowne zatwierdzone przez
                 Komisję Europejską.
               </p>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 4. Prawa Użytkownika zgodnie z RODO">
+            <DocSection title="§ 4. Prawa Użytkownika zgodnie z RODO">
               <p>
                 Każdej osobie, której dane dotyczą, przysługują następujące prawa wynikające z RODO:
               </p>
@@ -292,9 +279,9 @@ function PrivacyPage() {
                 </a>
                 , jeżeli uzna, że przetwarzanie jego danych osobowych narusza przepisy RODO.
               </p>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 5. Cookies, pamięć przeglądarki i statystyki">
+            <DocSection title="§ 5. Cookies, pamięć przeglądarki i statystyki">
               <p>
                 Art. 399 Prawa komunikacji elektronicznej reguluje przechowywanie informacji
                 na urządzeniu i dostęp do niej, również przy użyciu localStorage, sessionStorage
@@ -362,9 +349,9 @@ function PrivacyPage() {
                 dane lokalne można również usunąć lub zablokować w przeglądarce.
                 Usunięcie danych niezbędnych może spowodować wylogowanie lub utratę szkicu.
               </p>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 6. Bezpieczeństwo danych i okres ich przechowywania">
+            <DocSection title="§ 6. Bezpieczeństwo danych i okres ich przechowywania">
               <ol>
                 <li>
                   Administrator stosuje odpowiednie środki techniczne i organizacyjne zapewniające
@@ -423,9 +410,9 @@ function PrivacyPage() {
                 </li>
                 <li>Po upływie okresu przechowywania dane są usuwane lub trwale anonimizowane.</li>
               </ol>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 7. Dobrowolność podania danych">
+            <DocSection title="§ 7. Dobrowolność podania danych">
               <p>
                 Podanie danych osobowych jest dobrowolne, jednak niepodanie danych oznaczonych jako
                 niezbędne może uniemożliwić założenie Konta, zawarcie i wykonanie umowy lub
@@ -433,18 +420,18 @@ function PrivacyPage() {
                 escrow, które wymagają danych identyfikacyjnych oraz weryfikacji KYC u dostawcy
                 płatności).
               </p>
-            </Section>
+            </DocSection>
 
-            <Section title="§ 8. Zmiany Polityki Prywatności">
+            <DocSection title="§ 8. Zmiany Polityki Prywatności">
               <p>
                 Administrator zastrzega sobie prawo do zmiany niniejszej Polityki w przypadku zmiany
                 przepisów prawa, wdrożenia nowych funkcji Platformy lub zmiany dostawców usług. O
                 istotnych zmianach Użytkownicy zostaną poinformowani z co najmniej 14-dniowym
                 wyprzedzeniem — poprzez komunikat na Platformie lub wiadomość e-mail.
               </p>
-            </Section>
+            </DocSection>
 
-            <p className="text-xs text-muted-foreground pt-6 border-t border-border/40">
+            <p className="border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
               Wszelkie pytania dotyczące ochrony danych osobowych i plików cookies prosimy kierować
               na adres:{" "}
               <a className="underline hover:text-foreground" href={`mailto:${OPERATOR_CONTACT}`}>
@@ -460,21 +447,6 @@ function PrivacyPage() {
               </Link>
               .
             </p>
-          </article>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">{title}</h2>
-      <div className="text-sm sm:text-base text-muted-foreground space-y-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mb-1 [&_b]:text-foreground [&_a]:text-accent">
-        {children}
-      </div>
-    </section>
+    </DocLayout>
   );
 }

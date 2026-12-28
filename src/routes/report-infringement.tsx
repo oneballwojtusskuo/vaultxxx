@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Copyright, Send, AlertTriangle } from "lucide-react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { PageHeading, PageShell } from "@/components/page-layout";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -100,36 +98,22 @@ function ReportInfringementPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-12 flex-1">
-        <div className="max-w-2xl mx-auto">
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-              <Copyright className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <h1 className="font-display text-3xl font-bold">Zgłoś naruszenie praw autorskich</h1>
-          </div>
-          <p className="text-muted-foreground mb-8">
-            Jeśli znalazłeś ogłoszenie lub produkt, który narusza Twoje prawa autorskie, wypełnij
-            poniższy formularz. Każde zgłoszenie weryfikujemy indywidualnie.
+    <PageShell>
+      <PageHeading
+        title="Zgłoś naruszenie praw autorskich"
+        description="Jeśli znalazłeś ogłoszenie lub produkt, który narusza Twoje prawa autorskie, wypełnij poniższy formularz. Każde zgłoszenie weryfikujemy indywidualnie."
+      />
+      <div className="mt-10 grid gap-8 border-t border-border pt-10 lg:mt-14 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14 lg:pt-14">
+        <div className="border-l-2 border-tone-amber pl-5 lg:self-start">
+          <h2 className="font-semibold">Ważne informacje</h2>
+          <p className="mt-2 text-sm leading-relaxed text-foreground/75">
+            Złożenie fałszywego zgłoszenia może wiązać się z odpowiedzialnością cywilną lub karną.
+            Podaj dokładne dane i upewnij się, że jesteś uprawnionym podmiotem.
           </p>
-
-          <div className="rounded-2xl border border-border/60 bg-card/50 p-6">
-            <div className="flex items-start gap-3 mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-              <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
-              <div className="text-sm">
-                <p className="font-semibold text-amber-500 mb-1">Ważne informacje</p>
-                <p className="text-muted-foreground">
-                  Złożenie fałszywego zgłoszenia może wiązać się z odpowiedzialnością cywilną lub
-                  karną. Podaj dokładne dane i upewnij się, że jesteś uprawnionym podmiotem.
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={submit} className="space-y-4">
+        </div>
+            <form onSubmit={submit} className="page-form space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
-                <div>
+                <div className="space-y-2">
                   <Label htmlFor="name">Imię i nazwisko / podmiot uprawniony</Label>
                   <Input
                     id="name"
@@ -139,7 +123,7 @@ function ReportInfringementPage() {
                     required
                   />
                 </div>
-                <div>
+                <div className="space-y-2">
                   <Label htmlFor="email">Twój e-mail kontaktowy</Label>
                   <Input
                     id="email"
@@ -151,7 +135,7 @@ function ReportInfringementPage() {
                   />
                 </div>
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label htmlFor="productUrl">Link do ogłoszenia / produktu</Label>
                 <Input
                   id="productUrl"
@@ -162,7 +146,7 @@ function ReportInfringementPage() {
                   required
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label htmlFor="rightsHolder">Tytuł / utwór, do którego przysługują prawa</Label>
                 <Input
                   id="rightsHolder"
@@ -172,7 +156,7 @@ function ReportInfringementPage() {
                   required
                 />
               </div>
-              <div>
+              <div className="space-y-2">
                 <Label htmlFor="description">Opis naruszenia i podstawa prawna</Label>
                 <Textarea
                   id="description"
@@ -201,24 +185,20 @@ function ReportInfringementPage() {
               <div className="flex items-center justify-between gap-4 flex-wrap pt-2">
                 <a
                   href={`mailto:${ABUSE_EMAIL}`}
-                  className="text-xs text-muted-foreground hover:text-foreground"
+                  className="text-sm text-muted-foreground hover:text-foreground"
                 >
                   albo napisz bezpośrednio: {ABUSE_EMAIL}
                 </a>
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-gradient-primary text-primary-foreground"
+                  size="lg"
                 >
-                  <Send className="h-4 w-4 mr-1.5" />
                   {loading ? "Wysyłanie…" : "Wyślij zgłoszenie"}
                 </Button>
               </div>
             </form>
-          </div>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+      </div>
+    </PageShell>
   );
 }

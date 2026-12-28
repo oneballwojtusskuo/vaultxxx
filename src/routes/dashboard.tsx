@@ -3,8 +3,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyTransactions, getMyListings } from "@/lib/purchases.functions";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { EmptyState, Figures, PageHeading, PageShell } from "@/components/page-layout";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/lib/supabase-browser";
 import { Button } from "@/components/ui/button";
@@ -20,10 +19,6 @@ import {
   Repeat2,
   Eye,
   EyeOff,
-  Banknote,
-  Link2,
-  Clock3,
-  WalletCards,
   Check,
   Award,
 } from "lucide-react";
@@ -197,45 +192,38 @@ function Dashboard() {
     sales?.reduce((s: number, t: any) => s + Number(t.seller_amount ?? t.amount), 0) ?? 0;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1">
-        <div className="flex items-center justify-between flex-wrap gap-4">
-          <div>
-            <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight">Mój panel</h1>
-            <p className="text-muted-foreground mt-1">
-              Zarządzaj produktami, zakupami i wymianami.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
+    <PageShell>
+        <PageHeading
+          title="Mój panel"
+          description="Zarządzaj produktami, zakupami i wymianami."
+          actions={<>
             <ProfileEditor />
-            <Link to="/sell">
-              <Button className="bg-gradient-primary text-primary-foreground shadow-glow">
-                <Plus className="h-4 w-4 mr-1" /> Nowy produkt
-              </Button>
-            </Link>
-          </div>
-        </div>
-        <MyProfileLinkCard userId={user.id} />
+            <Button asChild><Link to="/sell"><Plus className="h-4 w-4" /> Nowy produkt</Link></Button>
+          </>}
+        />
 
-        <div className="grid md:grid-cols-4 gap-4 mt-8">
-          <Stat label="Moje produkty" value={myProducts?.length ?? 0} />
-          <Stat label="Zakupy" value={purchases?.length ?? 0} />
-          <Stat label="Przychód" value={`${totalRevenue.toFixed(2)} PLN`} />
-          <Stat label="Zarobki z afiliacji" value={`${affiliateTotal.toFixed(2)} PLN`} />
+        <div className="mt-10 lg:mt-14">
+          <Figures items={[
+            { label: "Moje produkty", value: myProducts?.length ?? 0 },
+            { label: "Zakupy", value: purchases?.length ?? 0 },
+            { label: "Przychód", value: `${totalRevenue.toFixed(2)} PLN` },
+            { label: "Zarobki z afiliacji", value: `${affiliateTotal.toFixed(2)} PLN` },
+          ]} />
         </div>
+
+        <MyProfileLinkCard userId={user.id} />
 
         {notifications && notifications.length > 0 && (
           <div className="mt-8 space-y-3">
             {notifications.map((n: any) => (
               <div
                 key={n.id}
-                className={`flex items-start gap-3 rounded-xl border p-4 ${
+                className={`flex items-start gap-3 border-l-2 py-1 pl-4 ${
                   n.kind === "product_published" || n.kind === "launch_creator_awarded"
-                    ? "border-success/40 bg-success/10"
+                    ? "border-success"
                     : n.kind === "product_review_required"
-                      ? "border-amber-500/40 bg-amber-500/10"
-                      : "border-destructive/40 bg-destructive/10"
+                      ? "border-tone-amber"
+                      : "border-destructive"
                 }`}
               >
                 {n.kind === "launch_creator_awarded" ? (
@@ -243,7 +231,7 @@ function Dashboard() {
                 ) : n.kind === "product_published" ? (
                   <Check className="h-5 w-5 text-success shrink-0 mt-0.5" />
                 ) : (
-                  <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+                  <AlertTriangle className={`h-5 w-5 shrink-0 mt-0.5 ${n.kind === "product_review_required" ? "text-tone-amber" : "text-destructive"}`} />
                 )}
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold">
@@ -283,28 +271,28 @@ function Dashboard() {
           onValueChange={(v) =>
             navigate({ to: "/dashboard", search: { tab: v as DashboardTab }, replace: true })
           }
-          className="mt-10"
+          className="mt-12"
         >
-          <TabsList>
-            <TabsTrigger value="products">Moje produkty</TabsTrigger>
+          <TabsList className="page-tabs">
+            <TabsTrigger value="products">Produkty</TabsTrigger>
             <TabsTrigger value="purchases">Zakupy</TabsTrigger>
             <TabsTrigger value="sales">Sprzedaż</TabsTrigger>
             <TabsTrigger value="affiliate">Afiliacja</TabsTrigger>
             <TabsTrigger value="payouts">Wypłaty</TabsTrigger>
           </TabsList>
 
-          <TabsContent value="products" className="mt-6 space-y-3">
+          <TabsContent value="products" className="mt-0 divide-y divide-border">
             {myProducts?.length === 0 && <Empty msg="Nie masz jeszcze produktów" />}
             {myProducts?.map((p) => (
               <div
                 key={p.id}
-                className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4 lg:grid-cols-[64px_minmax(0,1fr)_auto] lg:items-center"
+                className="grid grid-cols-[88px_minmax(0,1fr)] items-start gap-4 py-6 lg:grid-cols-[88px_minmax(0,1fr)_auto] lg:items-center"
               >
-                <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
+                <div className="h-[66px] w-[88px] rounded-sm overflow-hidden bg-muted shrink-0">
                   {p.preview_url ? (
                     <img src={p.preview_url} alt="" className="w-full h-full object-cover" />
                   ) : (
-                    <div className="w-full h-full bg-gradient-primary opacity-40" />
+                    <div className="h-full w-full bg-shape" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -370,14 +358,14 @@ function Dashboard() {
             ))}
           </TabsContent>
 
-          <TabsContent value="purchases" className="mt-6 space-y-3">
+          <TabsContent value="purchases" className="mt-0 divide-y divide-border">
             {purchases?.length === 0 && <Empty msg="Brak zakupów" />}
             {purchases?.map((t: any) => (
               <div
                 key={t.id}
-                className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4 lg:grid-cols-[64px_minmax(0,1fr)_auto]"
+                className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 py-6 lg:grid-cols-[88px_minmax(0,1fr)_auto]"
               >
-                <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
+                <div className="h-[66px] w-[88px] rounded-sm overflow-hidden bg-muted shrink-0">
                   {t.product?.preview_url ? (
                     <img
                       src={t.product.preview_url}
@@ -385,7 +373,7 @@ function Dashboard() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-primary opacity-40" />
+                    <div className="h-full w-full bg-shape" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -418,12 +406,12 @@ function Dashboard() {
             ))}
           </TabsContent>
 
-          <TabsContent value="sales" className="mt-6 space-y-3">
+          <TabsContent value="sales" className="mt-0 divide-y divide-border">
             {sales?.length === 0 && <Empty msg="Brak sprzedaży" />}
             {sales?.map((t: any) => (
               <div
                 key={t.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 py-6"
               >
                 <div className="min-w-0">
                   <p className="break-words font-semibold">{t.product?.title}</p>
@@ -432,7 +420,7 @@ function Dashboard() {
                   </p>
                 </div>
                 <span
-                  className={`font-bold ${t.status === "released" || t.status === "completed" ? "text-gradient" : "text-muted-foreground"}`}
+                  className={`font-semibold tabular-nums ${t.status === "released" || t.status === "completed" ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   +{Number(t.seller_amount ?? t.amount).toFixed(2)} {t.currency}
                 </span>
@@ -440,60 +428,18 @@ function Dashboard() {
             ))}
           </TabsContent>
 
-          <TabsContent value="affiliate" className="mt-6 space-y-3">
-            <div className="rounded-2xl border border-accent/30 bg-accent/5 p-5 space-y-4">
-              <div className="flex items-start gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent/15 text-accent">
-                  <Link2 className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="font-display text-lg font-semibold">Program partnerski</h2>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Polecaj produkty z aktywną prowizją. Na stronie produktu wybierz „Generuj link
-                    polecający”, a następnie udostępnij go w swoich kanałach.
-                  </p>
-                </div>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-3 text-sm">
-                <AffiliateStep number="1" title="Wygeneruj link">
-                  Link przypisuje sprzedaż do Ciebie przez 30 dni.
-                </AffiliateStep>
-                <AffiliateStep number="2" title="Polecaj produkt">
-                  Po zakupie prowizja pojawi się w historii.
-                </AffiliateStep>
-                <AffiliateStep number="3" title="Odbierz środki">
-                  Po zwolnieniu depozytu prowizja trafia do Twojego salda. Od 100 PLN wypłacisz ją
-                  jednym kliknięciem.
-                </AffiliateStep>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Przychody afiliacyjne rozliczasz samodzielnie w PIT. Platforma nie rozlicza za
-                Ciebie podatków.
-              </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <AffiliateStat
-                icon={<WalletCards className="h-4 w-4" />}
-                label="Łącznie naliczone"
-                value={`${affiliateTotal.toFixed(2)} PLN`}
-              />
-              <AffiliateStat
-                icon={<Clock3 className="h-4 w-4" />}
-                label="W depozycie"
-                value={`${affiliatePending.toFixed(2)} PLN`}
-              />
-              <AffiliateStat
-                icon={<Banknote className="h-4 w-4" />}
-                label="Saldo do wypłaty"
-                value={`${affiliateAvailable.toFixed(2)} PLN`}
-              />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border/40 bg-gradient-surface p-4">
-              <div className="text-sm text-muted-foreground">
+          <TabsContent value="affiliate" className="mt-0 pt-8 lg:pt-10">
+            <Figures items={[
+              { label: "Łącznie naliczone", value: `${affiliateTotal.toFixed(2)} PLN` },
+              { label: "W depozycie", value: `${affiliatePending.toFixed(2)} PLN` },
+              { label: "Saldo do wypłaty", value: `${affiliateAvailable.toFixed(2)} PLN` },
+            ]} />
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-tint p-5 lg:px-8 lg:py-6">
+              <div className="max-w-xl text-sm leading-relaxed text-muted-foreground">
                 <p>
                   Minimalny próg wypłaty: <strong className="text-foreground">100,00 PLN</strong>
                 </p>
-                <p className="text-xs mt-1">
+                <p className="mt-1">
                   Wypłata trafia automatycznie na Twoje połączone konto Stripe, a Stripe przelewa
                   ją na Twój rachunek bankowy.
                   {affiliateAvailable < withdrawMin &&
@@ -504,13 +450,39 @@ function Dashboard() {
                 onClick={requestAffiliatePayout}
                 disabled={affiliateAvailable < withdrawMin || withdrawing}
               >
-                <Banknote className="h-4 w-4 mr-2" />
                 {withdrawing ? "Wypłacam…" : "Wypłać środki"}
               </Button>
             </div>
+            <section className="mt-12 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-14">
+              <div>
+                <h2 className="page-subtitle text-xl">Program partnerski</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Polecaj produkty z aktywną prowizją. Na stronie produktu wybierz „Generuj link
+                  polecający”, a następnie udostępnij go w swoich kanałach.
+                </p>
+              </div>
+              <div>
+                <dl className="divide-y divide-border border-y border-border">
+                  <AffiliateStep title="Wygeneruj link">
+                    Link przypisuje sprzedaż do Ciebie przez 30 dni.
+                  </AffiliateStep>
+                  <AffiliateStep title="Polecaj produkt">
+                    Po zakupie prowizja pojawi się w historii.
+                  </AffiliateStep>
+                  <AffiliateStep title="Odbierz środki">
+                    Po zwolnieniu depozytu prowizja trafia do Twojego salda. Od 100 PLN wypłacisz ją
+                    jednym kliknięciem.
+                  </AffiliateStep>
+                </dl>
+                <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
+                  Przychody afiliacyjne rozliczasz samodzielnie w PIT. Platforma nie rozlicza za
+                  Ciebie podatków.
+                </p>
+              </div>
+            </section>
             {wallet?.history && wallet.history.length > 0 && (
-              <div className="rounded-xl border border-border/40 bg-card p-4 space-y-2">
-                <p className="text-sm font-semibold">Historia wypłat</p>
+              <div className="mt-12 space-y-3">
+                <h2 className="page-subtitle text-xl">Historia wypłat</h2>
                 {wallet.history.map((p: any) => (
                   <div key={p.id} className="flex items-center justify-between text-sm gap-3">
                     <span className="text-muted-foreground">
@@ -526,6 +498,7 @@ function Dashboard() {
                 ))}
               </div>
             )}
+            <div className="mt-10 divide-y divide-border border-t border-border">
             {(!affiliateEarnings || affiliateEarnings.length === 0) && (
               <Empty msg="Brak zarobków z afiliacji" />
             )}
@@ -542,62 +515,28 @@ function Dashboard() {
                   </p>
                 </div>
                 <span
-                  className={`font-bold ${t.status === "released" || t.status === "completed" ? "text-gradient" : "text-muted-foreground"}`}
+                  className={`font-semibold tabular-nums ${t.status === "released" || t.status === "completed" ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   +{Number(t.affiliate_amount).toFixed(2)} {t.currency}
                 </span>
               </div>
             ))}
+            </div>
           </TabsContent>
 
-          <TabsContent value="payouts" className="mt-6 space-y-3">
+          <TabsContent value="payouts" className="mt-0 pt-8 lg:pt-10">
             <ConnectPayoutsCard />
           </TabsContent>
         </Tabs>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   );
 }
 
-function AffiliateStep({
-  number,
-  title,
-  children,
-}: {
-  number: string;
-  title: string;
-  children: React.ReactNode;
-}) {
+function AffiliateStep({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-border/40 bg-background/40 p-3">
-      <div className="flex items-center gap-2">
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-          {number}
-        </span>
-        <span className="font-medium">{title}</span>
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground leading-relaxed">{children}</p>
-    </div>
-  );
-}
-
-function AffiliateStat({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-xl border border-border/40 bg-gradient-surface p-4">
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        {icon}
-        {label}
-      </div>
-      <p className="mt-2 font-display text-2xl font-bold">{value}</p>
+    <div className="grid gap-1 py-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-6">
+      <dt className="font-medium">{title}</dt>
+      <dd className="text-sm leading-relaxed text-foreground/75">{children}</dd>
     </div>
   );
 }
@@ -622,18 +561,6 @@ function statusLabel(status: string): string {
   }
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="rounded-2xl bg-gradient-surface border border-border/40 p-5">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="font-display text-3xl font-bold mt-1 text-gradient">{value}</p>
-    </div>
-  );
-}
 function Empty({ msg }: { msg: string }) {
-  return (
-    <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
-      {msg}
-    </div>
-  );
+  return <EmptyState icon={FileText}>{msg}</EmptyState>;
 }

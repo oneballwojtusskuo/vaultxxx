@@ -1,12 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Eye, EyeOff, MailCheck, ShieldAlert } from "lucide-react";
+import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { supabase } from "@/lib/supabase-browser";
 
 import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthShell } from "@/components/auth-shell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   AlertDialog,
@@ -178,16 +179,11 @@ function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gradient-hero">
-      <div className="w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center mb-8">
-          <span className="font-display text-3xl font-bold lowercase">vlnd</span>
-        </Link>
-
-        <div className="rounded-lg bg-card border border-border p-6 shadow-soft">
-          <h1 className="mb-5 text-2xl font-semibold">{tab === "signup" ? "Dołącz do vlnd" : "Dobrze Cię widzieć"}</h1>
+    <>
+      <AuthShell>
+          <h1 className="page-title mb-6 text-[2rem] leading-tight">{tab === "signup" ? "Dołącz do vlnd" : "Dobrze Cię widzieć"}</h1>
           <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")}>
-            <TabsList className="w-full grid grid-cols-2">
+            <TabsList className="page-tabs">
               <TabsTrigger value="signin">Zaloguj</TabsTrigger>
               <TabsTrigger value="signup">Rejestracja</TabsTrigger>
             </TabsList>
@@ -198,7 +194,7 @@ function AuthPage() {
                 variant="outline"
                 disabled={loading}
                 onClick={google}
-                className="h-11 w-full"
+                className="h-12 w-full"
               >
                 <GoogleIcon />
                 Kontynuuj przez Google
@@ -238,7 +234,7 @@ function AuthPage() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="absolute right-1 top-0.5 h-8 w-8 text-muted-foreground"
+                      className="absolute right-1 top-1 h-9 w-9 text-muted-foreground"
                       onClick={() => setShowPassword((visible) => !visible)}
                       aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"}
                     >
@@ -252,14 +248,15 @@ function AuthPage() {
                     setResetEmail(email);
                     setResetOpen(true);
                   }}
-                  className="text-xs text-accent hover:underline"
+                  className="text-xs text-primary hover:underline"
                 >
                   Nie pamiętam hasła
                 </button>
                 <Button
                   disabled={loading}
                   type="submit"
-                  className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
+                  size="lg"
+                  className="h-12 w-full text-base"
                 >
                   Zaloguj się
                 </Button>
@@ -298,7 +295,7 @@ function AuthPage() {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="absolute right-1 top-0.5 h-8 w-8 text-muted-foreground"
+                      className="absolute right-1 top-1 h-9 w-9 text-muted-foreground"
                       onClick={() => setShowPassword((visible) => !visible)}
                       aria-label={showPassword ? "Ukryj hasło" : "Pokaż hasło"}
                     >
@@ -320,40 +317,38 @@ function AuthPage() {
                   <span>
                     Mam ukończone 18 lat albo co najmniej 13 lat i zgodę rodzica/opiekuna prawnego.
                     Akceptuję{" "}
-                    <Link to="/regulamin" className="text-accent hover:underline">
+                    <Link to="/regulamin" className="text-primary hover:underline">
                       Regulamin
                     </Link>{" "}
                     i zapoznałem/am się z{" "}
-                    <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
+                    <Link to="/polityka-prywatnosci" className="text-primary hover:underline">
                       Polityką prywatności
                     </Link>
                     . <span className="text-destructive">*</span>
                   </span>
                 </label>
-                <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
-                  📧 Po rejestracji otrzymasz email z linkiem aktywacyjnym. Musisz potwierdzić adres
+                <div className="border-l-2 border-tone-violet pl-3 text-xs leading-relaxed text-muted-foreground">
+                  Po rejestracji otrzymasz email z linkiem aktywacyjnym. Musisz potwierdzić adres
                   przed pierwszym logowaniem.
                 </div>
 
                 <Button
                   disabled={loading || !acceptRegistration}
                   type="submit"
-                  className="w-full bg-gradient-primary text-primary-foreground shadow-glow"
+                  size="lg"
+                  className="h-12 w-full text-base"
                 >
                   Utwórz konto
                 </Button>
               </form>
             </TabsContent>
           </Tabs>
-        </div>
-      </div>
+      </AuthShell>
 
       <AlertDialog open={showSpamNotice} onOpenChange={setShowSpamNotice}>
-        <AlertDialogContent className="glass border-primary/30">
+        <AlertDialogContent className="border-border">
           <AlertDialogHeader>
-            <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gradient-primary shadow-glow">
-              <MailCheck className="h-6 w-6 text-primary-foreground" />
-            </div>
+            <MailCheck aria-hidden="true" strokeWidth={1.25} className="mx-auto mb-2 size-14 text-tone-teal" />
             <AlertDialogTitle className="text-center">
               Sprawdź swoją skrzynkę email
             </AlertDialogTitle>
@@ -363,9 +358,7 @@ function AuthPage() {
                   Wysłaliśmy link aktywacyjny na adres{" "}
                   <span className="font-semibold text-foreground">{pendingEmail}</span>.
                 </p>
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-left">
-                  <div className="flex gap-2">
-                    <ShieldAlert className="h-5 w-5 shrink-0 text-amber-500" />
+                <div className="border-l-2 border-tone-amber pl-4 text-left">
                     <div className="space-y-1.5">
                       <p className="font-semibold text-foreground">Nie widzisz maila?</p>
                       <p>
@@ -382,7 +375,6 @@ function AuthPage() {
                         aby aktywacja konta zadziałała poprawnie.
                       </p>
                     </div>
-                  </div>
                 </div>
               </div>
             </AlertDialogDescription>
@@ -396,7 +388,7 @@ function AuthPage() {
       </AlertDialog>
 
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
-        <AlertDialogContent className="glass border-primary/30">
+        <AlertDialogContent className="border-border">
           <AlertDialogHeader>
             <AlertDialogTitle>Zresetuj hasło</AlertDialogTitle>
             <AlertDialogDescription asChild>
@@ -425,6 +417,6 @@ function AuthPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

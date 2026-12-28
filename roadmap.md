@@ -111,3 +111,9 @@
 - [x] Set mobile catalogue inputs to 16px to prevent iOS focus auto-zoom without disabling manual zoom; physical Safari remains untested.
 - [x] Match Polish word families and small spelling differences while preserving filters and ordering.
 - [x] Test search, categories, sorting, clearing and mobile layout at 390px/1280px; 86 tests passed.
+
+# Sub-pages in the Creative Market style (homepage, product pages and profiles unchanged)
+- [x] Shared page layout, headings, hairline lists, underlined tabs, cover collage and line-icon topics.
+- [x] Public pages: affiliate page, help, guides, legal documents, copyright report, sign-in, password reset, 404.
+- [x] Account pages: dashboard, exchanges, messages, notifications, likes, disputes, my data, listing form.
+- [x] Check 390px and desktop as a guest and on a test account.

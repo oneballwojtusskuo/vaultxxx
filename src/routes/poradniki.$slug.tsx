@@ -1,8 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { GuideArt } from "@/components/guide-art";
+import { PageShell } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
-import { getGuide } from "@/lib/guides";
+import { GUIDES, getGuide } from "@/lib/guides";
 
 export const Route = createFileRoute("/poradniki/$slug")({
   staticData: { sitemap: false },
@@ -54,37 +54,40 @@ export const Route = createFileRoute("/poradniki/$slug")({
 function Page() {
   const g = Route.useLoaderData();
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="flex-1 container mx-auto px-4 py-14 max-w-3xl">
-        <Link to="/poradniki" className="text-sm text-muted-foreground hover:text-foreground">← Poradniki</Link>
-        <article className="mt-6">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight leading-tight">{g.title}</h1>
-          <p className="mt-5 text-lg text-foreground/80 leading-relaxed">{g.intro}</p>
+    <PageShell>
+      <article>
+        <header className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
+          <div>
+            <Link to="/poradniki" className="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">Poradniki</Link>
+            <h1 className="page-title mt-4 text-[2rem] leading-tight lg:text-[2.75rem]">{g.title}</h1>
+          </div>
+          <GuideArt index={GUIDES.findIndex((guide) => guide.slug === g.slug)} />
+        </header>
+        <div className="mx-auto mt-10 max-w-[680px] text-[1.0625rem] leading-[1.75] text-foreground/85 lg:mt-16">
+          <p className="text-xl leading-relaxed text-foreground">{g.intro}</p>
           {g.sections.map((s) => (
-            <section key={s.heading} className="mt-10">
-              <h2 className="text-2xl font-semibold">{s.heading}</h2>
-              {s.paragraphs.map((p) => (
-                <p key={p} className="mt-4 leading-relaxed text-foreground/85">{p}</p>
-              ))}
+            <section key={s.heading} className="mt-12">
+              <h2 className="page-subtitle text-2xl leading-snug">{s.heading}</h2>
+              {s.paragraphs.map((p) => <p key={p} className="mt-4">{p}</p>)}
               {s.bullets && (
-                <ul className="mt-4 list-disc pl-6 space-y-2 text-foreground/85">
+                <ul className="mt-4 list-disc space-y-2 pl-6 marker:text-tone-violet">
                   {s.bullets.map((b) => <li key={b}>{b}</li>)}
                 </ul>
               )}
             </section>
           ))}
-        </article>
-        <div className="mt-14 rounded-xl border border-border p-6 md:p-8 bg-muted/30">
-          <h2 className="text-xl font-semibold">Wystaw swój plik za darmo</h2>
-          <p className="mt-2 text-muted-foreground">Załóż konto i dodaj pierwszy produkt w kilka minut. Płatności BLIK i automatyczna dostawa w cenie.</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Button asChild><Link to="/sell">Zacznij sprzedawać</Link></Button>
-            <Button asChild variant="outline"><Link to="/polecaj-i-zarabiaj">Zarabiaj na poleceniach</Link></Button>
-          </div>
         </div>
-      </main>
-      <SiteFooter />
-    </div>
+      </article>
+      <section className="mt-16 flex flex-col gap-6 rounded-2xl bg-tint px-6 py-9 lg:mt-24 lg:flex-row lg:items-center lg:justify-between lg:gap-14 lg:px-14 lg:py-12">
+        <div className="max-w-xl">
+          <h2 className="page-subtitle text-2xl">Wystaw swój plik za darmo</h2>
+          <p className="mt-2 leading-relaxed text-foreground/75">Załóż konto i dodaj pierwszy produkt w kilka minut. Płatności BLIK i automatyczna dostawa w cenie.</p>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-3">
+          <Button asChild size="lg"><Link to="/sell">Zacznij sprzedawać</Link></Button>
+          <Button asChild size="lg" variant="outline" className="rounded-full"><Link to="/polecaj-i-zarabiaj">Zarabiaj na poleceniach</Link></Button>
+        </div>
+      </section>
+    </PageShell>
   );
 }

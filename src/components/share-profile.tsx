@@ -55,22 +55,22 @@ export function CopyProfileLinkButton({
 }
 
 export function MyProfileLinkCard({ userId }: { userId: string }) {
-  const { data } = useQuery({
+  // Same key and shape as the header's query: they share one cache entry.
+  const { data: username } = useQuery({
     queryKey: ["my-username", userId],
     queryFn: async () =>
-      (await supabase.from("profiles").select("username").eq("id", userId).maybeSingle()).data,
+      (await supabase.from("profiles").select("username").eq("id", userId).maybeSingle()).data?.username ?? null,
   });
-  const username = data?.username;
   if (!username) return null;
   const url = profileUrl(username);
   return (
-    <div className="mt-6 rounded-2xl border border-border/40 bg-gradient-surface p-5 flex flex-col md:flex-row md:items-center gap-4">
+    <div className="mt-10 flex flex-col gap-5 rounded-2xl bg-tint p-5 md:flex-row md:items-center lg:px-8 lg:py-6">
       <div className="flex-1 min-w-0">
         <p className="font-semibold">Twój link do profilu</p>
         <p className="text-sm text-muted-foreground">
           Wklej go w bio na Instagramie, TikToku czy w relacji — ludzie zobaczą wszystkie Twoje produkty.
         </p>
-        <p className="mt-2 font-mono text-sm truncate">{url.replace("https://", "")}</p>
+        <p className="mt-2 truncate text-sm font-medium text-primary">{url.replace("https://", "")}</p>
       </div>
       <div className="flex gap-2 flex-wrap">
         <CopyProfileLinkButton username={username} variant="default" />

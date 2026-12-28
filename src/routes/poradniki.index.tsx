@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { GuideArt } from "@/components/guide-art";
+import { PageHeading, PageShell } from "@/components/page-layout";
 import { GUIDES } from "@/lib/guides";
 
 const TITLE = "Poradniki dla twórców — vlnd";
@@ -24,23 +24,25 @@ export const Route = createFileRoute("/poradniki/")({
 
 function Page() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="flex-1 container mx-auto px-4 py-14 max-w-3xl">
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Poradniki dla twórców</h1>
-        <p className="mt-3 text-muted-foreground">{DESC}</p>
-        <ul className="mt-10 space-y-6">
-          {GUIDES.map((g) => (
-            <li key={g.slug} className="border-b border-border/50 pb-6">
-              <Link to="/poradniki/$slug" params={{ slug: g.slug }} className="text-xl font-semibold hover:text-primary">
-                {g.title}
-              </Link>
-              <p className="mt-2 text-sm text-muted-foreground">{g.description}</p>
-            </li>
-          ))}
-        </ul>
-      </main>
-      <SiteFooter />
-    </div>
+    <PageShell width="wide">
+      <PageHeading title="Poradniki dla twórców" description={DESC} />
+      <ul className="mt-10 grid gap-12 md:grid-cols-2 lg:mt-14 lg:gap-x-10 lg:gap-y-16">
+        {GUIDES.map((g, index) => (
+          <li key={g.slug} className={index === 0 ? "md:col-span-2" : undefined}>
+            <Link
+              to="/poradniki/$slug"
+              params={{ slug: g.slug }}
+              className={`group grid gap-6 ${index === 0 ? "md:grid-cols-2 md:items-center md:gap-10 lg:gap-16" : ""}`}
+            >
+              <GuideArt index={index} />
+              <div>
+                <h2 className={`page-subtitle leading-snug underline-offset-4 group-hover:underline ${index === 0 ? "text-2xl lg:text-[2rem]" : "text-xl lg:text-2xl"}`}>{g.title}</h2>
+                <p className="mt-3 leading-relaxed text-foreground/75">{g.description}</p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </PageShell>
   );
 }

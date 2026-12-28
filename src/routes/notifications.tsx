@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { EmptyState, PageHeading, PageShell } from "@/components/page-layout";
 import { supabase } from "@/lib/supabase-browser";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -96,27 +95,17 @@ function Notifications() {
   if (loading || !user) return null;
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1 max-w-3xl">
-        <div className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-bold">Powiadomienia</h1>
-            <p className="text-muted-foreground mt-1">
-              Wiadomości, nowe produkty od obserwowanych twórców i inne alerty.
-            </p>
-          </div>
-          <Button variant="outline" onClick={markAllRead}>
-            <Check className="h-4 w-4 mr-2" /> Oznacz wszystkie jako przeczytane
+    <PageShell width="narrow">
+        <PageHeading title="Powiadomienia" description="Wiadomości, nowe produkty od obserwowanych twórców i inne alerty." />
+        {!!notifications?.length && (
+          <Button variant="outline" onClick={markAllRead} className="mt-6 rounded-full">
+            <Check className="h-4 w-4" /> Oznacz wszystkie jako przeczytane
           </Button>
-        </div>
+        )}
 
-        <div className="mt-8 space-y-2">
-          {(!notifications || notifications.length === 0) && (
-            <div className="text-center text-muted-foreground py-16 rounded-xl border border-dashed border-border/50">
-              <Bell className="h-8 w-8 mx-auto mb-2 opacity-40" />
-              Nic tu jeszcze nie ma.
-            </div>
+        <div className="mt-8 divide-y divide-border border-y border-border">
+          {notifications?.length === 0 && (
+            <EmptyState icon={Bell} tone="amber">Nic tu jeszcze nie ma.</EmptyState>
           )}
           {notifications?.map((n) => {
             const unread = !n.read_at;
@@ -146,9 +135,7 @@ function Notifications() {
               <div
                 key={n.id}
                 onClick={() => unread && markRead(n.id)}
-                className={`flex items-start gap-3 rounded-xl border p-4 cursor-pointer ${
-                  unread ? "border-primary/40 bg-primary/5" : "border-border/40 bg-gradient-surface"
-                }`}
+                className={`flex cursor-pointer items-start gap-3 py-5 sm:px-3 ${unread ? "bg-tint px-3" : ""}`}
               >
                 <div className="flex-1 min-w-0">
                   <Wrapper>
@@ -206,8 +193,6 @@ function Notifications() {
             );
           })}
         </div>
-      </main>
-      <SiteFooter />
-    </div>
+    </PageShell>
   );
 }

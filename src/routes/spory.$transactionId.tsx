@@ -4,8 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, CheckCircle2, Send, ShieldAlert, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { PageShell } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/use-auth";
@@ -104,8 +103,8 @@ function DisputeChat() {
   if (chatQuery.error || !chat) {
     return (
       <Page>
-        <div className="rounded-xl border border-destructive/40 bg-destructive/10 p-5">
-          <h1 className="font-display text-xl font-semibold">Nie udało się otworzyć sporu</h1>
+        <div className="border-l-2 border-destructive pl-5">
+          <h1 className="page-title text-2xl">Nie udało się otworzyć sporu</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Wątek nie istnieje albo nie masz do niego dostępu.
           </p>
@@ -133,11 +132,8 @@ function DisputeChat() {
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Spór transakcji
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold">
-            {chat.product?.title ?? "Produkt cyfrowy"}
+          <h1 className="page-title text-[1.75rem] leading-tight lg:text-4xl">
+            Spór: {chat.product?.title ?? "Produkt cyfrowy"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Uczestnicy: kupujący, sprzedawca i administrator. Status: {chat.transaction.status}.
@@ -150,14 +146,14 @@ function DisputeChat() {
         </span>
       </div>
 
-      <div className="mt-6 rounded-xl border border-border/60 bg-card p-4">
+      <div className="mt-8 border-l-2 border-tone-amber pl-5">
         <p className="text-sm font-semibold">Powód zgłoszenia</p>
         <p className="mt-1 whitespace-pre-wrap text-sm text-foreground/75">
           {chat.transaction.dispute_reason ?? "Brak opisu"}
         </p>
       </div>
 
-      <div className="mt-6 min-h-[320px] max-h-[55vh] space-y-3 overflow-y-auto rounded-xl border border-border/60 bg-surface-elevated/50 p-4">
+      <div className="mt-6 min-h-[320px] max-h-[55vh] space-y-3 overflow-y-auto border-y border-border py-5">
         {chat.messages.length === 0 && (
           <p className="py-12 text-center text-sm text-muted-foreground">
             Brak wiadomości w wątku.
@@ -168,7 +164,7 @@ function DisputeChat() {
           return (
             <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div
-                className={`max-w-[85%] rounded-xl px-4 py-3 text-sm ${mine ? "bg-gradient-primary text-primary-foreground" : "bg-card border border-border/60"}`}
+                className={`max-w-[85%] rounded-xl px-4 py-3 text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-tint"}`}
               >
                 <p
                   className={`mb-1 text-xs font-semibold ${mine ? "text-primary-foreground/80" : "text-primary"}`}
@@ -177,7 +173,7 @@ function DisputeChat() {
                 </p>
                 <p className="whitespace-pre-wrap">{message.content}</p>
                 <p
-                  className={`mt-2 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
+                  className={`mt-2 text-[11px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}
                 >
                   {new Date(message.created_at).toLocaleString("pl-PL")}
                 </p>
@@ -189,7 +185,7 @@ function DisputeChat() {
 
       {!closed && (
         <form
-          className="mt-4 flex gap-2"
+          className="page-form mt-4 flex gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             void send();
@@ -204,7 +200,9 @@ function DisputeChat() {
           <Button
             type="submit"
             disabled={sending || !content.trim()}
-            className="self-end bg-gradient-primary text-primary-foreground"
+            size="icon"
+            aria-label="Wyślij wiadomość"
+            className="size-11 shrink-0 self-end"
           >
             <Send className="h-4 w-4" />
           </Button>
@@ -212,7 +210,7 @@ function DisputeChat() {
       )}
 
       {chat.isAdmin && !closed && (
-        <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <div className="page-form mt-8 rounded-2xl bg-tint p-5 lg:p-8">
           <div className="flex items-center gap-2 font-semibold">
             <ShieldAlert className="h-4 w-4 text-primary" /> Panel administratora
           </div>
@@ -247,11 +245,5 @@ function DisputeChat() {
 }
 
 function Page({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto w-full max-w-4xl flex-1 px-4 py-10">{children}</main>
-      <SiteFooter />
-    </div>
-  );
+  return <PageShell width="narrow">{children}</PageShell>;
 }
