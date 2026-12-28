@@ -28,7 +28,7 @@ import {
 function UnreadBadge({ count, inline = false }: { count: number; inline?: boolean }) {
   if (count <= 0) return null;
   return (
-    <span className={`${inline ? "ml-auto" : "absolute -top-1 -right-1"} inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold`}>
+    <span className={`${inline ? "ml-auto" : "absolute -top-1 -right-1"} inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[11px] font-bold leading-none text-destructive-foreground ring-2 ring-card`}>
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -41,6 +41,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
   const { data: unreadNotif = 0, refetch: refetchNotif } = useQuery({
     queryKey: ["unread-notifications", user?.id],
     enabled: !!user,
+    refetchInterval: 30000,
     queryFn: async () => {
       const { count } = await supabase
         .from("notifications")
@@ -67,6 +68,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
   const { data: unreadMsg = 0, refetch: refetchMsg } = useQuery({
     queryKey: ["unread-messages", user?.id],
     enabled: !!user,
+    refetchInterval: 30000,
     queryFn: async () => {
       const { count } = await supabase
         .from("messages")
@@ -114,6 +116,8 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
     </DropdownMenu>
   );
 
+  const unreadTotal = unreadMsg + unreadNotif;
+
   const accountControls = (
         <div className="flex items-center justify-end gap-2">
           {user ? (
@@ -152,13 +156,11 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Menu konta"
+                    aria-label={unreadTotal > 0 ? "Menu konta — masz nieprzeczytane wiadomości lub powiadomienia" : "Menu konta"}
                     className="relative size-11 text-foreground hover:text-foreground"
                   >
                     <UserIcon className="size-5" />
-                    {unreadMsg + unreadNotif > 0 && (
-                      <span aria-label="Masz nieprzeczytane wiadomości lub powiadomienia" className="absolute right-2 top-2 size-2 rounded-full bg-destructive lg:hidden" />
-                    )}
+                    <UnreadBadge count={unreadTotal} />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 rounded-xl border-border p-2 shadow-none [&_[role=menuitem]]:min-h-10">
