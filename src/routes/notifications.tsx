@@ -163,14 +163,14 @@ function Notifications() {
 
                   {(actorUsername || actorId) && (
                     <div
-                      className="mt-2 flex items-center gap-3 text-sm"
+                      className="mt-2 flex flex-wrap items-center gap-3 text-sm"
                       onClick={(e) => e.stopPropagation()}
                     >
                       {actorUsername ? (
                         <Link
                           to="/u/$username"
                           params={{ username: actorUsername }}
-                          className="font-medium text-primary hover:underline"
+                          className="min-w-0 break-words font-medium text-primary hover:underline"
                         >
                           @{actorUsername}
                           {actorName && actorName !== actorUsername ? ` (${actorName})` : ""}
@@ -182,7 +182,7 @@ function Notifications() {
                         <Link
                           to="/messages/$userId"
                           params={{ userId: actorId }}
-                          className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                          className="inline-flex shrink-0 items-center gap-1 text-muted-foreground hover:text-foreground"
                         >
                           <MessageSquare className="h-3.5 w-3.5" /> Napisz wiadomość
                         </Link>

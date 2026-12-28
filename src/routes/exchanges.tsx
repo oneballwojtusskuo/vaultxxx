@@ -181,13 +181,13 @@ function ExchangeRow({
   return (
     <div className="rounded-xl bg-gradient-surface border border-border/40 p-4">
       <div className="flex items-start gap-4 flex-wrap">
-        <div className="space-y-2">
+        <div className="min-w-0 max-w-full space-y-2">
           {offeredList.map((p: any) => (
             <Mini key={p.id} p={p} label={kind === "incoming" ? "Oferują" : "Twoja oferta"} />
           ))}
         </div>
         <Repeat2 className="h-5 w-5 text-accent shrink-0 mt-4" />
-        <div className="space-y-2">
+        <div className="min-w-0 max-w-full space-y-2">
           {requestedList.map((p: any) => (
             <Mini key={p.id} p={p} label={kind === "incoming" ? "Za Twoje" : "Chcesz"} />
           ))}
@@ -237,7 +237,7 @@ function Mini({ p, label }: { p: any; label: string }) {
     <Link
       to="/product/$id"
       params={{ id: p?.id ?? "" }}
-      className="flex items-center gap-2 min-w-0"
+      className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-2 min-w-0 max-w-full"
     >
       <div className="h-12 w-12 rounded-md overflow-hidden bg-muted shrink-0">
         {p?.preview_url ? (

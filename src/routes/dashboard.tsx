@@ -298,7 +298,7 @@ function Dashboard() {
             {myProducts?.map((p) => (
               <div
                 key={p.id}
-                className="flex flex-wrap items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="grid grid-cols-[64px_minmax(0,1fr)] items-start gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4 lg:grid-cols-[64px_minmax(0,1fr)_auto] lg:items-center"
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {p.preview_url ? (
@@ -312,7 +312,7 @@ function Dashboard() {
                     <Link
                       to="/product/$id"
                       params={{ id: p.id }}
-                      className="font-semibold hover:text-primary line-clamp-1"
+                      className="min-w-0 w-full break-words font-semibold hover:text-primary line-clamp-2"
                     >
                       {p.title}
                     </Link>
@@ -337,7 +337,7 @@ function Dashboard() {
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="col-span-2 flex flex-wrap items-center justify-end gap-2 lg:col-span-1">
                   {p.status !== "sold" && <Button asChild variant="outline" size="sm"><Link to="/sell" search={{ edit: p.id }}><Pencil className="h-4 w-4" /> Edytuj</Link></Button>}
                   {p.status === "published" && (
                     <Button
@@ -375,7 +375,7 @@ function Dashboard() {
             {purchases?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4 lg:grid-cols-[64px_minmax(0,1fr)_auto]"
               >
                 <div className="h-16 w-16 rounded-lg overflow-hidden bg-muted shrink-0">
                   {t.product?.preview_url ? (
@@ -390,7 +390,7 @@ function Dashboard() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <p className="font-semibold line-clamp-1">{t.product?.title}</p>
+                    <p className="min-w-0 w-full break-words font-semibold line-clamp-2">{t.product?.title}</p>
                     {t.source === "exchange" && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">
                         <Repeat2 className="h-3 w-3" /> z wymiany
@@ -404,7 +404,7 @@ function Dashboard() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2 justify-end">
+                <div className="col-span-2 flex flex-wrap gap-2 justify-end lg:col-span-1">
                   <Link to="/product/$id" params={{ id: t.product?.id ?? "" }}>
                     <Button size="sm" variant="outline">
                       <PlayCircle className="h-4 w-4 mr-1" /> Odtwórz
@@ -423,10 +423,10 @@ function Dashboard() {
             {sales?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-xl bg-gradient-surface border border-border/40 p-4"
               >
-                <div>
-                  <p className="font-semibold">{t.product?.title}</p>
+                <div className="min-w-0">
+                  <p className="break-words font-semibold">{t.product?.title}</p>
                   <p className="text-sm text-muted-foreground">
                     {new Date(t.created_at).toLocaleString("pl-PL")} · {statusLabel(t.status)}
                   </p>
@@ -532,7 +532,7 @@ function Dashboard() {
             {affiliateEarnings?.map((t: any) => (
               <div
                 key={t.id}
-                className="flex items-center justify-between rounded-xl bg-gradient-surface border border-border/40 p-4 gap-4"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-xl bg-gradient-surface border border-border/40 p-4 gap-4"
               >
                 <div className="min-w-0">
                   <p className="font-semibold line-clamp-1">{t.product?.title ?? "Produkt"}</p>
