@@ -11,6 +11,7 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 
+  --color-home-search: var(--home-search);
   --color-hero-foreground: var(--hero-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -179,6 +180,7 @@
 
 /* The supplied-banner catalogue is intentionally scoped to the homepage. */
 .vlnd-home {
+  --home-search: oklch(0.974 0.007 290);
   --background: oklch(1 0 0);
   --muted: oklch(0.96 0 0);
   font-family: "Figtree", ui-sans-serif, system-ui, sans-serif;
@@ -194,3 +196,5 @@
   .vlnd-home #catalogue-products h3 + span { font-size: 0.8125rem; }
   .vlnd-home #catalogue-products h3 + span { white-space: nowrap; }
 }
+
+.vlnd-home .home-search-strip { background-color: var(--home-search); }

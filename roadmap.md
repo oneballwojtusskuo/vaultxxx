@@ -91,3 +91,8 @@
 - [x] Apply homepage-only Figtree layout, header, search and supplied banners.
 - [x] Show 12 products with more button and compact first-creators strip only.
 - [x] Verify 390px and desktop, search/category navigation and unchanged other pages (browser checks and 13 regression tests passed).
+
+# Search-results presentation and homepage additions
+- [x] Separate active search/category results with existing filters and sorting, desktop/mobile layouts and clear action.
+- [x] Replace supplied banners and add standard homepage search strip and product heading.
+- [x] Check 390px/desktop search, filters, sorting, clearing and unchanged homepage grid.
