@@ -108,7 +108,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-56 rounded-xl border-border p-2 shadow-none [&_[role=menuitem]]:min-h-10">
         <DropdownMenuItem asChild><Link to="/browse">Odkrywaj</Link></DropdownMenuItem>
-        <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>
+        {user && <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>}
         <DropdownMenuItem asChild className="lg:hidden"><Link to="/sell">Wystaw</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/polecaj-i-zarabiaj">Polecaj i zarabiaj</Link></DropdownMenuItem>
         <DropdownMenuItem asChild><Link to="/help">Pomoc</Link></DropdownMenuItem>

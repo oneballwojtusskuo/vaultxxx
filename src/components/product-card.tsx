@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Download, Repeat2, FileText } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import { LikeButton } from "@/components/like-button";
 import { catalogueBuyerPriceOf, formatPrice } from "@/lib/pricing";
 import { productUrlKey } from "@/lib/product-links";
@@ -39,11 +39,6 @@ export function ProductCard({ p, refId, priority = false }: { p: ProductCardData
           />
         ) : (
           <div className="flex h-full items-center justify-center text-muted-foreground"><FileText className="h-10 w-10" /></div>
-        )}
-        {p.is_tradable && (
-          <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-sm bg-card px-2 py-1 text-xs font-medium">
-            <Repeat2 className="h-3 w-3" /> wymiana
-          </span>
         )}
         <div className="absolute top-2 left-2 rounded-full bg-card">
           <LikeButton productId={p.id} sellerId={(p as any).seller_id ?? null} variant="icon" />
