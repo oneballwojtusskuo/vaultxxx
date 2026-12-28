@@ -12,7 +12,6 @@ import {
   MessageSquare,
   Heart,
   LayoutDashboard,
-  Repeat2,
   Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,10 +25,10 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 
-function UnreadBadge({ count }: { count: number }) {
+function UnreadBadge({ count, inline = false }: { count: number; inline?: boolean }) {
   if (count <= 0) return null;
   return (
-    <span className="absolute -top-1 -right-1 inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold">
+    <span className={`${inline ? "ml-auto" : "absolute -top-1 -right-1"} inline-flex items-center justify-center h-4 min-w-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold`}>
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -98,11 +97,28 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
     };
   }, [user, refetchNotif, refetchMsg]);
 
+  const navigationMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Otwórz menu" className="size-11 shrink-0">
+          <Menu className="size-6" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-56 rounded-xl border-border p-2 shadow-none [&_[role=menuitem]]:min-h-10">
+        <DropdownMenuItem asChild><Link to="/browse">Odkrywaj</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild className="lg:hidden"><Link to="/sell">Wystaw</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/polecaj-i-zarabiaj">Polecaj i zarabiaj</Link></DropdownMenuItem>
+        <DropdownMenuItem asChild><Link to="/help">Pomoc</Link></DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   const accountControls = (
         <div className="flex items-center justify-end gap-2">
           {user ? (
             <>
-              <Link to="/messages" className="relative hidden lg:block">
+              <Link to="/messages" aria-label="Wiadomości" className="relative hidden lg:block">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -112,7 +128,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                   <UnreadBadge count={unreadMsg} />
                 </Button>
               </Link>
-              <Link to="/notifications" className="relative hidden lg:block">
+              <Link to="/notifications" aria-label="Powiadomienia" className="relative hidden lg:block">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -137,12 +153,15 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                     variant="ghost"
                     size="icon"
                     aria-label="Menu konta"
-                    className="text-foreground hover:text-foreground"
+                    className="relative size-11 text-foreground hover:text-foreground"
                   >
-                    <UserIcon className="h-4 w-4" />
+                    <UserIcon className="size-5" />
+                    {unreadMsg + unreadNotif > 0 && (
+                      <span aria-label="Masz nieprzeczytane wiadomości lub powiadomienia" className="absolute right-2 top-2 size-2 rounded-full bg-destructive lg:hidden" />
+                    )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuContent align="end" className="w-56 rounded-xl border-border p-2 shadow-none [&_[role=menuitem]]:min-h-10">
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard" search={{ tab: "products" }}>
                       <LayoutDashboard className="h-4 w-4 mr-2" />
@@ -171,36 +190,29 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                       Zakupy
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard" search={{ tab: "affiliate" }}>
                       <Link2 className="h-4 w-4 mr-2" />
                       Afiliacja
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/polecaj-i-zarabiaj">
-                      <Link2 className="h-4 w-4 mr-2" />
-                      Polecaj i zarabiaj
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/exchanges">
-                      <Repeat2 className="h-4 w-4 mr-2" />
-                      Moje wymiany
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuSeparator className="lg:hidden" />
+                  <DropdownMenuItem asChild className="lg:hidden">
                     <Link to="/messages">
                       <MessageSquare className="h-4 w-4 mr-2" />
                       Wiadomości
+                      <UnreadBadge count={unreadMsg} inline />
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="lg:hidden">
                     <Link to="/notifications">
                       <Bell className="h-4 w-4 mr-2" />
                       Powiadomienia
+                      <UnreadBadge count={unreadNotif} inline />
                     </Link>
                   </DropdownMenuItem>
+                  <DropdownMenuSeparator />
                   {isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link to="/admin">
@@ -210,7 +222,6 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                     </DropdownMenuItem>
                   )}
 
-                  <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => signOut()}>
                     <LogOut className="h-4 w-4 mr-2" />
                     Wyloguj
@@ -220,14 +231,14 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
             </>
           ) : (
             <>
+              <Button asChild size="sm" className="hidden rounded-full px-5 shadow-none lg:inline-flex"><Link to="/sell"><Plus className="h-4 w-4 mr-1" /> Wystaw</Link></Button>
               <DropdownMenu>
-                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu konta"><UserIcon className="size-5" /></Button></DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
+                <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Menu konta" className="size-11"><UserIcon className="size-5" /></Button></DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 rounded-xl border-border p-2 shadow-none [&_[role=menuitem]]:min-h-10">
                   <DropdownMenuItem asChild><Link to="/auth">Zaloguj</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/auth" search={{ mode: "signup" }}>Załóż konto</Link></DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Button asChild className="hidden rounded-full px-5 shadow-none lg:inline-flex"><Link to="/sell">Wystaw</Link></Button>
             </>
           )}
         </div>
@@ -236,20 +247,9 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
   if (homepage) return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto grid h-20 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 lg:h-24 lg:px-8">
-        <div className="min-w-0">
-          <div className="hidden lg:block">{homepageSearch}</div>
-          <div className="lg:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Otwórz menu"><Menu className="size-6" /></Button></DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuItem asChild><Link to="/browse">Odkrywaj</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to="/sell">Wystaw</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to="/polecaj-i-zarabiaj">Polecaj i zarabiaj</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to="/help">Pomoc</Link></DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+        <div className="flex min-w-0 items-center gap-2">
+          {navigationMenu}
+          <div className="hidden min-w-0 flex-1 lg:block">{homepageSearch}</div>
         </div>
         <Link to="/" className="font-display text-4xl font-bold tracking-tight text-foreground">vlnd</Link>
         {accountControls}
@@ -261,18 +261,7 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto grid h-20 max-w-[1440px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 lg:h-24 lg:px-8">
-        <div className="min-w-0">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Otwórz menu"><Menu className="size-6" /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
-              <DropdownMenuItem asChild><Link to="/browse">Odkrywaj</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link to="/exchanges">Wymiany</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link to="/sell">Wystaw</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link to="/polecaj-i-zarabiaj">Polecaj i zarabiaj</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link to="/help">Pomoc</Link></DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
+        <div className="min-w-0">{navigationMenu}</div>
         <Link to="/" className="font-display text-4xl font-bold tracking-tight text-foreground">vlnd</Link>
         {accountControls}
       </div>

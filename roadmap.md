@@ -101,3 +101,8 @@
 - [x] Replace the old non-home header navigation with a compact menu, centered logo and account controls.
 - [x] Scope Figtree, white surfaces and restrained styling to the remaining platform without changing the homepage.
 - [x] Verify mobile/desktop pages, navigation and homepage preservation.
+
+# Consistent service and account menus
+- [x] Separate public navigation from grouped personal actions and unify desktop account order.
+- [x] Add mobile unread indicators using existing counts and provide desktop-home menu access.
+- [x] Verify guest and test-account menus at 390px/1280px, public navigation, account order and simulated unread counts; no horizontal overflow.
