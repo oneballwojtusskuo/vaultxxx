@@ -221,7 +221,7 @@ function Browse() {
           </picture>
         </Link>
       </div>}
-      {!showingResults && <div className="mx-auto w-full max-w-[1440px] px-4 pt-5 lg:px-8 lg:pt-7">
+      {!showingResults && <div className="mx-auto hidden w-full max-w-[1440px] px-4 pt-5 lg:block lg:px-8 lg:pt-7">
         <section aria-label="Znajdź coś dla siebie" className="home-search-strip grid items-center gap-3 rounded-2xl px-5 py-4 lg:min-h-[130px] lg:grid-cols-2 lg:gap-10 lg:px-9 lg:py-6">
           <h2 className="text-xl font-semibold tracking-tight lg:text-3xl">Znajdź coś dla siebie</h2>
           <form onSubmit={submitSearch} className="flex min-w-0 items-center gap-2 rounded-full border border-border bg-card p-1.5 pl-5">
