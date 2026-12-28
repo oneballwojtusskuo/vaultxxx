@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 /**
  * "Wróć" link that returns to the previous page in history instead of always
@@ -27,7 +28,7 @@ export function BackLink({
     <button
       type="button"
       onClick={goBack}
-      className={`inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6 ${className}`}
+      className={cn("mb-6 inline-flex min-h-9 items-center gap-1 text-sm text-muted-foreground hover:text-foreground", className)}
     >
       <ArrowLeft className="h-4 w-4" /> {label}
     </button>

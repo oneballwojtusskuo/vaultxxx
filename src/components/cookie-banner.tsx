@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase-browser";
 
 export const COOKIE_BANNER_VERSION = "2026-02";
@@ -23,6 +22,14 @@ const ALL_OFF: CookiePrefs = {
   analytics: false,
   marketing: false,
   affiliation: false,
+};
+
+const ALL_ON: CookiePrefs = {
+  necessary: true,
+  functional: true,
+  analytics: true,
+  marketing: true,
+  affiliation: true,
 };
 
 export function getCookiePrefs(): CookiePrefs | null {
@@ -117,83 +124,75 @@ export function CookieBanner() {
   ];
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[70] p-3 sm:p-4">
-      <div className="mx-auto max-w-3xl rounded-2xl glass border border-border/50 shadow-elevated p-4 sm:p-5">
-        <div className="flex items-start gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-primary shadow-glow">
-            <Cookie className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <div className="flex-1 space-y-3">
-            <div>
-              <p className="font-semibold">Pliki cookies</p>
-              <p className="text-sm text-muted-foreground">
-                Używamy plików cookies niezbędnych do działania vlnd oraz — za Twoją zgodą —
-                funkcjonalnych, analitycznych, afiliacyjnych i marketingowych. Zgodę możesz w każdej
-                chwili wycofać.{" "}
-                <Link to="/polityka-prywatnosci" className="text-accent hover:underline">
-                  Polityka prywatności i cookies
-                </Link>
-                .
-              </p>
-            </div>
-
-            {details && (
-              <div className="space-y-3 rounded-xl border border-border/40 bg-background/40 p-3">
-                <div className="flex items-center justify-between gap-4 opacity-70">
-                  <div>
-                    <Label className="text-sm">Niezbędne</Label>
-                    <p className="text-xs text-muted-foreground">
-                      Logowanie, bezpieczeństwo, koszyk i płatności. Zawsze aktywne.
-                    </p>
-                  </div>
-                  <Switch checked disabled />
-                </div>
-                {rows.map((r) => (
-                  <div key={r.key} className="flex items-center justify-between gap-4">
-                    <div>
-                      <Label className="text-sm">{r.label}</Label>
-                      <p className="text-xs text-muted-foreground">{r.desc}</p>
-                    </div>
-                    <Switch
-                      checked={prefs[r.key]}
-                      onCheckedChange={(v) => setPrefs((p) => ({ ...p, [r.key]: v }))}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="flex flex-wrap gap-2">
-              <Button
-                className="bg-gradient-primary text-primary-foreground shadow-glow"
-                onClick={() =>
-                  persist({
-                    necessary: true,
-                    functional: true,
-                    analytics: true,
-                    marketing: true,
-                    affiliation: true,
-                  })
-                }
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] font-[Figtree,sans-serif] sm:p-4">
+      <section
+        aria-label="Pliki cookies"
+        className={cn(
+          "cookie-panel pointer-events-auto mx-auto rounded-2xl border border-border bg-card p-4",
+          details ? "max-w-xl sm:p-5" : "max-w-4xl sm:flex sm:items-center sm:gap-6 sm:px-5",
+        )}
+      >
+        <p className="min-w-0 flex-1 text-[0.8125rem] leading-snug text-foreground/80">
+          Używamy niezbędnych cookies, a za Twoją zgodą także funkcjonalnych, analitycznych,
+          afiliacyjnych i marketingowych. Zgodę możesz w każdej chwili wycofać.{" "}
+          <Link to="/polityka-prywatnosci" className="font-medium text-foreground underline underline-offset-2">
+            Polityka cookies
+          </Link>
+          {!details && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={() => setDetails(true)}
+                className="font-medium text-foreground underline underline-offset-2"
               >
-                Akceptuję wszystkie
-              </Button>
-              <Button variant="outline" onClick={() => persist(ALL_OFF)}>
-                Tylko niezbędne
-              </Button>
-              {details ? (
-                <Button variant="ghost" onClick={() => persist(prefs)}>
-                  Zapisz mój wybór
-                </Button>
-              ) : (
-                <Button variant="ghost" onClick={() => setDetails(true)}>
-                  Ustawienia
-                </Button>
-              )}
+                Ustawienia
+              </button>
+            </>
+          )}
+        </p>
+
+        {details && (
+          <div className="mt-4 max-h-[45vh] divide-y divide-border overflow-y-auto border-y border-border">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <div>
+                <p className="text-sm font-medium">Niezbędne</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Logowanie, bezpieczeństwo, koszyk i płatności. Zawsze aktywne.
+                </p>
+              </div>
+              <Switch checked disabled aria-label="Niezbędne" />
             </div>
+            {rows.map((r) => (
+              <div key={r.key} className="flex items-center justify-between gap-4 py-3">
+                <div>
+                  <p className="text-sm font-medium">{r.label}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{r.desc}</p>
+                </div>
+                <Switch
+                  aria-label={r.label}
+                  checked={prefs[r.key]}
+                  onCheckedChange={(v) => setPrefs((p) => ({ ...p, [r.key]: v }))}
+                />
+              </div>
+            ))}
           </div>
+        )}
+
+        <div className={cn("mt-3 grid grid-cols-2 gap-2", details ? "mt-4 sm:flex" : "sm:mt-0 sm:flex sm:shrink-0")}>
+          <Button variant="outline" className="h-10 rounded-full px-4" onClick={() => persist(ALL_OFF)}>
+            Tylko niezbędne
+          </Button>
+          <Button className="h-10 rounded-full px-4" onClick={() => persist(ALL_ON)}>
+            Akceptuję wszystkie
+          </Button>
+          {details && (
+            <Button variant="outline" className="col-span-2 h-10 rounded-full px-4" onClick={() => persist(prefs)}>
+              Zapisz mój wybór
+            </Button>
+          )}
         </div>
-      </div>
+      </section>
     </div>
   );
 }

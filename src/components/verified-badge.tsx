@@ -1,8 +1,9 @@
 import { ShieldCheck } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function VerifiedBadge({ className = "" }: { className?: string }) {
   return (
+    <TooltipProvider>
     <Tooltip>
       <TooltipTrigger asChild>
         <span
@@ -14,5 +15,6 @@ export function VerifiedBadge({ className = "" }: { className?: string }) {
       </TooltipTrigger>
       <TooltipContent>Sprzedawca zweryfikowany przez vlnd</TooltipContent>
     </Tooltip>
+    </TooltipProvider>
   );
 }

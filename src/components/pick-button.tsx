@@ -2,10 +2,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase-browser";
 
 // Adds/removes a product from the signed-in user's "Polecane" storefront on their profile.
-export function PickButton({ userId, productId, size = "lg" }: { userId: string; productId: string; size?: "lg" | "sm" }) {
+export function PickButton({ userId, productId, size = "lg", className }: { userId: string; productId: string; size?: "lg" | "sm"; className?: string }) {
   const qc = useQueryClient();
   const key = ["my-picks", userId];
   const { data: picks } = useQuery({
@@ -26,8 +27,8 @@ export function PickButton({ userId, productId, size = "lg" }: { userId: string;
     await qc.invalidateQueries({ queryKey: ["profile-picks", userId] });
   };
   return (
-    <Button onClick={toggle} size={size} variant="outline" className={size === "lg" ? "h-12" : undefined}>
-      {picked ? <Check className="h-4 w-4 mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+    <Button onClick={toggle} size={size} variant="outline" className={cn(size === "lg" && "h-12", className)}>
+      {picked ? <Check /> : <Plus />}
       {picked ? "W mojej witrynie" : "Dodaj do mojej witryny"}
     </Button>
   );

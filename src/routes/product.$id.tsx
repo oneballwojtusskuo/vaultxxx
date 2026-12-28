@@ -9,13 +9,11 @@ import { useServerFn } from "@tanstack/react-start";
 import {
   Download,
   Repeat2,
-  ShoppingCart,
   ArrowLeft,
   Share2,
   Check,
   ChevronDown,
   FileText,
-  Lock,
   PlayCircle,
   MessageSquare,
   UserPlus,
@@ -30,7 +28,7 @@ import { supabase } from "@/lib/supabase-browser";
 import { useAuth } from "@/hooks/use-auth";
 import { Link2 as LinkIcon, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   setReferralCookie,
   getReferralCookie,
@@ -70,9 +68,10 @@ import { ProductReviews, RatingSummary } from "@/components/reviews";
 import { CheckoutDialog } from "@/components/checkout-dialog";
 import { Dialog as GuestDoneDialog, DialogContent as GuestDoneContent, DialogHeader as GuestDoneHeader, DialogTitle as GuestDoneTitle, DialogDescription as GuestDoneDesc } from "@/components/ui/dialog";
 import { getStripeEnvironment } from "@/lib/stripe";
-import { buyerPriceOf, formatPrice, PAYMENT_FEES, PAYMENT_METHODS, type PaymentMethod } from "@/lib/pricing";
+import { buyerFeeOf, buyerPriceOf, formatPrice, PAYMENT_FEES, PAYMENT_METHODS, type PaymentMethod } from "@/lib/pricing";
 import { EscrowActions } from "@/components/escrow-actions";
 import { BackLink } from "@/components/back-link";
+import { plural } from "@/lib/plural";
 import JSZip from "jszip";
 
 export const Route = createFileRoute("/product/$id")({
@@ -343,6 +342,7 @@ function ProductPage() {
 
   const isOwner = user?.id === p.seller_id;
   const isPublished = p.status === "published";
+  const isFree = Number(p.price) === 0;
 
   const buyAsGuest = async () => {
     const email = guestEmail.trim().toLowerCase();
@@ -477,251 +477,250 @@ function ProductPage() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-screen flex flex-col">
+      <div className="storefront flex min-h-screen flex-col">
         <SiteHeader />
-        <main className="container mx-auto px-4 py-8 flex-1">
-          <BackLink />
+        <main className="mx-auto w-full max-w-[1240px] flex-1 px-2 pb-10 pt-4 sm:px-6 lg:pt-6">
+          <BackLink className="mb-3 px-2 sm:px-0" />
 
-          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="space-y-4 lg:col-span-7">
-              <div className="rounded-2xl overflow-hidden bg-gradient-surface border border-border/40 aspect-[4/3]">
+          <div className="grid gap-2 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-3 lg:gap-y-0">
+            <section className="min-w-0 rounded-[20px] bg-card px-5 pb-7 pt-5 text-center sm:px-10 sm:pt-8 lg:rounded-b-none lg:pb-2">
+              <div className="mx-auto aspect-[4/3] w-full max-w-[250px] overflow-hidden rounded-xl bg-muted sm:max-w-[360px]">
                 {p.preview_url ? (
-                  <img src={p.preview_url} alt={p.title} fetchPriority="high" className="w-full h-full object-cover" />
+                  <img src={p.preview_url} alt={p.title} width={720} height={540} fetchPriority="high" className="size-full object-cover" />
                 ) : (
-                  <div className="w-full h-full bg-gradient-primary opacity-30" />
+                  <div className="flex size-full items-center justify-center text-muted-foreground">
+                    <FileText className="size-10" strokeWidth={1.25} />
+                  </div>
                 )}
               </div>
-              {(p as any).sample_url && !myTransaction && !isOwner && (
-                <div className="rounded-2xl border border-accent/30 bg-accent/5 p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs uppercase tracking-wider text-accent font-medium">
-                      Próbka z zabezpieczeniem
-                    </span>
-                    <span className="text-xs text-muted-foreground">Pełna wersja po zakupie</span>
-                  </div>
-                  <SamplePreview url={(p as any).sample_url} title={p.title} />
-                </div>
-              )}
-              {(myTransaction || isOwner) && (
-                <div className="rounded-2xl border border-success/30 bg-success/5 p-4 text-sm text-success inline-flex items-center gap-2">
-                  <Check className="h-4 w-4" />
-                  {isOwner
-                    ? "To Twój produkt — widzisz pełną wersję poniżej."
-                    : "Masz już dostęp do tego produktu — próbka ukryta."}
-                </div>
-              )}
-            </div>
-
-            <aside className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-              <div className="rounded-2xl border border-border/60 bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24">
-              {p.category && (
-                <span className="text-xs uppercase tracking-wider text-accent">
-                  {(p.category as any).name}
-                </span>
-              )}
-              <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight mt-2">{p.title}</h1>
-              <div className="text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
-                <span>od </span>
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
                 {seller?.username ? (
                   <Link
                     to="/u/$username"
                     params={{ username: seller.username }}
-                    className="text-foreground hover:text-primary font-medium"
+                    className="inline-flex min-h-9 items-center gap-2 text-foreground/75 underline-offset-4 hover:text-foreground hover:underline"
                   >
-                    {seller?.username ?? seller.display_name}
+                    {seller.avatar_url && (
+                      <img src={seller.avatar_url} alt="" width={48} height={48} className="size-6 rounded-full object-cover" />
+                    )}
+                    {seller.username}
                   </Link>
                 ) : (
-                  <span>{seller?.username ?? "Twórca"}</span>
+                  <span className="text-foreground/75">Twórca</span>
                 )}
                 {seller?.is_verified_seller && <VerifiedBadge />}
-                {!isOwner && user && (
+              </div>
+              <h1 className="mx-auto mt-1 max-w-xl text-balance text-[1.375rem] font-semibold leading-snug sm:text-[1.75rem]">
+                {p.title}
+              </h1>
+              {!myTransaction && !isOwner && (
+                <div className="mt-3">
+                  <p className="text-2xl font-semibold tabular-nums sm:text-[1.75rem]">
+                    {isFree ? "Bezpłatny" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}
+                  </p>
+                  {!isFree && (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      w tym {formatPrice(buyerFeeOf(p.price, payMethod), p.currency)} opłaty serwisowej i płatności
+                    </p>
+                  )}
+                </div>
+              )}
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                {p.category && <span>{(p.category as any).name}</span>}
+                {p.downloads_count > 0 && (
+                  <span>
+                    {p.downloads_count} {plural(p.downloads_count, "pobranie", "pobrania", "pobrań")}
+                  </span>
+                )}
+                <RatingSummary sellerId={p.seller_id} hideEmpty />
+              </div>
+              {!isOwner && user && (
+                <div className="mt-3 flex justify-center gap-1">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="h-7 px-2"
+                    className="text-muted-foreground"
                     onClick={() =>
                       navigate({ to: "/messages/$userId", params: { userId: p.seller_id } })
                     }
                   >
-                    <MessageSquare className="h-3.5 w-3.5 mr-1" /> Napisz
+                    <MessageSquare /> Napisz do twórcy
                   </Button>
-                )}
-                {!isOwner && user && <ReportDialog targetType="product" targetId={p.id} />}
-              </div>
-              <div className="mt-2">
-                <RatingSummary sellerId={p.seller_id} />
-              </div>
-              {!myTransaction && !isOwner && (
-                <>
-                  <div className="mt-5 flex items-baseline gap-3">
-                    <span className="text-4xl font-bold tracking-tight text-foreground">
-                      {Number(p.price) === 0 ? "Bezpłatny" : Number(p.price).toFixed(2).replace(".", ",")}
-                    </span>
-                    {Number(p.price) > 0 && (
-                      <span className="text-muted-foreground">{p.currency}</span>
-                    )}
-                  </div>
-                  {Number(p.price) > 0 && (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      ~{formatPrice(buyerPriceOf(p.price, payMethod), p.currency)} z opłatą transakcyjną
-                    </p>
-                  )}
-                  {Number(p.price) > 0 && String(p.currency).toUpperCase() === "PLN" && (
-                    <div className="mt-4">
-                      <p className="text-xs uppercase tracking-wider text-muted-foreground mb-2">
-                        Metoda płatności
-                      </p>
-                      <div className="grid grid-cols-3 gap-2">
-                        {PAYMENT_METHODS.map((m) => (
-                          <button
-                            key={m}
-                            type="button"
-                            onClick={() => setPayMethod(m)}
-                            className={`rounded-xl border px-3 py-2 text-left transition-colors ${payMethod === m ? "border-primary bg-primary/10" : "border-border/60 bg-card hover:border-primary/40"}`}
-                          >
-                            <span className="block text-sm font-medium">{PAYMENT_FEES[m].label}</span>
-                            <span className="block text-xs text-muted-foreground">
-                              {formatPrice(buyerPriceOf(p.price, m), p.currency)}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <DeliveryModeCallout mode={(p as any).license_terms?.delivery_mode ?? "both"} />
-                </>
-              )}
-              {!isPublished && (
-                <div className="mt-6 rounded-xl border border-accent/30 bg-accent/5 p-4 text-sm text-muted-foreground">
-                  {p.status === "archived"
-                    ? myTransaction
-                      ? "Sprzedawca zdjął to ogłoszenie z portalu. Twój dostęp do zakupionego pliku i licencji pozostaje bez zmian."
-                      : "To ogłoszenie zostało zdjęte przez sprzedawcę i nie jest już dostępne do zakupu."
-                    : "Ten produkt czeka na weryfikację i nie można go jeszcze kupić."}
+                  <ReportDialog targetType="product" targetId={p.id} />
                 </div>
               )}
-              {!isOwner && isPublished && !myTransaction && (
-                <div id="panel-zakupu" className="mt-6 scroll-mt-28 space-y-4">
-                  {!user && (
-                    <div className="space-y-1.5">
-                      <label htmlFor="guest-email" className="text-sm font-medium">
-                        Twój e-mail
-                      </label>
-                      <Input
-                        id="guest-email"
-                        type="email"
-                        placeholder="np. jan@gmail.com"
-                        value={guestEmail}
-                        onChange={(e) => {
-                          setGuestEmail(e.target.value);
-                          setGuestNeedsLogin(false);
-                        }}
-                        maxLength={255}
-                        autoComplete="email"
-                        className="h-11"
-                      />
-                      <p className="text-xs text-muted-foreground">
-                        {Number(p.price) === 0
-                          ? "Bez rejestracji — plik pobierzesz od razu, a link dostaniesz też na e-mail."
-                          : "Bez rejestracji — od razu przejdziesz do płatności, a po niej pobierzesz plik."}
-                      </p>
-                      {guestNeedsLogin && (
-                        <p className="text-sm text-destructive">
-                          Na ten adres masz już konto.{" "}
-                          <Link
-                            to="/auth"
-                            search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
-                            className="underline font-medium"
-                          >
-                            Zaloguj się, aby kupić
-                          </Link>
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  <ClickwrapNotice isFree={Number(p.price) === 0} isGuest={!user} />
-                  <Button
-                    onClick={buy}
-                    size="lg"
-                    disabled={guestAuthLoading}
-                    className="w-full h-12 text-base font-semibold disabled:opacity-50"
-                  >
-                    {guestAuthLoading ? (
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    ) : (
-                      <ShoppingCart className="h-4 w-4 mr-2" />
-                    )}
-                    {Number(p.price) === 0
-                        ? "Odbierz bezpłatnie"
-                        : `Płacę ${formatPrice(buyerPriceOf(p.price, payMethod), p.currency)} →`}
-                  </Button>
+            </section>
 
-                  {!user && (
-                    <p className="text-center text-xs text-muted-foreground">
-                      <Link
-                        to="/auth"
-                        search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
-                        className="underline"
-                      >
-                        Masz już konto? Zaloguj się
-                      </Link>
-                    </p>
-                  )}
-                </div>
-              )}
+            <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+              <div className="rounded-[20px] bg-card px-5 py-7 sm:px-10 sm:py-10 lg:sticky lg:top-3">
+                {!isPublished && (
+                  <p className="mb-6 rounded-xl bg-tint p-4 text-sm leading-relaxed text-foreground/80">
+                    {p.status === "archived"
+                      ? myTransaction
+                        ? "Sprzedawca zdjął to ogłoszenie z portalu. Twój dostęp do zakupionego pliku i licencji pozostaje bez zmian."
+                        : "To ogłoszenie zostało zdjęte przez sprzedawcę i nie jest już dostępne do zakupu."
+                      : "Ten produkt czeka na weryfikację i nie można go jeszcze kupić."}
+                  </p>
+                )}
+
+                {(myTransaction || isOwner) && (
+                  <>
+                    <h2 className="text-xl font-semibold">
+                      {isOwner ? "To Twój produkt" : "Masz dostęp do tego produktu"}
+                    </h2>
+                    <SecureStreamPlayer
+                      productId={p.id}
+                      buyerEmail={user?.email ?? ""}
+                      isOwner={isOwner}
+                      deliveryMode={(p as any).license_terms?.delivery_mode ?? "both"}
+                      productTitle={p.title}
+                    />
+                  </>
+                )}
+
+                {myTransaction && (
+                  <>
+                    <EscrowActions
+                      transactionId={myTransaction.id}
+                      status={myTransaction.status as string}
+                      onChanged={() => refetchTx()}
+                    />
+                    <Button
+                      variant="outline"
+                      className="mt-4 h-11 w-full rounded-full"
+                      onClick={() =>
+                        void generateLicensePdf({
+                          transactionId: myTransaction.id,
+                          createdAt: myTransaction.created_at,
+                          productTitle: p.title,
+                          productId: p.id,
+                          amount: Number(myTransaction.amount),
+                          currency: myTransaction.currency,
+                          buyerName:
+                            user?.user_metadata?.display_name ?? user?.email ?? "Licencjobiorca",
+                          buyerEmail: user?.email ?? "",
+                          sellerName: seller?.username ?? "Sprzedawca",
+                          terms: (p as any).license_terms ?? {},
+                        })
+                      }
+                    >
+                      <FileText /> Pobierz licencję PDF
+                    </Button>
+                  </>
+                )}
+
+                {!isOwner && isPublished && !myTransaction && (
+                  <div id="panel-zakupu" className="scroll-mt-6">
+                    {!user && (
+                      <div className="mb-6">
+                        <label htmlFor="guest-email" className="font-semibold">
+                          Twój e-mail
+                        </label>
+                        <Input
+                          id="guest-email"
+                          type="email"
+                          placeholder="np. jan@gmail.com"
+                          value={guestEmail}
+                          onChange={(e) => {
+                            setGuestEmail(e.target.value);
+                            setGuestNeedsLogin(false);
+                          }}
+                          maxLength={255}
+                          autoComplete="email"
+                          className="mt-2 h-[52px] rounded-full px-5 md:text-base"
+                        />
+                        <p className="mt-2 px-1 text-sm leading-relaxed text-muted-foreground">
+                          {isFree
+                            ? "Bez rejestracji — plik pobierzesz od razu, a link dostaniesz też na e-mail."
+                            : "Bez rejestracji — od razu przejdziesz do płatności, a po niej pobierzesz plik."}
+                        </p>
+                        {guestNeedsLogin && (
+                          <p className="mt-2 px-1 text-sm text-destructive">
+                            Na ten adres masz już konto.{" "}
+                            <Link
+                              to="/auth"
+                              search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
+                              className="font-medium underline"
+                            >
+                              Zaloguj się, aby kupić
+                            </Link>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    {!isFree && String(p.currency).toUpperCase() === "PLN" && (
+                      <div role="group" aria-labelledby="pay-method-label" className="mb-6">
+                        <p id="pay-method-label" className="font-semibold">
+                          Metoda płatności
+                        </p>
+                        <div className="mt-2 grid grid-cols-3 gap-2">
+                          {PAYMENT_METHODS.map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              aria-pressed={payMethod === m}
+                              aria-label={`${PAYMENT_FEES[m].label}, ${formatPrice(buyerPriceOf(p.price, m), p.currency)}`}
+                              onClick={() => setPayMethod(m)}
+                              className={`flex min-h-16 flex-col items-center justify-center rounded-lg border px-1 py-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${payMethod === m ? "border-primary ring-1 ring-primary" : "border-input hover:border-primary/50"}`}
+                            >
+                              <span className="text-[0.9375rem] font-semibold">
+                                {m === "card" ? "Karta" : PAYMENT_FEES[m].label}
+                              </span>
+                              <span className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                                {formatPrice(buyerPriceOf(p.price, m), p.currency)}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    <Button
+                      id="przycisk-zakupu"
+                      onClick={buy}
+                      disabled={guestAuthLoading}
+                      className="h-14 w-full text-base font-semibold"
+                    >
+                      {guestAuthLoading && <Loader2 className="animate-spin" />}
+                      {isFree
+                        ? "Odbierz bezpłatnie"
+                        : `Płacę ${formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}`}
+                    </Button>
+                    <ClickwrapNotice isFree={isFree} isGuest={!user} />
+                    {!user && (
+                      <p className="mt-4 text-center text-sm">
+                        <Link
+                          to="/auth"
+                          search={{ next: `/product/${productUrlKey(seo ?? p)}?buy=1` } as any}
+                          className="inline-flex min-h-9 items-center font-medium underline underline-offset-4"
+                        >
+                          Masz już konto? Zaloguj się
+                        </Link>
+                      </p>
+                    )}
+                    <DeliveryModeCallout mode={(p as any).license_terms?.delivery_mode ?? "both"} />
+                  </div>
+                )}
               </div>
             </aside>
 
-            <div className="min-w-0 lg:col-span-7">
-              {(myTransaction || isOwner) && (
-                <SecureStreamPlayer
-                  productId={p.id}
-                  buyerEmail={user?.email ?? ""}
-                  isOwner={isOwner}
-                  deliveryMode={(p as any).license_terms?.delivery_mode ?? "both"}
-                  productTitle={p.title}
-                />
-              )}
-
-              {myTransaction && (
-                <>
-                  <EscrowActions
-                    transactionId={myTransaction.id}
-                    status={myTransaction.status as string}
-                    onChanged={() => refetchTx()}
-                  />
-                  <Button
-                    variant="outline"
-                    className="mt-3 w-full sm:w-auto"
-                    onClick={() =>
-                      void generateLicensePdf({
-                        transactionId: myTransaction.id,
-                        createdAt: myTransaction.created_at,
-                        productTitle: p.title,
-                        productId: p.id,
-                        amount: Number(myTransaction.amount),
-                        currency: myTransaction.currency,
-                        buyerName:
-                          user?.user_metadata?.display_name ?? user?.email ?? "Licencjobiorca",
-                        buyerEmail: user?.email ?? "",
-                        sellerName: seller?.username ?? "Sprzedawca",
-                        terms: (p as any).license_terms ?? {},
-                      })
-                    }
-                  >
-                    <FileText className="h-4 w-4 mr-2" /> Pobierz licencję PDF
-                  </Button>
-                </>
-              )}
-              <h2 className="mt-2 font-display text-xl font-semibold">Opis produktu</h2>
+            <div className="min-w-0 rounded-[20px] bg-card px-5 py-7 sm:px-10 lg:rounded-t-none lg:pb-10">
+              <h2 className="sr-only">Opis produktu</h2>
               <ExpandableDescription text={p.description ?? ""} />
               {p.tags && p.tags.length > 0 && (
-                <div className="mt-6 flex flex-wrap gap-2">
+                <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
                   {p.tags.map((t: string) => (
-                    <span key={t} className="text-xs px-2.5 py-1 rounded-full glass">
-                      #{t}
-                    </span>
+                    <span key={t}>#{t}</span>
                   ))}
+                </p>
+              )}
+
+              {(p as any).sample_url && !myTransaction && !isOwner && (
+                <div className="mt-8">
+                  <h2 className="text-lg font-semibold">Zajrzyj do środka</h2>
+                  <p className="mb-3 mt-1 text-sm text-muted-foreground">
+                    To próbka. Pełną wersję dostaniesz po zakupie.
+                  </p>
+                  <SamplePreview url={(p as any).sample_url} title={p.title} />
                 </div>
               )}
 
@@ -732,8 +731,9 @@ function ProductPage() {
                   sellerName={seller?.username ?? undefined}
                 />
               )}
-              <div className="mt-6 flex flex-wrap gap-3">
-                <LikeButton productId={p.id} sellerId={p.seller_id} />
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <LikeButton productId={p.id} sellerId={p.seller_id} className="h-11 rounded-full px-5" />
                 <ShareButton title={p.title} url={productShareUrl(seo ?? p)} />
                 {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
                   <ReferralButton
@@ -745,14 +745,14 @@ function ProductPage() {
                   />
                 )}
                 {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
-                  <PickButton userId={user.id} productId={p.id} />
+                  <PickButton userId={user.id} productId={p.id} className="h-11 rounded-full px-5" />
                 )}
 
                 {!isOwner && isPublished && p.is_tradable && user && !myTransaction && (
                   <Dialog open={exchangeOpen} onOpenChange={setExchangeOpen}>
                     <DialogTrigger asChild>
-                      <Button size="lg" variant="outline" className="h-12">
-                        <Repeat2 className="h-4 w-4 mr-2" /> Zaproponuj wymianę
+                      <Button variant="outline" className="h-11 rounded-full px-5">
+                        <Repeat2 /> Zaproponuj wymianę
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
@@ -802,7 +802,6 @@ function ProductPage() {
                         <Button
                           onClick={proposeExchange}
                           disabled={offeredIds.length === 0}
-                          className="bg-gradient-primary text-primary-foreground"
                         >
                           Wyślij propozycję
                           {offeredIds.length > 1 ? ` (${offeredIds.length} produkty)` : ""}
@@ -811,30 +810,27 @@ function ProductPage() {
                     </DialogContent>
                   </Dialog>
                 )}
-                <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground self-center">
-                  <Download className="h-4 w-4" /> {p.downloads_count} pobrań
-                </span>
               </div>
+
+              <ProductReviews
+                productId={p.id}
+                sellerId={p.seller_id}
+                transactionId={myTransaction?.id ?? null}
+              />
             </div>
           </div>
           {!isOwner && isPublished && !myTransaction && (
             <MobileBuyBar
-              label={Number(p.price) === 0 ? "Bezpłatny" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}
-              cta={Number(p.price) === 0 ? "Odbierz" : "Kupuję BLIK-iem"}
+              label={isFree ? "Bezpłatny" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}
+              cta={isFree ? "Odbierz" : payMethod === "blik" ? "Kupuję BLIK-iem" : "Kupuję"}
             />
           )}
-
-          <ProductReviews
-            productId={p.id}
-            sellerId={p.seller_id}
-            transactionId={myTransaction?.id ?? null}
-          />
         </main>
         <SiteFooter />
         <GuestDoneDialog open={!!returnSession} onOpenChange={(o) => !o && setReturnSession(null)}>
           <GuestDoneContent className="max-h-[90vh] overflow-y-auto">
             <GuestDoneHeader>
-              <GuestDoneTitle>{returnDl?.status === "ready" ? "Płatność przyjęta — plik jest Twój 🎉" : "Potwierdzamy płatność…"}</GuestDoneTitle>
+              <GuestDoneTitle>{returnDl?.status === "ready" ? "Płatność przyjęta — plik jest Twój" : "Potwierdzamy płatność…"}</GuestDoneTitle>
               <GuestDoneDesc>
                 {returnDl?.status === "ready"
                   ? "Kliknij przycisk, żeby pobrać plik. Link do pobrania wysłaliśmy też na Twój e-mail."
@@ -897,7 +893,7 @@ function ProductPage() {
         <GuestDoneDialog open={!!guestDoneEmail && !user && !returnSession} onOpenChange={(o) => !o && setGuestDoneEmail(null)}>
           <GuestDoneContent>
             <GuestDoneHeader>
-              <GuestDoneTitle>Gotowe — plik jest Twój 🎉</GuestDoneTitle>
+              <GuestDoneTitle>Gotowe — plik jest Twój</GuestDoneTitle>
               <GuestDoneDesc>
                 {guestDownloadUrl
                   ? "Kliknij przycisk, żeby pobrać plik. Konto nie jest potrzebne."
@@ -987,11 +983,10 @@ function ReferralButton({
   return (
     <Button
       onClick={handle}
-      size="lg"
       variant="outline"
-      className="h-12 border-primary/50 text-primary hover:bg-accent/10"
+      className="h-11 rounded-full border-primary px-5 text-primary"
     >
-      {copied ? <Check className="h-4 w-4 mr-2" /> : <Share2 className="h-4 w-4 mr-2" />}
+      {copied ? <Check /> : <Share2 />}
       {copied ? "Link partnera skopiowany" : earn > 0 ? `Zarabiaj ${formatPln(earn)} za polecenie` : `Generuj link polecający (${pct}%)`}
     </Button>
   );
@@ -1024,15 +1019,15 @@ function ShareButton({ title, url }: { title: string; url: string }) {
   };
 
   return (
-    <div className="flex gap-2">
-      <Button onClick={share} size="lg" variant="outline" className="h-12 flex-1">
-        <Share2 className="h-4 w-4 mr-2" /> Udostępnij
+    <>
+      <Button onClick={share} variant="outline" className="h-11 rounded-full px-5">
+        <Share2 /> Udostępnij
       </Button>
-      <Button onClick={copyLink} size="lg" variant="outline" className="h-12 flex-1">
-        {copied ? <Check className="h-4 w-4 mr-2" /> : <LinkIcon className="h-4 w-4 mr-2" />}
+      <Button onClick={copyLink} variant="outline" className="h-11 rounded-full px-5">
+        {copied ? <Check /> : <LinkIcon />}
         {copied ? "Skopiowano" : "Skopiuj link"}
       </Button>
-    </div>
+    </>
   );
 }
 
@@ -1061,7 +1056,7 @@ function SamplePreview({ url, title }: { url: string; title: string }) {
       <iframe
         src={url}
         title={`Próbka — ${title}`}
-        className="w-full h-80 rounded-lg bg-background"
+        className="h-96 w-full rounded-lg border border-border bg-muted"
       />
     );
   return (
@@ -1093,17 +1088,16 @@ function LicenseSummary({
   const typeLabel = LICENSE_TYPE_LABELS[typeKey] ?? "Personal";
   const text = generateLicenseText({ terms: t, productTitle, sellerName });
   return (
-    <div className="mt-6 rounded-xl border border-border/40 bg-gradient-surface px-4 py-3">
+    <div className="my-7 border-y border-border">
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
-        className="w-full flex items-center justify-between gap-2 text-left"
+        className="flex min-h-14 w-full items-center justify-between gap-2 text-left"
       >
-        <span className="flex items-center gap-2 text-sm text-foreground/75">
-          <FileText className="h-4 w-4 text-muted-foreground" />
+        <span className="font-medium">
           Licencja: {typeLabel}
         </span>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+        <span className="flex items-center gap-1 text-sm text-muted-foreground">
           {expanded ? "Ukryj" : "Pokaż warunki"}
           <ChevronDown
             className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
@@ -1111,11 +1105,11 @@ function LicenseSummary({
         </span>
       </button>
       {expanded && (
-        <div className="mt-3 border-t border-border/40 pt-3">
-          <pre className="text-[12px] leading-relaxed whitespace-pre-wrap font-mono max-h-60 overflow-auto text-foreground/85">
+        <div className="pb-5">
+          <pre className="max-h-72 overflow-auto whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground/85">
             {text}
           </pre>
-          <p className="mt-3 text-[11px] text-muted-foreground">
+          <p className="mt-3 text-sm text-muted-foreground">
             Pełna wersja licencji z Twoimi danymi zostanie dołączona do zamówienia jako PDF.
           </p>
         </div>
@@ -1151,14 +1145,14 @@ function SecureStreamPlayer({
 
   if (isLoading) {
     return (
-      <div className="mt-6 rounded-xl border border-success/30 bg-success/5 p-4 text-sm text-muted-foreground">
-        <Lock className="h-4 w-4 inline mr-2" /> Przygotowuję bezpieczny dostęp...
+      <div className="mt-4 rounded-xl bg-tint p-5 text-sm text-muted-foreground">
+        Przygotowuję bezpieczny dostęp...
       </div>
     );
   }
   if (error || !data?.url) {
     return (
-      <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+      <div className="mt-4 rounded-xl bg-destructive/5 p-5 text-sm text-destructive">
         Nie udało się załadować zawartości.
       </div>
     );
@@ -1258,14 +1252,10 @@ function SecureStreamPlayer({
   };
 
   return (
-    <div className="mt-6 rounded-xl border border-success/30 bg-success/5 p-4">
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <span className="inline-flex items-center gap-2 text-sm font-semibold text-success">
-          <PlayCircle className="h-4 w-4" /> {headerLabel}
-        </span>
-        <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
-          Link wygasa za ~1h
-        </span>
+    <div className="mt-4 rounded-xl bg-tint p-5">
+      <div className="mb-4">
+        <p className="font-medium">{headerLabel}</p>
+        <p className="mt-0.5 text-sm text-muted-foreground">Link wygasa za ok. godzinę.</p>
       </div>
 
       {showStream &&
@@ -1316,13 +1306,9 @@ function SecureStreamPlayer({
           <Button
             onClick={handleDownload}
             disabled={dlState === "preparing"}
-            className="bg-gradient-primary text-primary-foreground shadow-glow"
+            className="h-12 w-full text-base font-semibold"
           >
-            {dlState === "preparing" ? (
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4 mr-2" />
-            )}
+            {dlState === "preparing" ? <Loader2 className="animate-spin" /> : <Download />}
             {dlState === "preparing"
               ? "Przygotowuję plik..."
               : (data as any)?.downloads?.length > 1
@@ -1330,7 +1316,7 @@ function SecureStreamPlayer({
                 : "Pobierz plik"}
           </Button>
           {dlState === "started" && dlLink && (
-            <div className="mt-3 rounded-lg border border-success/30 bg-background p-3 text-sm">
+            <div className="mt-3 rounded-lg bg-card p-4 text-sm">
               <p className="flex items-center gap-2 font-medium text-success">
                 <CheckCircle2 className="h-4 w-4" /> Pobieranie rozpoczęte!
               </p>
@@ -1363,7 +1349,7 @@ function SecureStreamPlayer({
         </p>
       )}
 
-      <p className="mt-3 text-[11px] text-muted-foreground">
+      <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
         Treść chroniona prawem autorskim. Nagrywanie, kopiowanie i redystrybucja są zabronione i
         mogą być podstawą roszczeń.
       </p>
@@ -1375,30 +1361,27 @@ function DeliveryModeCallout({ mode }: { mode: "stream" | "download" | "both" })
   const cfg =
     mode === "stream"
       ? {
-          icon: <PlayCircle className="h-5 w-5" />,
+          icon: <PlayCircle className="size-6" strokeWidth={1.5} />,
           title: "Tylko streaming w przeglądarce",
           desc: "Po zakupie odtworzysz plik bezpośrednio na tej stronie. Sprzedawca nie udostępnia pobierania — nie zapiszesz kopii na dysku.",
-          cls: "border-accent/40 bg-accent/10 text-accent",
         }
       : mode === "download"
         ? {
-            icon: <Download className="h-5 w-5" />,
+            icon: <Download className="size-6" strokeWidth={1.5} />,
             title: "Plik do pobrania",
             desc: "Po zakupie otrzymasz przycisk pobierania — plik zapiszesz lokalnie na swoim urządzeniu.",
-            cls: "border-primary/40 bg-primary/10 text-primary",
           }
         : {
-            icon: <PlayCircle className="h-5 w-5" />,
+            icon: <PlayCircle className="size-6" strokeWidth={1.5} />,
             title: "Streaming + pobieranie",
             desc: "Po zakupie możesz zarówno odtworzyć plik w przeglądarce, jak i pobrać go na dysk.",
-            cls: "border-success/40 bg-success/10 text-success",
           };
   return (
-    <div className={`mt-4 rounded-xl border p-4 flex gap-3 ${cfg.cls}`}>
-      <div className="shrink-0 mt-0.5">{cfg.icon}</div>
+    <div className="mt-6 flex gap-3.5 border-t border-border pt-6">
+      <div className="shrink-0 text-tone-teal">{cfg.icon}</div>
       <div className="min-w-0">
-        <div className="text-sm font-semibold">Sposób dostawy: {cfg.title}</div>
-        <p className="mt-1 text-xs text-foreground/80">{cfg.desc}</p>
+        <p className="text-sm font-semibold">{cfg.title}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{cfg.desc}</p>
       </div>
     </div>
   );
@@ -1407,7 +1390,7 @@ function DeliveryModeCallout({ mode }: { mode: "stream" | "download" | "both" })
 function ClickwrapNotice({ isFree, isGuest }: { isFree: boolean; isGuest: boolean }) {
   const docLink = "underline underline-offset-2 hover:text-foreground";
   return (
-    <p className="text-center text-[11px] leading-relaxed text-muted-foreground">
+    <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
       Klikając przycisk, akceptujesz{" "}
       <Link to="/regulamin" target="_blank" className={docLink}>
         Regulamin
@@ -1426,27 +1409,38 @@ function ClickwrapNotice({ isFree, isGuest }: { isFree: boolean; isGuest: boolea
 
 function ExpandableDescription({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
-  const long = text.length > 420 || text.split("\n").length > 8;
+  const [overflows, setOverflows] = useState(false);
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || open) return;
+    const measure = () => setOverflows(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [open, text]);
   return (
-    <div className="mt-3">
+    <div>
       <div className="relative">
         <p
-          className={`whitespace-pre-wrap text-base leading-relaxed text-foreground/90 ${!open && long ? "max-h-56 overflow-hidden" : ""}`}
+          ref={ref}
+          className={`whitespace-pre-wrap text-base leading-relaxed text-foreground/90 [overflow-wrap:anywhere] ${open ? "" : "max-h-72 overflow-hidden lg:max-h-[30rem]"}`}
         >
           {text}
         </p>
-        {!open && long && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-transparent" />
+        {!open && overflows && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-card to-transparent" />
         )}
       </div>
-      {long && (
+      {overflows && (
         <button
           type="button"
+          aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
-          className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+          className="mt-1 inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
         >
           {open ? "Zwiń opis" : "Rozwiń opis"}
-          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
       )}
     </div>
@@ -1460,8 +1454,8 @@ function MobileBuyBar({ label, cta }: { label: string; cta: string }) {
     const check = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
-        const el = document.getElementById("panel-zakupu");
-        setVisible(!!el && el.getBoundingClientRect().bottom < 0);
+        const rect = document.getElementById("przycisk-zakupu")?.getBoundingClientRect();
+        setVisible(!!rect && (rect.bottom < 0 || rect.top > window.innerHeight));
       });
     };
     check();
@@ -1475,11 +1469,11 @@ function MobileBuyBar({ label, cta }: { label: string; cta: string }) {
   }, []);
   return (
     <div
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform duration-200 lg:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-200 lg:hidden ${visible ? "translate-y-0" : "translate-y-full"}`}
       aria-hidden={!visible}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <span className="truncate text-lg font-bold">{label}</span>
+        <span className="truncate text-lg font-semibold tabular-nums">{label}</span>
         <Button
           size="lg"
           tabIndex={visible ? 0 : -1}

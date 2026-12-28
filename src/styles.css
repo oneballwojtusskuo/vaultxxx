@@ -320,6 +320,13 @@
   color: var(--secondary-foreground);
   padding: 0.375rem 0.875rem;
 }
+/* Product page: white panels on a flat brand ground. */
+.vlnd-platform .storefront { background-color: var(--shape); }
+.storefront > footer { margin-top: 0; }
+@media (max-width: 1023px) {
+  /* Keeps the footer readable above the fixed buy bar. */
+  .storefront > footer { padding-bottom: 5rem; }
+}
 .cover-frame { box-shadow: 0 6px 22px color-mix(in oklch, var(--foreground) 12%, transparent); }
 @media (max-width: 639px) {
   .vlnd-platform [role="tablist"].page-tabs { gap: 1rem; }

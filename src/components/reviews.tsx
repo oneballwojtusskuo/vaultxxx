@@ -24,7 +24,7 @@ function Stars({
         const StarEl = (
           <Star
             key={n}
-            className={`${cls} ${filled ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/40"} ${onChange ? "cursor-pointer" : ""}`}
+            className={`${cls} ${filled ? "fill-tone-amber text-tone-amber" : "text-muted-foreground/40"} ${onChange ? "cursor-pointer" : ""}`}
           />
         );
         return onChange ? (
@@ -39,7 +39,7 @@ function Stars({
   );
 }
 
-export function RatingSummary({ sellerId }: { sellerId: string }) {
+export function RatingSummary({ sellerId, hideEmpty = false }: { sellerId: string; hideEmpty?: boolean }) {
   const { data } = useQuery({
     queryKey: ["seller-rating", sellerId],
     queryFn: async () => {
@@ -50,6 +50,7 @@ export function RatingSummary({ sellerId }: { sellerId: string }) {
       return { avg, count: arr.length };
     },
   });
+  if (hideEmpty && !data?.count) return null;
   if (!data || data.count === 0)
     return <span className="text-sm text-muted-foreground">Brak ocen</span>;
   return (
@@ -85,25 +86,23 @@ export function SellerReviews({ sellerId }: { sellerId: string }) {
 
   if (!reviews || reviews.length === 0) {
     return (
-      <div className="text-center text-muted-foreground py-8 rounded-xl border border-dashed border-border/50">
-        Ten twórca nie ma jeszcze opinii.
-      </div>
+      <p className="text-muted-foreground">Ten twórca nie ma jeszcze opinii.</p>
     );
   }
 
   return (
-    <div className="space-y-3">
+    <div className="divide-y divide-border border-y border-border">
       {reviews.map((r: any) => {
         const name = r.buyer?.username ?? r.buyer?.display_name ?? "Kupujący";
         const initials = name.slice(0, 1).toUpperCase();
         return (
-          <div key={r.id} className="rounded-xl bg-gradient-surface border border-border/40 p-4">
+          <div key={r.id} className="py-5">
             <div className="flex items-start gap-3">
-              <div className="h-9 w-9 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-full overflow-hidden bg-shape flex items-center justify-center shrink-0">
                 {r.buyer?.avatar_url ? (
                   <img src={r.buyer.avatar_url} alt="" className="w-full h-full object-cover" />
                 ) : (
-                  <span className="text-primary-foreground font-semibold text-xs">{initials}</span>
+                  <span className="font-semibold text-xs">{initials}</span>
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -199,11 +198,11 @@ export function ProductReviews({
   };
 
   return (
-    <div className="mt-10">
-      <h2 className="font-display text-2xl font-bold mb-4">Opinie</h2>
+    <div className="mt-8 border-t border-border pt-7">
+      <h2 className="mb-3 text-lg font-semibold">Opinie</h2>
 
       {canReview && (
-        <div className="rounded-xl bg-gradient-surface border border-primary/30 p-4 mb-4">
+        <div className="mb-5 rounded-xl bg-tint p-5">
           <p className="text-sm font-semibold mb-2">Wystaw opinię — kupiłeś ten produkt</p>
           <div className="flex items-center gap-2 mb-3">
             <Stars value={rating} size={6} onChange={setRating} />
@@ -213,13 +212,12 @@ export function ProductReviews({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
             placeholder="Napisz krótką opinię (opcjonalnie)..."
-            className="mb-3"
+            className="mb-3 bg-card"
             maxLength={1000}
           />
           <Button
             onClick={submit}
             disabled={submitting}
-            className="bg-gradient-primary text-primary-foreground shadow-glow"
           >
             {submitting ? "Wysyłanie..." : "Opublikuj opinię"}
           </Button>
@@ -227,11 +225,9 @@ export function ProductReviews({
       )}
 
       {!reviews || reviews.length === 0 ? (
-        <div className="text-center text-muted-foreground py-8 rounded-xl border border-dashed border-border/50">
-          Brak opinii. Bądź pierwszy!
-        </div>
+        <p className="text-muted-foreground">Nikt jeszcze nie ocenił tego produktu.</p>
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-border border-y border-border">
           {reviews.map((r: any) => {
             const name = r.buyer?.username ?? r.buyer?.display_name ?? "Kupujący";
             const initials = name.slice(0, 1).toUpperCase();
@@ -239,14 +235,14 @@ export function ProductReviews({
             return (
               <div
                 key={r.id}
-                className="rounded-xl bg-gradient-surface border border-border/40 p-4"
+                className="py-5"
               >
                 <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-full overflow-hidden bg-shape flex items-center justify-center shrink-0">
                     {r.buyer?.avatar_url ? (
                       <img src={r.buyer.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-primary-foreground font-semibold text-xs">
+                      <span className="font-semibold text-xs">
                         {initials}
                       </span>
                     )}

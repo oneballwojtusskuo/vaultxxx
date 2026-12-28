@@ -10,7 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { CheckCircle2, ShieldAlert, Clock } from "lucide-react";
+import { CheckCircle2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { confirmDelivery, disputeDelivery } from "@/lib/escrow.functions";
 
@@ -29,7 +29,7 @@ export function EscrowActions({ transactionId, status, onChanged }: Props) {
 
   if (status === "released" || status === "completed") {
     return (
-      <div className="mt-4 flex items-center gap-2 text-sm text-emerald-500">
+      <div className="mt-4 flex items-center gap-2 text-sm text-success">
         <CheckCircle2 className="h-4 w-4" />
         Transakcja zamknięta — środki wypłacone sprzedawcy.
       </div>
@@ -38,7 +38,7 @@ export function EscrowActions({ transactionId, status, onChanged }: Props) {
 
   if (status === "disputed") {
     return (
-      <div className="mt-4 flex items-center gap-2 text-sm text-amber-500">
+      <div className="mt-4 flex items-center gap-2 text-sm text-foreground/80">
         <ShieldAlert className="h-4 w-4" />
         Zgłoszono problem — środki pozostają w depozycie do rozstrzygnięcia.
       </div>
@@ -80,12 +80,11 @@ export function EscrowActions({ transactionId, status, onChanged }: Props) {
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-4">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <Clock className="h-4 w-4 text-accent" />
+    <div className="mt-4 rounded-xl bg-tint p-5">
+      <div className="flex items-center gap-2 text-sm font-semibold">
         Środki w depozycie
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         Masz 24 godziny na sprawdzenie pliku. Potwierdź odbiór albo zgłoś problem. Brak reakcji
         oznacza automatyczną akceptację i zwolnienie środków.
       </p>
@@ -94,7 +93,6 @@ export function EscrowActions({ transactionId, status, onChanged }: Props) {
           size="sm"
           onClick={doConfirm}
           disabled={loading}
-          className="bg-gradient-primary text-primary-foreground"
         >
           <CheckCircle2 className="h-4 w-4 mr-1.5" />
           Potwierdź odbiór i zwolnij środki

@@ -56,7 +56,7 @@ export function FollowButton({ targetUserId }: { targetUserId: string }) {
       variant={following ? "outline" : "default"}
       className={following ? "" : "bg-gradient-primary text-primary-foreground shadow-glow"}
     >
-      {following ? <UserCheck className="h-4 w-4 mr-2" /> : <UserPlus className="h-4 w-4 mr-2" />}
+      {following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
       {following ? "Obserwujesz" : "Obserwuj"}
     </Button>
   );

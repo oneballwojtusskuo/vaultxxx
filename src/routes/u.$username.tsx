@@ -8,11 +8,12 @@ import { FollowButton } from "@/components/follow-button";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
-import { MessageSquare, Users } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { RatingSummary, SellerReviews } from "@/components/reviews";
-import { Badge } from "@/components/ui/badge";
 import { CopyProfileLinkButton } from "@/components/share-profile";
+import { plural } from "@/lib/plural";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/u/$username")({
   staticData: { sitemap: false },
@@ -128,76 +129,83 @@ function Profile() {
   const name = profile.username ?? profile.display_name ?? "Twórca";
   const initials = name.slice(0, 1).toUpperCase();
 
-  return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="container mx-auto px-4 py-10 flex-1">
-        <div className="rounded-2xl bg-gradient-surface border border-border/40 p-6 md:p-8">
-          <div className="flex flex-col md:flex-row md:items-center gap-6">
-            <div className="h-24 w-24 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0 shadow-glow">
-              {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
-              ) : (
-                <span className="font-display text-3xl font-bold text-primary-foreground">
-                  {initials}
-                </span>
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="font-display text-3xl font-bold">{name}</h1>
-                {profile.is_verified_seller && <VerifiedBadge />}
-                {launchPlace && (
-                  <Badge variant="secondary" className="font-medium">
-                    Pierwszy twórca · #{String(launchPlace.slot).padStart(2, "0")}
-                  </Badge>
-                )}
-              </div>
-              <p className="text-muted-foreground">@{profile.username}</p>
-              {profile.bio && <CollapsibleBio text={profile.bio} />}
-              <div className="mt-3 flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                <span className="inline-flex items-center gap-1">
-                  <Users className="h-4 w-4" /> {stats?.followers ?? 0} obserwujących
-                </span>
-                <span>{stats?.following ?? 0} obserwowanych</span>
-                <span>{products?.length ?? 0} produktów</span>
-                <RatingSummary sellerId={profile.id!} />
-              </div>
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              <FollowButton targetUserId={profile.id!} />
-              {profile.username && <CopyProfileLinkButton username={profile.username} />}
-              {user && user.id !== profile.id! && (
-                <Button
-                  variant="outline"
-                  onClick={() =>
-                    navigate({ to: "/messages/$userId", params: { userId: profile.id! } })
-                  }
-                >
-                  <MessageSquare className="h-4 w-4 mr-2" /> Wiadomość
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
+  const isOther = !!user && user.id !== profile.id;
 
-        <h2 className="font-display text-2xl font-bold mt-10 mb-4">Produkty</h2>
-        {products && products.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+  return (
+    <div className="flex min-h-screen flex-col">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pt-6">
+        <ProfileBanner username={name} covers={(products ?? []).map((p) => p.preview_url)} />
+
+        <section className="relative -mt-14 flex flex-col items-center text-center lg:-mt-16">
+          <div className="flex size-28 items-center justify-center overflow-hidden rounded-full border-[5px] border-background bg-shape-strong lg:size-32">
+            {profile.avatar_url ? (
+              <img src={profile.avatar_url} alt={name} width={256} height={256} className="size-full object-cover" />
+            ) : (
+              <span aria-hidden="true" className="text-4xl font-semibold text-primary">
+                {initials}
+              </span>
+            )}
+          </div>
+          <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-2">
+            <h1 className="min-w-0 text-[1.75rem] font-semibold leading-tight [overflow-wrap:anywhere] lg:text-4xl">
+              {name}
+            </h1>
+            {profile.is_verified_seller && <VerifiedBadge />}
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+            {launchPlace && <span>Pierwszy twórca · #{String(launchPlace.slot).padStart(2, "0")}</span>}
+            {products && (
+              <span>
+                {products.length} {plural(products.length, "produkt", "produkty", "produktów")}
+              </span>
+            )}
+            {!!stats?.followers && (
+              <span>
+                {stats.followers} {plural(stats.followers, "obserwujący", "obserwujących", "obserwujących")}
+              </span>
+            )}
+            {!!stats?.following && <span>{stats.following} obserwowanych</span>}
+            <RatingSummary sellerId={profile.id!} hideEmpty />
+          </div>
+          {profile.bio && <CollapsibleBio text={profile.bio} />}
+          <div className="mt-5 flex flex-wrap justify-center gap-2 [&_button]:h-10 [&_button]:rounded-full [&_button]:px-5">
+            <FollowButton targetUserId={profile.id!} />
+            {isOther && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  navigate({ to: "/messages/$userId", params: { userId: profile.id! } })
+                }
+              >
+                <MessageSquare /> Wiadomość
+              </Button>
+            )}
+            {profile.username && <CopyProfileLinkButton username={profile.username} />}
+          </div>
+        </section>
+
+        <h2 className="mb-5 mt-12 text-2xl font-semibold lg:mt-16">Produkty</h2>
+        {!products ? (
+          <div role="status" aria-label="Ładowanie produktów" className={GRID}>
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="aspect-[4/3] rounded-sm bg-muted" />
+            ))}
+          </div>
+        ) : products.length > 0 ? (
+          <div className={GRID}>
             {products.map((p: any) => (
               <ProductCard key={p.id} p={p} />
             ))}
           </div>
         ) : (
-          <div className="text-center text-muted-foreground py-12 rounded-xl border border-dashed border-border/50">
-            Ten twórca nie ma jeszcze opublikowanych produktów.
-          </div>
+          <p className="text-muted-foreground">Ten twórca nie ma jeszcze opublikowanych produktów.</p>
         )}
 
         {picks && picks.length > 0 && (
           <>
-            <h2 className="font-display text-2xl font-bold mt-10 mb-4">Polecane przez {name}</h2>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <h2 className="mb-5 mt-14 text-2xl font-semibold">Polecane przez {name}</h2>
+            <div className={GRID}>
               {picks.map((p: any) => (
                 <ProductCard key={p.id} p={p} refId={profile.id!} />
               ))}
@@ -205,16 +213,43 @@ function Profile() {
           </>
         )}
 
-        <h2 className="font-display text-2xl font-bold mt-10 mb-4">Opinie o twórcy</h2>
+        <h2 className="mb-4 mt-14 text-2xl font-semibold">Opinie o twórcy</h2>
         <SellerReviews sellerId={profile.id!} />
 
-        <div className="mt-8 text-center">
-          <Link to="/browse" className="text-sm text-muted-foreground hover:text-foreground">
-            ← Przeglądaj wszystkie produkty
+        <p className="mt-12">
+          <Link to="/browse" className="font-medium underline underline-offset-4">
+            Zobacz wszystkie produkty na vlnd
           </Link>
-        </div>
+        </p>
       </main>
       <SiteFooter />
+    </div>
+  );
+}
+
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9";
+const WASHES = ["bg-wash-lilac", "bg-wash-peach", "bg-wash-mint"];
+
+/** Flat banner with the creator's own covers; the colour is stable per username. */
+function ProfileBanner({ username, covers }: { username: string; covers: (string | null)[] }) {
+  const wash = WASHES[[...username].reduce((sum, char) => sum + char.charCodeAt(0), 0) % WASHES.length];
+  const [left, right] = covers.filter((url): url is string => !!url);
+  return (
+    <div aria-hidden="true" className={cn("relative h-36 overflow-hidden rounded-xl sm:h-52 lg:h-64", wash)}>
+      {left && right && (
+        <>
+          <BannerCover src={left} className="-left-[4%] top-[16%] -rotate-6 sm:left-[7%]" />
+          <BannerCover src={right} className="-right-[4%] top-[12%] rotate-6 sm:right-[7%]" />
+        </>
+      )}
+    </div>
+  );
+}
+
+function BannerCover({ src, className }: { src: string; className: string }) {
+  return (
+    <div className={cn("cover-frame absolute w-[37%] rounded-lg bg-card p-1 sm:w-[29%] sm:p-1.5", className)}>
+      <img src={src} alt="" width={640} height={480} className="aspect-[4/3] w-full rounded-sm object-cover" />
     </div>
   );
 }
@@ -223,11 +258,18 @@ function CollapsibleBio({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
   const long = text.length > 160 || text.split("\n").length > 3;
   return (
-    <div className="mt-3">
-      <p className={`text-foreground/80 whitespace-pre-wrap ${long && !open ? "line-clamp-3" : ""}`}>{text}</p>
+    <div className="mt-4 max-w-2xl">
+      <p className={cn("whitespace-pre-wrap leading-relaxed text-foreground/80", long && !open && "line-clamp-2", long && open && "text-left")}>
+        {text}
+      </p>
       {long && (
-        <button type="button" onClick={() => setOpen((v) => !v)} className="mt-1 text-sm font-medium text-primary">
-          {open ? "Zwiń ↑" : "Rozwiń opis ↓"}
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+          className="inline-flex min-h-10 items-center text-sm font-semibold underline-offset-4 hover:underline"
+        >
+          {open ? "Zwiń opis" : "Rozwiń opis"}
         </button>
       )}
     </div>

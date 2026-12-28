@@ -48,7 +48,7 @@ export function CopyProfileLinkButton({
 
   return (
     <Button variant={variant} onClick={onCopy}>
-      {done ? <Check className="h-4 w-4 mr-2" /> : <Copy className="h-4 w-4 mr-2" />}
+      {done ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
       {done ? "Skopiowano" : "Kopiuj link"}
     </Button>
   );
@@ -75,7 +75,7 @@ export function MyProfileLinkCard({ userId }: { userId: string }) {
       <div className="flex gap-2 flex-wrap">
         <CopyProfileLinkButton username={username} variant="default" />
         <Link to="/u/$username" params={{ username }}>
-          <Button variant="ghost"><ExternalLink className="h-4 w-4 mr-2" /> Podgląd</Button>
+          <Button variant="ghost"><ExternalLink className="h-4 w-4" /> Podgląd</Button>
         </Link>
       </div>
     </div>

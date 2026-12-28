@@ -113,9 +113,9 @@ export function LikeButton({
 
   return (
     <Button variant="outline" size="lg" className={`h-12 ${className}`} onClick={toggle}>
-      <Heart className={`h-4 w-4 mr-2 ${liked ? "fill-destructive text-destructive" : ""}`} />
+      <Heart className={`h-4 w-4 ${liked ? "fill-destructive text-destructive" : ""}`} />
       {liked ? "Polubione" : "Polub"}{" "}
-      {count > 0 && <span className="ml-2 text-muted-foreground">{count}</span>}
+      {count > 0 && <span className="text-muted-foreground">{count}</span>}
     </Button>
   );
 }
