@@ -236,3 +236,13 @@
   .vlnd-platform main.container { padding-left: 1rem; padding-right: 1rem; }
   .vlnd-platform main h1 { overflow-wrap: anywhere; }
 }
+.vlnd-platform [role="tablist"] {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  min-height: 2.25rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.125rem;
+}

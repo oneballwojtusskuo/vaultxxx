@@ -98,6 +98,6 @@
 - [x] Check 390px/desktop search, filters, sorting, clearing and unchanged homepage grid.
 
 # Match remaining pages to the homepage
-- [ ] Replace the old non-home header navigation with a compact menu, centered logo and account controls.
-- [ ] Scope Figtree, white surfaces and restrained styling to the remaining platform without changing the homepage.
-- [ ] Verify mobile/desktop pages, navigation and homepage preservation.
+- [x] Replace the old non-home header navigation with a compact menu, centered logo and account controls.
+- [x] Scope Figtree, white surfaces and restrained styling to the remaining platform without changing the homepage.
+- [x] Verify mobile/desktop pages, navigation and homepage preservation.
