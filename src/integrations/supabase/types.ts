@@ -1257,6 +1257,12 @@ export type Database = {
         Returns: boolean
       }
       pl_norm: { Args: { t: string }; Returns: string }
+      product_search_stem: { Args: { word: string }; Returns: string }
+      product_search_tokens: { Args: { value: string }; Returns: string[] }
+      product_search_word_score: {
+        Args: { document: string; term: string }
+        Returns: number
+      }
       release_expired_escrow: {
         Args: Record<PropertyKey, never>
         Returns: number

@@ -79,7 +79,7 @@ function Browse() {
     },
   });
 
-  const { data: products, isLoading } = useQuery({
+  const { data: products, isLoading, isError, refetch } = useQuery({
     queryKey: ["browse", sp],
     queryFn: async () => {
       const { data, error } = await (supabase as any).rpc("search_products", {
@@ -93,31 +93,8 @@ function Browse() {
         tradable_only: sp.tradableOnly ?? false,
         min_downloads: sp.minDownloads ?? null,
       });
-      let rows = data;
-      if (error) {
-        const fallback = await supabase
-          .from("products")
-          .select(
-            "id,slug,title,price,currency,preview_url,is_tradable,downloads_count,seller_id,category_id,tags,description,created_at",
-          )
-          .eq("status", "published")
-          .order("created_at", { ascending: false })
-          .limit(240);
-        if (fallback.error) throw error;
-        const normalized = (sp.q ?? "")
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/ł/g, "l");
-        rows = (fallback.data ?? []).filter((row: any) => {
-          const haystack = `${row.title} ${row.description ?? ""} ${(row.tags ?? []).join(" ")}`
-            .toLowerCase()
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .replace(/ł/g, "l");
-          return !normalized || normalized.split(/\s+/).every((token) => haystack.includes(token));
-        });
-      }
+      if (error) throw error;
+      const rows = data;
       const normalizedRows = (rows ?? []).map((r: any) => ({
         id: r.id,
         slug: r.slug,
@@ -195,7 +172,7 @@ function Browse() {
   const searchForm = (
     <form className="flex h-12 w-full min-w-0 items-center rounded-full bg-muted/70 lg:max-w-[390px]" onSubmit={submitSearch}>
       <button type="submit" aria-label="Szukaj" className="flex h-12 w-10 shrink-0 items-center justify-center rounded-l-full text-muted-foreground"><Search className="size-4" /></button>
-      <Input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Szukaj produktów" placeholder="Szukaj..." className="h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0" />
+      <Input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Szukaj produktów" placeholder="Szukaj..." className="h-10 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-base lg:text-sm shadow-none focus-visible:ring-0" />
       <span className="mx-3 h-6 w-px shrink-0 bg-border" aria-hidden="true" />
       <Select value={sp.category ?? "all"} onValueChange={(value) => navigate({ search: { ...sp, category: value === "all" ? undefined : value }, hash: "odkrywaj", resetScroll: false })}>
         <SelectTrigger aria-label="Kategoria produktów" className="mr-3 h-10 w-[138px] min-w-0 shrink-0 gap-2 rounded-none border-0 bg-transparent px-0 text-xs shadow-none focus:ring-0"><SelectValue placeholder="Wszystkie kategorie" /></SelectTrigger>
@@ -233,7 +210,7 @@ function Browse() {
       <main id="odkrywaj" className="mx-auto w-full max-w-[1440px] flex-1 scroll-mt-5 px-4 py-7 lg:px-8 lg:py-10">
         {!showingResults && <h2 className="mb-6 mt-5 lg:mb-8 lg:mt-10"><Link to="/browse" className="inline-flex items-center gap-2 text-xl font-semibold lg:text-3xl">Produkty od twórców <ChevronRight className="size-5 lg:size-6" /></Link></h2>}
         {showingResults && <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0"><h1 className="break-words text-3xl font-semibold tracking-tight lg:text-5xl">{resultTitle}</h1><p role="status" className="mt-3 text-sm text-muted-foreground">{isLoading ? "Ładowanie..." : `Liczba wyników: ${products?.length ?? 0}`}</p></div>
+          <div className="min-w-0"><h1 className="break-words text-3xl font-semibold tracking-tight lg:text-5xl">{resultTitle}</h1><p role="status" className="mt-3 text-sm text-muted-foreground">{isLoading ? "Ładowanie..." : isError ? "Nie udało się wczytać wyników" : `Liczba wyników: ${products?.length ?? 0}`}</p></div>
           <div className="flex items-center justify-between gap-3 lg:justify-end">
             <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
               <SheetTrigger asChild><Button variant="outline" className="rounded-full lg:hidden"><SlidersHorizontal className="mr-2 size-4" />Filtry</Button></SheetTrigger>
@@ -264,7 +241,7 @@ function Browse() {
             </div>
           </div>
         )}
-        {isLoading ? <div className="text-center text-muted-foreground py-20">Ładowanie...</div> : products && products.length > 0 ? (
+        {isError ? <div role="alert" className="py-14 text-center"><p>Nie udało się wczytać produktów. Spróbuj ponownie.</p><Button variant="outline" className="mt-5 rounded-full" onClick={() => refetch()}>Spróbuj ponownie</Button></div> : isLoading ? <div className="text-center text-muted-foreground py-20">Ładowanie...</div> : products && products.length > 0 ? (
           <>
             <div id="catalogue-products" className={`grid grid-cols-2 ${showingResults ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-x-4 gap-y-8 lg:gap-x-7 lg:gap-y-10`}>
               {products.slice(0, visibleCount).map((p: any) => <ProductCard key={p.id} p={p} />)}

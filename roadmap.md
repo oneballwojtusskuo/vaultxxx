@@ -106,3 +106,8 @@
 - [x] Separate public navigation from grouped personal actions and unify desktop account order.
 - [x] Add mobile unread indicators using existing counts and provide desktop-home menu access.
 - [x] Verify guest and test-account menus at 390px/1280px, public navigation, account order and simulated unread counts; no horizontal overflow.
+
+# Mobile search and Polish word matching
+- [x] Set mobile catalogue inputs to 16px to prevent iOS focus auto-zoom without disabling manual zoom; physical Safari remains untested.
+- [x] Match Polish word families and small spelling differences while preserving filters and ordering.
+- [x] Test search, categories, sorting, clearing and mobile layout at 390px/1280px; 86 tests passed.
