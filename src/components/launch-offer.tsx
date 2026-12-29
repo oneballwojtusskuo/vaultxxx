@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase-browser";
 import { LAUNCH_CREATOR_LIMIT, launchSpotsRemaining } from "@/lib/launch";
 import { productUrlKey } from "@/lib/product-links";
+import { plural } from "@/lib/plural";
+
+function productCountLabel(count: number) {
+  return `${count} ${plural(count, "produkt", "produkty", "produktów")}`;
+}
 
 export function LaunchOffer({ compact = false }: { compact?: boolean }) {
   const { data: awards, isLoading, isError } = useQuery({
@@ -39,6 +44,11 @@ export function LaunchOffer({ compact = false }: { compact?: boolean }) {
       if (profilesError) throw profilesError;
       if (productsError) throw productsError;
 
+      const counts = new Map<string, number>();
+      for (const product of products ?? []) {
+        counts.set(product.seller_id, (counts.get(product.seller_id) ?? 0) + 1);
+      }
+
       return rows.map((row) => ({
         ...row,
         profile: profiles?.find((profile) => profile.id === row.seller_id) ?? null,
@@ -46,6 +56,7 @@ export function LaunchOffer({ compact = false }: { compact?: boolean }) {
           products?.find((product) => product.id === row.product_id) ??
           products?.find((product) => product.seller_id === row.seller_id) ??
           null,
+        productCount: counts.get(row.seller_id) ?? 0,
       }));
     },
   });
@@ -66,7 +77,9 @@ export function LaunchOffer({ compact = false }: { compact?: boolean }) {
                 {profile.avatar_url ? <img src={profile.avatar_url} alt="" width={40} height={40} className="size-10 shrink-0 rounded-full object-cover" loading="lazy" /> : <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">{name.slice(0, 1).toUpperCase()}</span>}
                 <div className="min-w-0">
                   {profile.username ? <Link to="/u/$username" params={{ username: profile.username }} className="block truncate text-sm font-medium hover:underline">{name}</Link> : <p className="truncate text-sm font-medium">{name}</p>}
-                  {award.product && <Link to="/product/$id" params={{ id: productUrlKey(award.product) }} className="mt-1 block truncate text-xs text-muted-foreground hover:text-foreground">{award.product.title}</Link>}
+                  {award.productCount > 0 && (
+                    <p className="mt-1 truncate text-xs text-muted-foreground">{productCountLabel(award.productCount)}</p>
+                  )}
                 </div>
               </article>
             );
@@ -145,7 +158,12 @@ export function LaunchOffer({ compact = false }: { compact?: boolean }) {
                         ) : (
                           <p className="truncate font-semibold">{name}</p>
                         )}
-                        <p className="mt-0.5 text-xs font-medium text-primary">Miejsce #{String(award.slot).padStart(2, "0")}</p>
+                        <p className="mt-0.5 text-xs font-medium text-primary">
+                          Miejsce #{String(award.slot).padStart(2, "0")}
+                          {award.productCount > 0 && (
+                            <span className="font-normal text-muted-foreground"> · {productCountLabel(award.productCount)}</span>
+                          )}
+                        </p>
                       </div>
                     </div>
                     {award.product && (
