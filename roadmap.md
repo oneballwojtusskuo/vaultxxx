@@ -127,3 +127,9 @@
 # Registration after a guest download
 - [x] Offer prefilled mailbox password recovery for existing-account signup responses without changing downloads or confirming email ownership.
 - [x] Verify duplicate and new signup responses on desktop/mobile using intercepted auth requests; 12 regression tests passed. Actual email delivery remains unverified.
+
+# Creator banners and product panels
+- [x] Let creators upload, save and remove their own public profile banner securely.
+- [x] Open creator profiles at the banner while keeping navigation accessible above.
+- [x] Match desktop product-panel sizes with scrolling only in the content panel; retain mobile usability.
+- [x] Verify banner persistence and removal on a test account, public profile entry at 1280/390px and product layout at 1280/390px; 16 regression tests passed.

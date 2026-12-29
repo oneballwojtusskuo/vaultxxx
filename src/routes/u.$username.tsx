@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -33,13 +33,14 @@ function Profile() {
   const { username } = Route.useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const bannerRef = useRef<HTMLDivElement>(null);
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ["profile", username],
     queryFn: async () => {
       const { data } = await supabase
         .from("public_creator_profiles")
-        .select("id, username, display_name, avatar_url, bio, is_verified_seller, created_at")
+        .select("id, username, display_name, avatar_url, banner_url, bio, is_verified_seller, created_at")
         .eq("username", username)
         .maybeSingle();
       return data;
@@ -102,6 +103,16 @@ function Profile() {
     },
   });
 
+  useEffect(() => {
+    if (!profile?.id) return;
+    const frame = requestAnimationFrame(() => {
+      if (bannerRef.current && !window.location.hash) {
+        window.scrollTo({ top: window.scrollY + bannerRef.current.getBoundingClientRect().top - 8, behavior: "instant" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [profile?.id]);
+
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col">
@@ -134,8 +145,10 @@ function Profile() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pt-6">
-        <ProfileBanner username={name} covers={(products ?? []).map((p) => p.preview_url)} />
+      <main className="mx-auto min-h-screen w-full max-w-[1240px] flex-1 px-4 pb-16 pt-4 lg:px-8 lg:pt-6">
+        <div ref={bannerRef} data-testid="profile-banner">
+          <ProfileBanner username={name} image={profile.banner_url} covers={(products ?? []).map((p) => p.preview_url)} />
+        </div>
 
         <section className="relative -mt-14 flex flex-col items-center text-center lg:-mt-16">
           <div className="flex size-28 items-center justify-center overflow-hidden rounded-full border-[5px] border-background bg-shape-strong lg:size-32">
@@ -231,12 +244,12 @@ const GRID = "grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 lg:grid-cols-4 lg:
 const WASHES = ["bg-wash-lilac", "bg-wash-peach", "bg-wash-mint"];
 
 /** Flat banner with the creator's own covers; the colour is stable per username. */
-function ProfileBanner({ username, covers }: { username: string; covers: (string | null)[] }) {
+function ProfileBanner({ username, covers, image }: { username: string; covers: (string | null)[]; image: string | null }) {
   const wash = WASHES[[...username].reduce((sum, char) => sum + char.charCodeAt(0), 0) % WASHES.length];
   const [left, right] = covers.filter((url): url is string => !!url);
   return (
     <div aria-hidden="true" className={cn("relative h-36 overflow-hidden rounded-xl sm:h-52 lg:h-64", wash)}>
-      {left && right && (
+      {image ? <img src={image} alt="" width={1600} height={400} fetchPriority="high" className="size-full object-cover" /> : left && right && (
         <>
           <BannerCover src={left} className="-left-[4%] top-[16%] -rotate-6 sm:left-[7%]" />
           <BannerCover src={right} className="-right-[4%] top-[12%] rotate-6 sm:right-[7%]" />

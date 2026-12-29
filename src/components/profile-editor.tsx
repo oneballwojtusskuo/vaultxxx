@@ -20,6 +20,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { validateUploadedFile } from "@/lib/upload-validate.functions";
 import { uploadAvatarFile } from "@/lib/avatar-upload";
+import { useQueryClient } from "@tanstack/react-query";
 
 export function ProfileEditor() {
   const { user } = useAuth();
@@ -28,16 +29,18 @@ export function ProfileEditor() {
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [bannerUrl, setBannerUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const validateFile = useServerFn(validateUploadedFile);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!user) return;
     supabase
       .from("profiles")
       .select(
-        "id, username, display_name, avatar_url, bio, created_at, updated_at, is_verified_seller, is_banned, onboarding_completed",
+        "id, username, display_name, avatar_url, banner_url, bio, created_at, updated_at, is_verified_seller, is_banned, onboarding_completed",
       )
       .eq("id", user.id)
       .maybeSingle()
@@ -47,10 +50,11 @@ export function ProfileEditor() {
         setUsername(data.username ?? "");
         setBio(data.bio ?? "");
         setAvatarUrl(data.avatar_url ?? null);
+        setBannerUrl(data.banner_url ?? null);
       });
   }, [user, open]);
 
-  const uploadAvatar = async (file: File) => {
+  const uploadAvatar = async (file: File, banner = false) => {
     if (!user) return;
     if (!file.type.startsWith("image/"))
       return toast.error("Wybierz plik graficzny (JPG, PNG, WEBP).");
@@ -71,7 +75,8 @@ export function ProfileEditor() {
       return toast.error(error?.message ?? "Niepoprawny plik zdjęcia.");
     }
     const data = { publicUrl };
-    setAvatarUrl(data.publicUrl);
+    if (banner) setBannerUrl(data.publicUrl);
+    else setAvatarUrl(data.publicUrl);
     setUploading(false);
   };
 
@@ -95,10 +100,12 @@ export function ProfileEditor() {
         display_name: username.trim().toLowerCase() || null,
         bio: bio.trim() || null,
         avatar_url: avatarUrl,
+        banner_url: bannerUrl,
       })
       .eq("id", user.id);
     setSaving(false);
     if (error) return toast.error(error.message);
+    await queryClient.invalidateQueries({ queryKey: ["profile"] });
     toast.success("Zapisano profil");
     setOpen(false);
   };
@@ -120,11 +127,25 @@ export function ProfileEditor() {
             <Pencil className="h-4 w-4 mr-1" /> Edytuj profil
           </Button>
         </DialogTrigger>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Twój profil publiczny</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Baner profilu</Label>
+              <div className="aspect-[4/1] overflow-hidden rounded-lg bg-wash-lilac">
+                {bannerUrl && <img src={bannerUrl} alt="Podgląd banera profilu" width={1200} height={300} className="size-full object-cover" />}
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Label htmlFor="banner-upload" className="cursor-pointer inline-flex items-center gap-2 text-sm border border-border rounded-md px-3 py-2 hover:bg-accent/10">
+                  <Upload className="size-4" /> {uploading ? "Przesyłam..." : "Zmień baner"}
+                </Label>
+                <input id="banner-upload" type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} className="hidden" onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0], true)} />
+                {bannerUrl && <Button type="button" variant="ghost" size="sm" disabled={uploading} onClick={() => setBannerUrl(null)}>Usuń baner</Button>}
+              </div>
+              <p className="text-xs text-muted-foreground">Publiczne zdjęcie w tle. Najlepiej poziome, około 1600 × 400 px, do 5 MB. Bez własnego banera pokażemy okładki Twoich produktów.</p>
+            </div>
             <div className="flex items-center gap-4">
               <div className="h-20 w-20 rounded-full overflow-hidden bg-gradient-primary flex items-center justify-center shrink-0">
                 {avatarUrl ? (
@@ -146,6 +167,7 @@ export function ProfileEditor() {
                   id="avatar-upload"
                   type="file"
                   accept="image/*"
+                  disabled={uploading}
                   className="hidden"
                   onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])}
                 />
@@ -174,7 +196,7 @@ export function ProfileEditor() {
           <DialogFooter>
             <Button
               onClick={save}
-              disabled={saving}
+              disabled={saving || uploading}
               className="bg-gradient-primary text-primary-foreground"
             >
               Zapisz

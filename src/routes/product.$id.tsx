@@ -485,77 +485,195 @@ function ProductPage() {
         <main className="mx-auto w-full max-w-[1240px] flex-1 px-2 pb-10 pt-4 sm:px-6 lg:pt-6">
           <BackLink className="mb-3 px-2 sm:px-0" />
 
-          <div className="grid gap-2 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-3 lg:gap-y-0">
-            <section className="min-w-0 rounded-[20px] bg-card px-5 pb-7 pt-5 text-center sm:px-10 sm:pt-8 lg:rounded-b-none lg:pb-2">
-              <div className="mx-auto aspect-[4/3] w-full max-w-[250px] overflow-hidden rounded-xl bg-muted sm:max-w-[360px]">
-                {p.preview_url ? (
-                  <img src={p.preview_url} alt={p.title} width={720} height={540} fetchPriority="high" className="size-full object-cover" />
-                ) : (
-                  <div className="flex size-full items-center justify-center text-muted-foreground">
-                    <FileText className="size-10" strokeWidth={1.25} />
-                  </div>
-                )}
-              </div>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
-                {seller?.username ? (
-                  <Link
-                    to="/u/$username"
-                    params={{ username: seller.username }}
-                    className="inline-flex min-h-9 items-center gap-2 text-foreground/75 underline-offset-4 hover:text-foreground hover:underline"
-                  >
-                    {seller.avatar_url && (
-                      <img src={seller.avatar_url} alt="" width={48} height={48} className="size-6 rounded-full object-cover" />
-                    )}
-                    {seller.username}
-                  </Link>
-                ) : (
-                  <span className="text-foreground/75">Twórca</span>
-                )}
-                {seller?.is_verified_seller && <VerifiedBadge />}
-              </div>
-              <h1 className="mx-auto mt-1 max-w-xl text-balance text-[1.375rem] font-semibold leading-snug sm:text-[1.75rem]">
-                {p.title}
-              </h1>
-              {!myTransaction && !isOwner && (
-                <div className="mt-3">
-                  <p className="text-2xl font-semibold tabular-nums sm:text-[1.75rem]">
-                    {isFree ? "Bezpłatny" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}
-                  </p>
-                  {!isFree && (
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      w tym {formatPrice(buyerFeeOf(p.price, payMethod), p.currency)} opłaty serwisowej i płatności
-                    </p>
+          <div className="grid gap-2 lg:grid-cols-2 lg:items-stretch lg:gap-3">
+            <div data-testid="product-content-panel" role="region" aria-label="Informacje o produkcie" tabIndex={0} className="contents lg:block lg:h-0 lg:min-h-full lg:overflow-y-auto lg:overscroll-contain lg:rounded-[20px] lg:bg-card">
+              <section className="order-1 min-w-0 rounded-[20px] bg-card px-5 pb-7 pt-5 text-center sm:px-10 sm:pt-8 lg:rounded-none lg:pb-2">
+                <div className="mx-auto aspect-[4/3] w-full max-w-[250px] overflow-hidden rounded-xl bg-muted sm:max-w-[360px]">
+                  {p.preview_url ? (
+                    <img src={p.preview_url} alt={p.title} width={720} height={540} fetchPriority="high" className="size-full object-cover" />
+                  ) : (
+                    <div className="flex size-full items-center justify-center text-muted-foreground">
+                      <FileText className="size-10" strokeWidth={1.25} />
+                    </div>
                   )}
                 </div>
-              )}
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                {p.category && <span>{(p.category as any).name}</span>}
-                {p.downloads_count > 0 && (
-                  <span>
-                    {p.downloads_count} {plural(p.downloads_count, "pobranie", "pobrania", "pobrań")}
-                  </span>
-                )}
-                <RatingSummary sellerId={p.seller_id} hideEmpty />
-              </div>
-              {!isOwner && user && (
-                <div className="mt-3 flex justify-center gap-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-muted-foreground"
-                    onClick={() =>
-                      navigate({ to: "/messages/$userId", params: { userId: p.seller_id } })
-                    }
-                  >
-                    <MessageSquare /> Napisz do twórcy
-                  </Button>
-                  <ReportDialog targetType="product" targetId={p.id} />
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm">
+                  {seller?.username ? (
+                    <Link
+                      to="/u/$username"
+                      params={{ username: seller.username }}
+                      className="inline-flex min-h-9 items-center gap-2 text-foreground/75 underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                      {seller.avatar_url && (
+                        <img src={seller.avatar_url} alt="" width={48} height={48} className="size-6 rounded-full object-cover" />
+                      )}
+                      {seller.username}
+                    </Link>
+                  ) : (
+                    <span className="text-foreground/75">Twórca</span>
+                  )}
+                  {seller?.is_verified_seller && <VerifiedBadge />}
                 </div>
-              )}
-            </section>
+                <h1 className="mx-auto mt-1 max-w-xl text-balance text-[1.375rem] font-semibold leading-snug sm:text-[1.75rem]">
+                  {p.title}
+                </h1>
+                {!myTransaction && !isOwner && (
+                  <div className="mt-3">
+                    <p className="text-2xl font-semibold tabular-nums sm:text-[1.75rem]">
+                      {isFree ? "Bezpłatny" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}
+                    </p>
+                    {!isFree && (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        w tym {formatPrice(buyerFeeOf(p.price, payMethod), p.currency)} opłaty serwisowej i płatności
+                      </p>
+                    )}
+                  </div>
+                )}
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  {p.category && <span>{(p.category as any).name}</span>}
+                  {p.downloads_count > 0 && (
+                    <span>
+                      {p.downloads_count} {plural(p.downloads_count, "pobranie", "pobrania", "pobrań")}
+                    </span>
+                  )}
+                  <RatingSummary sellerId={p.seller_id} hideEmpty />
+                </div>
+                {!isOwner && user && (
+                  <div className="mt-3 flex justify-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground"
+                      onClick={() =>
+                        navigate({ to: "/messages/$userId", params: { userId: p.seller_id } })
+                      }
+                    >
+                      <MessageSquare /> Napisz do twórcy
+                    </Button>
+                    <ReportDialog targetType="product" targetId={p.id} />
+                  </div>
+                )}
+              </section>
 
-            <aside className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <div className="rounded-[20px] bg-card px-5 py-7 sm:px-10 sm:py-10 lg:sticky lg:top-3">
+              <div className="order-3 min-w-0 rounded-[20px] bg-card px-5 py-7 sm:px-10 lg:rounded-none lg:pb-10">
+                <h2 className="sr-only">Opis produktu</h2>
+                <ExpandableDescription text={p.description ?? ""} />
+                {p.tags && p.tags.length > 0 && (
+                  <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                    {p.tags.map((t: string) => (
+                      <span key={t}>#{t}</span>
+                    ))}
+                  </p>
+                )}
+
+                {(p as any).sample_url && !myTransaction && !isOwner && (
+                  <div className="mt-8">
+                    <h2 className="text-lg font-semibold">Zajrzyj do środka</h2>
+                    <p className="mb-3 mt-1 text-sm text-muted-foreground">
+                      To próbka. Pełną wersję dostaniesz po zakupie.
+                    </p>
+                    <SamplePreview url={(p as any).sample_url} title={p.title} />
+                  </div>
+                )}
+
+                {(p as any).license_terms && (
+                  <LicenseSummary
+                    terms={(p as any).license_terms}
+                    productTitle={p.title}
+                    sellerName={seller?.username ?? undefined}
+                  />
+                )}
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <LikeButton productId={p.id} sellerId={p.seller_id} className="h-11 rounded-full px-5" />
+                  <ShareButton title={p.title} url={productShareUrl(seo ?? p)} />
+                  {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
+                    <ReferralButton
+                      productId={p.id}
+                      productKey={productUrlKey(seo ?? p)}
+                      referrerId={user.id}
+                      pct={(p as any).affiliate_commission_pct}
+                      price={Number(p.price)}
+                    />
+                  )}
+                  {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
+                    <PickButton userId={user.id} productId={p.id} className="h-11 rounded-full px-5" />
+                  )}
+
+                  {!isOwner && isPublished && p.is_tradable && user && !myTransaction && (
+                    <Dialog open={exchangeOpen} onOpenChange={setExchangeOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" className="h-11 rounded-full px-5">
+                          <Repeat2 /> Zaproponuj wymianę
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Zaproponuj wymianę</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <p className="text-sm text-muted-foreground">
+                            Zaznacz jeden lub więcej swoich produktów, które chcesz zaoferować w
+                            zamian.
+                          </p>
+                          <div className="max-h-64 overflow-auto rounded-lg border border-border/40 divide-y divide-border/40">
+                            {(myProducts ?? []).length === 0 && (
+                              <p className="p-3 text-sm text-muted-foreground">
+                                Nie masz jeszcze produktów do wymiany.
+                              </p>
+                            )}
+                            {myProducts?.map((mp) => {
+                              const checked = offeredIds.includes(mp.id);
+                              return (
+                                <label
+                                  key={mp.id}
+                                  className="flex items-center gap-3 p-3 cursor-pointer hover:bg-muted/40"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    className="h-4 w-4 accent-primary"
+                                    checked={checked}
+                                    onChange={() =>
+                                      setOfferedIds((prev) =>
+                                        checked ? prev.filter((x) => x !== mp.id) : [...prev, mp.id],
+                                      )
+                                    }
+                                  />
+                                  <span className="text-sm line-clamp-1">{mp.title}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                          <Textarea
+                            placeholder="Wiadomość (opcjonalna) — możesz tu negocjować warunki"
+                            value={message}
+                            onChange={(e) => setMessage(e.target.value)}
+                          />
+                        </div>
+                        <DialogFooter>
+                          <Button
+                            onClick={proposeExchange}
+                            disabled={offeredIds.length === 0}
+                          >
+                            Wyślij propozycję
+                            {offeredIds.length > 1 ? ` (${offeredIds.length} produkty)` : ""}
+                          </Button>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </div>
+
+                <ProductReviews
+                  productId={p.id}
+                  sellerId={p.seller_id}
+                  transactionId={myTransaction?.id ?? null}
+                />
+              </div>
+            </div>
+
+            <aside data-testid="product-purchase-panel" className="order-2 min-w-0 rounded-[20px] bg-card lg:min-h-[clamp(640px,calc(100dvh-180px),900px)]">
+              <div className="px-5 py-7 sm:px-10 sm:py-10">
                 {!isPublished && (
                   <p className="mb-6 rounded-xl bg-tint p-4 text-sm leading-relaxed text-foreground/80">
                     {p.status === "archived"
@@ -705,122 +823,6 @@ function ProductPage() {
                 )}
               </div>
             </aside>
-
-            <div className="min-w-0 rounded-[20px] bg-card px-5 py-7 sm:px-10 lg:rounded-t-none lg:pb-10">
-              <h2 className="sr-only">Opis produktu</h2>
-              <ExpandableDescription text={p.description ?? ""} />
-              {p.tags && p.tags.length > 0 && (
-                <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                  {p.tags.map((t: string) => (
-                    <span key={t}>#{t}</span>
-                  ))}
-                </p>
-              )}
-
-              {(p as any).sample_url && !myTransaction && !isOwner && (
-                <div className="mt-8">
-                  <h2 className="text-lg font-semibold">Zajrzyj do środka</h2>
-                  <p className="mb-3 mt-1 text-sm text-muted-foreground">
-                    To próbka. Pełną wersję dostaniesz po zakupie.
-                  </p>
-                  <SamplePreview url={(p as any).sample_url} title={p.title} />
-                </div>
-              )}
-
-              {(p as any).license_terms && (
-                <LicenseSummary
-                  terms={(p as any).license_terms}
-                  productTitle={p.title}
-                  sellerName={seller?.username ?? undefined}
-                />
-              )}
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <LikeButton productId={p.id} sellerId={p.seller_id} className="h-11 rounded-full px-5" />
-                <ShareButton title={p.title} url={productShareUrl(seo ?? p)} />
-                {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
-                  <ReferralButton
-                    productId={p.id}
-                    productKey={productUrlKey(seo ?? p)}
-                    referrerId={user.id}
-                    pct={(p as any).affiliate_commission_pct}
-                    price={Number(p.price)}
-                  />
-                )}
-                {user && !isOwner && isPublished && (p as any).affiliate_commission_pct > 0 && (
-                  <PickButton userId={user.id} productId={p.id} className="h-11 rounded-full px-5" />
-                )}
-
-                {!isOwner && isPublished && p.is_tradable && user && !myTransaction && (
-                  <Dialog open={exchangeOpen} onOpenChange={setExchangeOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant="outline" className="h-11 rounded-full px-5">
-                        <Repeat2 /> Zaproponuj wymianę
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Zaproponuj wymianę</DialogTitle>
-                      </DialogHeader>
-                      <div className="space-y-4">
-                        <p className="text-sm text-muted-foreground">
-                          Zaznacz jeden lub więcej swoich produktów, które chcesz zaoferować w
-                          zamian.
-                        </p>
-                        <div className="max-h-64 overflow-auto rounded-lg border border-border/40 divide-y divide-border/40">
-                          {(myProducts ?? []).length === 0 && (
-                            <p className="p-3 text-sm text-muted-foreground">
-                              Nie masz jeszcze produktów do wymiany.
-                            </p>
-                          )}
-                          {myProducts?.map((mp) => {
-                            const checked = offeredIds.includes(mp.id);
-                            return (
-                              <label
-                                key={mp.id}
-                                className="flex items-center gap-3 p-3 cursor-pointer hover:bg-muted/40"
-                              >
-                                <input
-                                  type="checkbox"
-                                  className="h-4 w-4 accent-primary"
-                                  checked={checked}
-                                  onChange={() =>
-                                    setOfferedIds((prev) =>
-                                      checked ? prev.filter((x) => x !== mp.id) : [...prev, mp.id],
-                                    )
-                                  }
-                                />
-                                <span className="text-sm line-clamp-1">{mp.title}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                        <Textarea
-                          placeholder="Wiadomość (opcjonalna) — możesz tu negocjować warunki"
-                          value={message}
-                          onChange={(e) => setMessage(e.target.value)}
-                        />
-                      </div>
-                      <DialogFooter>
-                        <Button
-                          onClick={proposeExchange}
-                          disabled={offeredIds.length === 0}
-                        >
-                          Wyślij propozycję
-                          {offeredIds.length > 1 ? ` (${offeredIds.length} produkty)` : ""}
-                        </Button>
-                      </DialogFooter>
-                    </DialogContent>
-                  </Dialog>
-                )}
-              </div>
-
-              <ProductReviews
-                productId={p.id}
-                sellerId={p.seller_id}
-                transactionId={myTransaction?.id ?? null}
-              />
-            </div>
           </div>
           {!isOwner && isPublished && !myTransaction && (
             <MobileBuyBar
