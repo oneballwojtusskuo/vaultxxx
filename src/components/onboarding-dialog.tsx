@@ -20,6 +20,7 @@ import { validateUploadedFile } from "@/lib/upload-validate.functions";
 import { uploadAvatarFile } from "@/lib/avatar-upload";
 import { notifyAdminSignup } from "@/lib/admin-notify.functions";
 import { shouldDeferOnboardingForBuyer } from "@/lib/guest-checkout";
+import { passwordErrorMessage } from "@/lib/auth-errors";
 import { useRouterState } from "@tanstack/react-router";
 
 /**
@@ -133,7 +134,7 @@ export function OnboardingDialog() {
       });
       if (pwErr) {
         setSaving(false);
-        return toast.error(pwErr.message);
+        return toast.error(passwordErrorMessage(pwErr));
       }
     }
 

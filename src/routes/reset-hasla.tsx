@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { passwordErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/reset-hasla")({
   staticData: { sitemap: false },
@@ -47,7 +48,7 @@ function ResetPasswordPage() {
     setSaving(true);
     const { error } = await supabase.auth.updateUser({ password });
     setSaving(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(passwordErrorMessage(error));
     toast.success("Hasło zostało zmienione.");
     navigate({ to: "/browse" });
   };

@@ -24,11 +24,8 @@ export function LikeButton({
   const { data: count = 0 } = useQuery({
     queryKey: ["likes-count", productId],
     queryFn: async () => {
-      const { count } = await supabase
-        .from("product_likes")
-        .select("*", { count: "exact", head: true })
-        .eq("product_id", productId);
-      return count ?? 0;
+      const { data } = await supabase.rpc("product_like_count", { _product_id: productId });
+      return Number(data ?? 0);
     },
   });
 

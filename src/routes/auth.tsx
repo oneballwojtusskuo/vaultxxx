@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
+import { passwordErrorMessage } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
@@ -136,7 +137,7 @@ function AuthPage() {
       },
     });
     setLoading(false);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(passwordErrorMessage(error));
     setPendingEmail(email);
     setShowSpamNotice(true);
     // Wait on THIS tab/device until the e-mail is confirmed (link may be opened elsewhere),

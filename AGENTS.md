@@ -22,3 +22,7 @@
 - Keep mobile header navigation in the existing account dropdown rather than a secondary horizontal strip; retain desktop navigation to avoid crowding phone screens.
 - Purchased files are streamed from the same-origin token download route as generic attachments (download-delivery helper) so browsers save rather than preview them; in-app browsers keep the signed-link redirect because they cannot save files.
 - Sub-pages other than product and profile compose the shared page-layout components (PageShell, PageHeading, FormSection, Topic) with styles scoped to .page-shell/.page-form, so restyling them cannot leak into the homepage, product or profile pages.
+- Payment environment is decided by the server from the request host (payment-env.server.ts), never trusted from the client; otherwise test cards on the public site would unlock real files.
+- Administrator access comes only from user_roles rows, never from an email address or token claims, because emails can be typed by anyone.
+- Members get column-level INSERT/UPDATE grants limited to fields the UI writes, and public views get SELECT only; new writable columns need an explicit grant.
+- Uploaded product files are insert-only for sellers, so content cannot be swapped after moderation or purchase.

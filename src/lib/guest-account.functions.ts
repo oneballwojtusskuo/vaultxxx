@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { validateUsername } from "./profanity";
+import { passwordErrorMessage } from "./auth-errors";
 import { canClaimGuestAccount, hashClaimToken } from "./guest-claim";
 
 const ClaimSchema = z.object({
@@ -38,7 +39,7 @@ export const claimGuestAccount = createServerFn({ method: "POST" })
       user_metadata: { passwordless_checkout: "false", guest_checkout: "false" },
       app_metadata: { guest_claim_hash: null },
     });
-    if (error) return { ok: false as const, error: "Nie udało się zapisać hasła." };
+    if (error) return { ok: false as const, error: error.code === "weak_password" ? passwordErrorMessage(error) : "Nie udało się zapisać hasła." };
     await supabaseAdmin
       .from("profiles")
       .update({ username: data.username, display_name: data.username, onboarding_completed: true } as any)

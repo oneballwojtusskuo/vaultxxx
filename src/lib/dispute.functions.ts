@@ -175,7 +175,9 @@ export const getDisputeChat = createServerFn({ method: "POST" })
       .from("user_roles")
       .select("user_id")
       .eq("role", "admin");
-    const adminIds = new Set((adminRows ?? []).map((r: any) => r.user_id));
+    // Only administrators who wrote in this thread, never the full staff list.
+    const senderIds = new Set((messages ?? []).map((m: any) => m.sender_id));
+    const adminIds = new Set((adminRows ?? []).map((r: any) => r.user_id).filter((id: string) => senderIds.has(id)));
 
     return {
       thread,

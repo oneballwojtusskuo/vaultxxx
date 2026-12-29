@@ -121,6 +121,7 @@ async function runPurchase(
         .from("profiles")
         .select("id")
         .eq("id", data.referralUserId)
+        .eq("is_banned", false)
         .maybeSingle();
       if (refProfile) {
         affiliateUserId = data.referralUserId;

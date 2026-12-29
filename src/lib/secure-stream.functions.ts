@@ -16,6 +16,8 @@ export const getSecureStreamUrl = createServerFn({ method: "POST" })
     const { userId } = context;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getRequestMeta, writeAuditLog } = await import("@/lib/audit.server");
+    const { isBannedUser } = await import("@/lib/admin-auth.server");
+    if (await isBannedUser(userId)) throw new Response("Forbidden", { status: 403 });
     const requestMeta = getRequestMeta();
     let buyerTransactionId: string | null = null;
 

@@ -117,3 +117,9 @@
 - [x] Public pages: affiliate page, help, guides, legal documents, copyright report, sign-in, password reset, 404.
 - [x] Account pages: dashboard, exchanges, messages, notifications, likes, disputes, my data, listing form.
 - [x] Check 390px and desktop as a guest and on a test account.
+
+# Security review
+- [x] Close public profile writes, test payments on the public site, admin by e-mail, over-broad member writes and file swaps.
+- [ ] After the user publishes: restrict product_likes reads to the owner (the published version still counts likes directly).
+- [ ] User decision: rules against buying through one's own second-account referral link.
+- [ ] Caller check for the hourly escrow address; the existing schedule cannot be migrated automatically.
