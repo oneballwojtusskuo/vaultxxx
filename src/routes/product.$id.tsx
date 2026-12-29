@@ -30,7 +30,7 @@ import { Link2 as LinkIcon, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import {
-  setReferralCookie,
+  rememberReferral,
   getReferralCookie,
   buildReferralLink,
   clearReferralCookie,
@@ -59,6 +59,7 @@ import { getSecureStreamUrl } from "@/lib/secure-stream.functions";
 import { purchaseProduct, purchaseAsGuest } from "@/lib/purchase.functions";
 import { claimGuestAccount } from "@/lib/guest-account.functions";
 import { getCheckoutDownload } from "@/lib/checkout-download.functions";
+import { onConsentChange } from "@/lib/consent";
 import { Input } from "@/components/ui/input";
 import { getProductDetails } from "@/lib/product.functions";
 import { generateLicensePdf } from "@/lib/license-pdf";
@@ -147,16 +148,22 @@ function ProductPage() {
   const id = p?.id ?? seo?.id ?? "";
 
   // Capture ?ref=<userId> into a per-product cookie (30 days), then clean URL.
+  // Until the visitor agrees to affiliate cookies the link keeps its ref, so a reload loses nothing.
   useEffect(() => {
     if (typeof window === "undefined" || !id) return;
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref");
-    if (ref && user?.id !== ref) {
-      setReferralCookie(id, ref);
-      params.delete("ref");
-      const clean = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+    if (!ref || user?.id === ref) return;
+    const capture = () => {
+      if (!rememberReferral(id, ref)) return;
+      const current = new URLSearchParams(window.location.search);
+      if (!current.has("ref")) return;
+      current.delete("ref");
+      const clean = window.location.pathname + (current.toString() ? `?${current.toString()}` : "");
       window.history.replaceState({}, "", clean);
-    }
+    };
+    capture();
+    return onConsentChange(capture);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 

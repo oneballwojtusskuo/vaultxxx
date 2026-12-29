@@ -141,4 +141,4 @@
 # Cookie settings
 - [x] Open cookie settings as their own closable dialog, connect the analytics choice to the statistics and delete affiliate cookies on withdrawal.
 - [x] Verify first visit, later change, cancel, earlier saved answers and the signed-in record at 1280/390/320px; 100 tests passed.
-- [ ] Keep the affiliate referral when a visitor accepts cookies only after opening the link (approved by the user).
+- [x] Keep the affiliate referral when a visitor accepts cookies only after opening the link; a declined consent still stores nothing.

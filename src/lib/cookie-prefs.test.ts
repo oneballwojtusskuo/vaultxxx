@@ -22,7 +22,7 @@ function browser() {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
   });
-  vi.stubGlobal("window", { gtag, dispatchEvent: vi.fn() });
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { gtag }));
   vi.stubGlobal("navigator", {});
   return { jar, gtag };
 }
@@ -36,15 +36,30 @@ describe("cookie choices", () => {
   it("withdrawing affiliate consent removes stored referrals and keeps other cookies", async () => {
     const { jar } = browser();
     const { ALL_ON, saveCookiePrefs } = await import("./cookie-prefs");
-    const { getReferralCookie, setReferralCookie } = await import("./affiliate");
+    const { getReferralCookie, rememberReferral } = await import("./affiliate");
     jar.set("inne", "1");
     saveCookiePrefs(ALL_ON);
-    setReferralCookie(PRODUCT, "polecajacy");
+    rememberReferral(PRODUCT, "polecajacy");
     expect(getReferralCookie(PRODUCT)).toBe("polecajacy");
 
     saveCookiePrefs({ ...ALL_ON, affiliation: false });
     expect(getReferralCookie(PRODUCT)).toBeNull();
     expect(jar.get("inne")).toBe("1");
+  });
+
+  it("keeps a referral when consent comes only after opening the affiliate link", async () => {
+    const { jar } = browser();
+    const { ALL_OFF, ALL_ON, saveCookiePrefs } = await import("./cookie-prefs");
+    const { getReferralCookie, rememberReferral } = await import("./affiliate");
+    expect(rememberReferral(PRODUCT, "polecajacy")).toBe(false);
+    expect(jar.size).toBe(0);
+
+    saveCookiePrefs(ALL_OFF);
+    expect(jar.size).toBe(0);
+    expect(getReferralCookie(PRODUCT)).toBeNull();
+
+    saveCookiePrefs(ALL_ON);
+    expect(getReferralCookie(PRODUCT)).toBe("polecajacy");
   });
 
   it("passes each analytics choice on to the statistics", async () => {
