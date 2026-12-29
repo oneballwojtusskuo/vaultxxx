@@ -160,7 +160,9 @@ export function SiteHeader({ homepageSearch }: { homepageSearch?: ReactNode }) {
                     className="relative size-11 text-foreground hover:text-foreground"
                   >
                     <UserIcon className="size-5" />
-                    <UnreadBadge count={unreadTotal} />
+                    <span className="lg:hidden">
+                      <UnreadBadge count={unreadTotal} />
+                    </span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56 rounded-xl border-border p-2 shadow-none [&_[role=menuitem]]:min-h-10">
