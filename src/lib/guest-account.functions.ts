@@ -10,7 +10,11 @@ const ClaimSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
-/** Sets password + username on a silently created guest account, using the one-time claim token. */
+/**
+ * Sets password + username on a silently created guest account, using the one-time claim token.
+ * The mailbox stays unconfirmed: anyone can type someone else's address at checkout, so the
+ * owner has to open the confirmation e-mail before the account can be signed in to.
+ */
 export const claimGuestAccount = createServerFn({ method: "POST" })
   .inputValidator((input) => ClaimSchema.parse(input))
   .handler(async ({ data }) => {
@@ -31,7 +35,6 @@ export const claimGuestAccount = createServerFn({ method: "POST" })
     if (taken) return { ok: false as const, error: "Ta nazwa użytkownika jest już zajęta" };
     const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, {
       password: data.password,
-      email_confirm: true,
       user_metadata: { passwordless_checkout: "false", guest_checkout: "false" },
       app_metadata: { guest_claim_hash: null },
     });

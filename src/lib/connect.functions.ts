@@ -6,6 +6,12 @@ import { trustedAppOrigin } from "./access-security";
 
 const EnvSchema = z.object({ environment: z.enum(["sandbox", "live"]) });
 
+/** Test Stripe accounts and transfers exist only on previews. */
+async function paymentEnv(requested?: "sandbox" | "live") {
+  const { requestPaymentEnv } = await import("@/lib/payment-env.server");
+  return requestPaymentEnv(requested);
+}
+
 function appOrigin() {
   const req = getRequest();
   const h = req?.headers.get("origin");
@@ -20,6 +26,7 @@ export const startConnectOnboarding = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     try {
+      await paymentEnv(data.environment);
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { createStripeClient } = await import("@/lib/stripe.server");
       const stripe: any = createStripeClient(data.environment);
@@ -90,6 +97,7 @@ export const getConnectStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => EnvSchema.parse(i))
   .handler(async ({ data, context }) => {
+    await paymentEnv(data.environment);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("stripe_connect_accounts")
@@ -131,6 +139,7 @@ export const getStripeDashboardLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => EnvSchema.parse(i))
   .handler(async ({ data, context }) => {
+    await paymentEnv(data.environment);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     const { data: row } = await supabaseAdmin
@@ -155,27 +164,31 @@ export const getAffiliateWallet = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { AFFILIATE_MIN_WITHDRAWAL_PLN } = await import("@/lib/connect.server");
-    const [{ data: txs }, { data: payouts }] = await Promise.all([
+    const env = await paymentEnv();
+    const [{ data: allTxs }, { data: allPayouts }] = await Promise.all([
       supabaseAdmin
         .from("transactions")
-        .select("affiliate_amount, status")
+        .select("affiliate_amount, status, stripe_env")
         .eq("affiliate_user_id", context.userId),
       supabaseAdmin
         .from("affiliate_payouts")
-        .select("id, amount, currency, status, paid_at, created_at, error")
+        .select("id, amount, currency, status, paid_at, created_at, error, environment")
         .eq("user_id", context.userId)
         .order("created_at", { ascending: false }),
     ]);
+    // Test-mode commissions never count towards a real balance.
+    const txs = (allTxs ?? []).filter((t) => env === "sandbox" || t.stripe_env === "live");
+    const payouts = (allPayouts ?? []).filter((p) => env === "sandbox" || p.environment === "live");
     let earned = 0;
     let pending = 0;
-    for (const t of txs ?? []) {
+    for (const t of txs) {
       const a = Number(t.affiliate_amount ?? 0);
       if (t.status === "released" || t.status === "completed") earned += a;
       else if (t.status === "held" || t.status === "disputed") pending += a;
     }
     let withdrawn = 0;
     let paid = 0;
-    for (const p of payouts ?? []) {
+    for (const p of payouts) {
       if (p.status === "processing" || p.status === "paid") withdrawn += Number(p.amount);
       if (p.status === "paid") paid += Number(p.amount);
     }
@@ -184,7 +197,7 @@ export const getAffiliateWallet = createServerFn({ method: "GET" })
       available: +Math.max(earned - withdrawn, 0).toFixed(2),
       paid: +paid.toFixed(2),
       min: AFFILIATE_MIN_WITHDRAWAL_PLN,
-      history: payouts ?? [],
+      history: payouts,
     };
   });
 
@@ -193,6 +206,7 @@ export const withdrawAffiliateBalance = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => EnvSchema.parse(i))
   .handler(async ({ data, context }) => {
+    await paymentEnv(data.environment);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
     const { AFFILIATE_MIN_WITHDRAWAL_PLN } = await import("@/lib/connect.server");

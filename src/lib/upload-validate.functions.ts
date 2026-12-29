@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { isSellerFile } from "./access-security";
 
 const InputSchema = z.object({
   bucket: z.enum(["product-previews", "product-files", "avatars"]),
@@ -44,7 +45,7 @@ export const validateUploadedFile = createServerFn({ method: "POST" })
     // The convention used by sell.tsx and the profile flow is that uploaded
     // paths always start with `<user-id>/`. Enforce that so users cannot
     // ask the server to validate (or delete) files owned by other users.
-    if (!data.path.startsWith(`${userId}/`)) {
+    if (!isSellerFile(data.path, userId)) {
       throw new Response("Forbidden", { status: 403 });
     }
 

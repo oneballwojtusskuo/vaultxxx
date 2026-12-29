@@ -2,16 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-async function isAdmin(supabaseAdmin: any, userId: string, claims: unknown) {
-  const { isOwnerAdminEmail } = await import("@/lib/admin-auth.server");
-  if (isOwnerAdminEmail(claims)) return true;
-  const { data } = await supabaseAdmin
-    .from("user_roles")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  return Boolean(data);
+async function isAdmin(userId: string) {
+  const { hasAdminRole } = await import("@/lib/admin-auth.server");
+  return hasAdminRole(userId);
 }
 
 async function notify(
@@ -135,7 +128,7 @@ export const getDisputeChat = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ transactionId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = await isAdmin(supabaseAdmin, context.userId, context.claims);
+    const admin = await isAdmin(context.userId);
 
     const { data: tx } = await supabaseAdmin
       .from("transactions")
@@ -210,7 +203,7 @@ export const sendDisputeMessage = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = await isAdmin(supabaseAdmin, context.userId, context.claims);
+    const admin = await isAdmin(context.userId);
     const { data: tx } = await supabaseAdmin
       .from("transactions")
       .select("id, buyer_id, seller_id, status")
@@ -274,14 +267,19 @@ export const resolveDispute = createServerFn({ method: "POST" })
     }
 
     if (data.outcome === "release") {
-      await supabaseAdmin
+      const { data: released, error: releaseError } = await supabaseAdmin
         .from("transactions")
         .update({
           status: "released",
           released_at: new Date().toISOString(),
           payout_status: "queued",
         } as any)
-        .eq("id", tx.id);
+        .eq("id", tx.id)
+        .in("status", ["held", "disputed"])
+        .select("id")
+        .maybeSingle();
+      if (releaseError) throw releaseError;
+      if (!released) throw new Response("Ten spór nie jest już otwarty", { status: 400 });
       const { payoutSellerForTransaction } = await import("@/lib/connect.server");
       await payoutSellerForTransaction(supabaseAdmin, tx.id);
     } else {
@@ -289,10 +287,13 @@ export const resolveDispute = createServerFn({ method: "POST" })
       if (pi) {
         try {
           const { createStripeClient, getServerStripeEnv } = await import("@/lib/stripe.server");
-          const stripe = createStripeClient(getServerStripeEnv());
-          await stripe.refunds.create({ payment_intent: pi });
+          const env = tx.stripe_env === "sandbox" || tx.stripe_env === "live" ? tx.stripe_env : getServerStripeEnv();
+          const stripe = createStripeClient(env);
+          await stripe.refunds.create({ payment_intent: pi }, { idempotencyKey: `dispute-refund-${tx.id}` });
         } catch (e) {
+          // Never report a refund that did not happen.
           console.error("Stripe refund failed", e);
+          throw new Error("Zwrot nie powiódł się w Stripe. Spór pozostaje otwarty — spróbuj ponownie.");
         }
       }
       await supabaseAdmin

@@ -77,7 +77,7 @@ export const moderateProduct = createServerFn({ method: "POST" })
     if (data.status === "archived") {
       const { error } = await supabaseAdmin
         .from("products")
-        .update({ status: "archived", review_notes: data.reviewNotes ?? null } as any)
+        .update({ status: "archived", review_notes: data.reviewNotes ?? null, ai_review_status: "archived_by_admin" } as any)
         .eq("id", data.productId)
         .eq("status", "published");
       if (error) throw error;
@@ -141,6 +141,7 @@ export const moderateProduct = createServerFn({ method: "POST" })
         review_notes: data.reviewNotes ?? null,
         reviewed_at: new Date().toISOString(),
         reviewed_by: context.userId,
+        ai_review_status: "approved_by_admin",
       } as any)
       .eq("id", data.productId);
     if (error) throw error;

@@ -23,15 +23,19 @@ export const confirmDelivery = createServerFn({ method: "POST" })
     if (tx.buyer_id !== userId) throw new Response("Forbidden", { status: 403 });
     if (tx.status !== "held") throw new Response("Transaction is not in escrow", { status: 400 });
 
-    const { error: uErr } = await supabaseAdmin
+    const { data: moved, error: uErr } = await supabaseAdmin
       .from("transactions")
       .update({
         status: "released" as any,
         released_at: new Date().toISOString(),
         payout_status: "queued",
       } as any)
-      .eq("id", tx.id);
+      .eq("id", tx.id)
+      .eq("status", "held")
+      .select("id")
+      .maybeSingle();
     if (uErr) throw new Response(uErr.message, { status: 500 });
+    if (!moved) throw new Response("Transaction is not in escrow", { status: 400 });
 
     // Send the seller's share straight to their Stripe account.
     const { payoutSellerForTransaction } = await import("@/lib/connect.server");
@@ -77,15 +81,19 @@ export const disputeDelivery = createServerFn({ method: "POST" })
     if (tx.status !== "held")
       throw new Response("Only held transactions can be disputed", { status: 400 });
 
-    const { error: uErr } = await supabaseAdmin
+    const { data: moved, error: uErr } = await supabaseAdmin
       .from("transactions")
       .update({
         status: "disputed" as any,
         disputed_at: new Date().toISOString(),
         dispute_reason: data.reason,
       } as any)
-      .eq("id", tx.id);
+      .eq("id", tx.id)
+      .eq("status", "held")
+      .select("id")
+      .maybeSingle();
     if (uErr) throw new Response(uErr.message, { status: 500 });
+    if (!moved) throw new Response("Transaction is not in escrow", { status: 400 });
 
     await supabaseAdmin.from("seller_notifications").insert({
       user_id: tx.seller_id,

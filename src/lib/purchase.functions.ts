@@ -58,6 +58,8 @@ async function runPurchase(
   data: PurchaseInput,
   extraMeta: Record<string, string> = {},
 ) {
+    const { requestPaymentEnv } = await import("@/lib/payment-env.server");
+    const env = requestPaymentEnv(data.environment);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { getRequestMeta, writeAuditLog } = await import("@/lib/audit.server");
     const { computeLicenseHash } = await import("@/lib/license");
@@ -219,7 +221,6 @@ async function runPurchase(
     }
 
     // ---- Stripe Embedded Checkout ----
-    const env = data.environment ?? "sandbox";
     const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
 
     const currency = String(product.currency ?? "PLN").toLowerCase();
@@ -363,6 +364,9 @@ export const purchaseAsGuest = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { email, ageConsentAccepted: _a, ...purchase } = data;
+    // Refuse a test payment on the public site before an account is created.
+    const { requestPaymentEnv } = await import("@/lib/payment-env.server");
+    requestPaymentEnv(purchase.environment);
     const { data: existingId } = await (supabaseAdmin as any).rpc("find_user_id_by_email", {
       _email: email,
     });

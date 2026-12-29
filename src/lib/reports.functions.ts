@@ -2,30 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-const OWNER_ADMIN_EMAIL = "chujcinaryjsuko@gmail.com";
-
-function getClaimEmail(claims: unknown) {
-  const c = claims as { email?: unknown; user_metadata?: { email?: unknown } };
-  const email = typeof c.email === "string" ? c.email : c.user_metadata?.email;
-  return typeof email === "string" ? email.toLowerCase() : "";
-}
-
-async function assertAdmin(supabaseAdmin: any, context: { claims: unknown; userId: string }) {
-  if (getClaimEmail(context.claims) === OWNER_ADMIN_EMAIL) {
-    await supabaseAdmin
-      .from("user_roles")
-      .upsert({ user_id: context.userId, role: "admin" }, { onConflict: "user_id,role" });
-    return;
-  }
-
-  const { data, error } = await supabaseAdmin
-    .from("user_roles")
-    .select("id")
-    .eq("user_id", context.userId)
-    .eq("role", "admin")
-    .maybeSingle();
-  if (error) throw error;
-  if (!data) throw new Response("Forbidden", { status: 403 });
+async function assertAdmin(context: { userId: string }) {
+  const { getAdminClientForContext } = await import("@/lib/admin-auth.server");
+  await getAdminClientForContext(context);
 }
 
 export const listReports = createServerFn({ method: "GET" })
@@ -39,7 +18,7 @@ export const listReports = createServerFn({ method: "GET" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await assertAdmin(supabaseAdmin, context);
+    await assertAdmin(context);
 
     let q = supabaseAdmin.from("reports").select("*").order("created_at", { ascending: false });
     if (data.status !== "all") q = q.eq("status", data.status);
@@ -91,7 +70,7 @@ export const updateReportStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await assertAdmin(supabaseAdmin, context);
+    await assertAdmin(context);
     const isFinal = data.status === "resolved" || data.status === "dismissed";
     const { error } = await supabaseAdmin
       .from("reports")
@@ -118,7 +97,7 @@ export const takedownProduct = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await assertAdmin(supabaseAdmin, context);
+    await assertAdmin(context);
 
     const { data: product, error: fetchErr } = await supabaseAdmin
       .from("products")
@@ -177,7 +156,7 @@ export const setUserBan = createServerFn({ method: "POST" })
     if (data.userId === context.userId)
       throw new Response("Nie możesz zablokować samego siebie", { status: 400 });
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await assertAdmin(supabaseAdmin, context);
+    await assertAdmin(context);
 
     const { error: pErr } = await supabaseAdmin
       .from("profiles")

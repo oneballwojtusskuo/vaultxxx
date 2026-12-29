@@ -190,6 +190,20 @@
       "when": 1798455415195,
       "tag": "0026_conservative_polish_search_families",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798545598483,
+      "tag": "0027_migration",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798545861665,
+      "tag": "0028_migration",
+      "breakpoints": true
     }
   ]
 }

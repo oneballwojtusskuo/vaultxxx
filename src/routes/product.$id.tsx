@@ -129,6 +129,7 @@ function ProductPage() {
   // Post-payment "create account" box: email + token come from sessionStorage, read after mount.
   const [guestClaim, setGuestClaim] = useState<{ email: string; token: string } | null>(null);
   const [claimBoxOpen, setClaimBoxOpen] = useState(false);
+  const [claimConfirmEmail, setClaimConfirmEmail] = useState<string | null>(null);
 
   const {
     data: p,
@@ -218,15 +219,17 @@ function ProductPage() {
     try {
       const res = await claimFn({ data: { email, claimToken, username: claimUser.trim().toLowerCase(), password: claimPass } });
       if (!res.ok) return toast.error(res.error);
-      const { error: signErr } = await supabase.auth.signInWithPassword({ email, password: claimPass });
-      if (signErr) return toast.error(signErr.message);
+      const { error: mailErr } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/dashboard` },
+      });
       sessionStorage.removeItem("vlnd_guest_claim");
-      sessionStorage.removeItem("vlnd_guest_email");
-      setGuestDoneEmail(null);
-      setGuestClaim(null);
       setClaimBoxOpen(false);
-      toast.success("Konto gotowe — możesz pobrać plik.");
-      void refetchTx();
+      setClaimPass("");
+      setClaimConfirmEmail(email);
+      if (mailErr) toast.error("Konto zapisane, ale e-mail nie wyszedł. Użyj „Nie pamiętasz hasła?” na stronie logowania.");
+      else toast.success("Konto zapisane — potwierdź adres w e-mailu, żeby się zalogować.");
     } catch (e: any) {
       toast.error(e?.message ?? "Nie udało się zapisać. Spróbuj ponownie.");
     } finally {
@@ -866,7 +869,11 @@ function ProductPage() {
               <div className="flex justify-center py-4"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
             ) : null}
             {returnDl?.status === "ready" && guestClaim && !user ? (
-              claimBoxOpen ? (
+              claimConfirmEmail ? (
+                <p className="text-xs leading-relaxed text-muted-foreground text-center">
+                  Konto zapisane. Kliknij link potwierdzający wysłany na <strong>{claimConfirmEmail}</strong>, żeby się zalogować.
+                </p>
+              ) : claimBoxOpen ? (
                 <div className="space-y-3 rounded-lg border border-border/50 bg-muted/30 p-4">
                   <p className="text-sm font-medium">
                     Chcesz mieć stały dostęp do zakupionych plików w panelu vlnd?
@@ -918,7 +925,11 @@ function ProductPage() {
                   <>E-mail nie został wysłany. Ustaw hasło, żeby pobrać plik i zachować dostęp w panelu.</>
                 )}
               </p>
-              {guestDownloadUrl && !claimBoxOpen ? (
+              {claimConfirmEmail ? (
+                <p className="text-xs leading-relaxed text-muted-foreground text-center">
+                  Konto zapisane. Kliknij link potwierdzający wysłany na <strong>{claimConfirmEmail}</strong>, żeby się zalogować.
+                </p>
+              ) : guestDownloadUrl && !claimBoxOpen ? (
                 <Button variant="outline" className="w-full" onClick={() => setClaimBoxOpen(true)}>
                   <UserPlus className="h-4 w-4 mr-2" />
                   Załóż konto i miej pliki w panelu
