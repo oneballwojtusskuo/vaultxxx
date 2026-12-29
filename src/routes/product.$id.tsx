@@ -72,6 +72,9 @@ import { buyerFeeOf, buyerPriceOf, formatPrice, PAYMENT_FEES, PAYMENT_METHODS, t
 import { EscrowActions } from "@/components/escrow-actions";
 import { BackLink } from "@/components/back-link";
 import { plural } from "@/lib/plural";
+import blikLogo from "@/assets/blik-mark.svg.asset.json";
+import p24Logo from "@/assets/przelewy24.svg.asset.json";
+import { CreditCard, LockKeyhole } from "lucide-react";
 import JSZip from "jszip";
 
 export const Route = createFileRoute("/product/$id")({
@@ -732,30 +735,32 @@ function ProductPage() {
 
                 {!isOwner && isPublished && !myTransaction && (
                   <div id="panel-zakupu" className="scroll-mt-6">
-                    {!user && (
+                    <h2 className="mb-6 text-2xl font-semibold tracking-tight">{isFree ? "Odbierz produkt" : "Kup produkt"}</h2>
+                    {(
                       <div className="mb-6">
                         <label htmlFor="guest-email" className="font-semibold">
-                          Twój e-mail
+                          Adres e-mail
                         </label>
                         <Input
                           id="guest-email"
                           type="email"
                           placeholder="np. jan@gmail.com"
-                          value={guestEmail}
+                          value={user?.email ?? guestEmail}
+                          readOnly={!!user}
                           onChange={(e) => {
                             setGuestEmail(e.target.value);
                             setGuestNeedsLogin(false);
                           }}
                           maxLength={255}
                           autoComplete="email"
-                          className="mt-2 h-[52px] rounded-full px-5 md:text-base"
+                          className="mt-2 h-[52px] rounded-full border-input bg-background px-5 text-base md:text-base"
                         />
                         <p className="mt-2 px-1 text-sm leading-relaxed text-muted-foreground">
-                          {isFree
+                          {user ? "Produkt zostanie przypisany do Twojego konta." : isFree
                             ? "Bez rejestracji — plik pobierzesz od razu, a link dostaniesz też na e-mail."
                             : "Bez rejestracji — od razu przejdziesz do płatności, a po niej pobierzesz plik."}
                         </p>
-                        {guestNeedsLogin && (
+                        {!user && guestNeedsLogin && (
                           <p className="mt-2 px-1 text-sm text-destructive">
                             Na ten adres masz już konto.{" "}
                             <Link
@@ -772,7 +777,7 @@ function ProductPage() {
                     {!isFree && String(p.currency).toUpperCase() === "PLN" && (
                       <div role="group" aria-labelledby="pay-method-label" className="mb-6">
                         <p id="pay-method-label" className="font-semibold">
-                          Metoda płatności
+                          Wybierz metodę płatności
                         </p>
                         <div className="mt-2 grid grid-cols-3 gap-2">
                           {PAYMENT_METHODS.map((m) => (
@@ -782,12 +787,15 @@ function ProductPage() {
                               aria-pressed={payMethod === m}
                               aria-label={`${PAYMENT_FEES[m].label}, ${formatPrice(buyerPriceOf(p.price, m), p.currency)}`}
                               onClick={() => setPayMethod(m)}
-                              className={`flex min-h-16 flex-col items-center justify-center rounded-lg border px-1 py-2 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${payMethod === m ? "border-primary ring-1 ring-primary" : "border-input hover:border-primary/50"}`}
+                              className={`relative flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 rounded-xl border px-1 py-3 transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring ${payMethod === m ? "border-primary bg-tint ring-1 ring-primary" : "border-input hover:border-primary/50"}`}
                             >
-                              <span className="text-[0.9375rem] font-semibold">
-                                {m === "card" ? "Karta" : PAYMENT_FEES[m].label}
+                              {payMethod === m && <Check className="absolute right-1.5 top-1.5 size-3.5 text-primary" aria-hidden="true" />}
+                              <span className="flex h-7 items-center justify-center">
+                                {m === "blik" ? <img src={blikLogo.url} alt="BLIK" width={52} height={28} className="h-7 w-[52px] object-contain" />
+                                  : m === "p24" ? <img src={p24Logo.url} alt="Przelewy24" width={84} height={28} className="h-7 w-[84px] max-w-full object-contain" />
+                                  : <span className="flex items-center gap-1.5 text-sm font-semibold"><CreditCard className="size-5" aria-hidden="true" />Karta</span>}
                               </span>
-                              <span className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                              <span className="text-xs tabular-nums text-muted-foreground">
                                 {formatPrice(buyerPriceOf(p.price, m), p.currency)}
                               </span>
                             </button>
@@ -795,6 +803,30 @@ function ProductPage() {
                         </div>
                       </div>
                     )}
+                    {!isFree && (
+                      <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+                        {payMethod === "blik" ? "Kod BLIK wpiszesz w następnym kroku, w bezpiecznym oknie płatności."
+                          : payMethod === "p24" ? "W następnym kroku wybierzesz bank i potwierdzisz płatność."
+                          : "Dane karty podasz w następnym kroku, w bezpiecznym oknie płatności."}
+                      </p>
+                    )}
+                    <div className="mb-6 rounded-xl bg-tint p-4 sm:p-5" data-testid="purchase-summary">
+                      <h3 className="mb-4 text-sm font-semibold">Podsumowanie zakupu</h3>
+                      <dl className="space-y-3 text-sm">
+                        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4">
+                          <dt className="min-w-0 break-words leading-relaxed">{p.title}</dt>
+                          <dd className="whitespace-nowrap tabular-nums">{formatPrice(p.price, p.currency)}</dd>
+                        </div>
+                        {!isFree && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 text-muted-foreground">
+                          <dt>Opłata serwisowa i płatności</dt>
+                          <dd className="whitespace-nowrap tabular-nums">{formatPrice(buyerFeeOf(p.price, payMethod), p.currency)}</dd>
+                        </div>}
+                        <div className="flex items-center justify-between gap-4 border-t border-border pt-4 font-semibold">
+                          <dt>Do zapłaty</dt>
+                          <dd className="whitespace-nowrap text-xl tabular-nums">{isFree ? "Bezpłatnie" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}</dd>
+                        </div>
+                      </dl>
+                    </div>
                     <Button
                       id="przycisk-zakupu"
                       onClick={buy}
@@ -806,6 +838,7 @@ function ProductPage() {
                         ? "Odbierz bezpłatnie"
                         : `Płacę ${formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}`}
                     </Button>
+                    {!isFree && <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="size-3.5" aria-hidden="true" />Płatność obsługiwana przez Stripe</p>}
                     <ClickwrapNotice isFree={isFree} isGuest={!user} />
                     {!user && (
                       <p className="mt-4 text-center text-sm">

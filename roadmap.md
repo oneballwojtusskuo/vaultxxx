@@ -133,3 +133,7 @@
 - [x] Open creator profiles at the banner while keeping navigation accessible above.
 - [x] Match desktop product-panel sizes with scrolling only in the content panel; retain mobile usability.
 - [x] Verify banner persistence and removal on a test account, public profile entry at 1280/390px and product layout at 1280/390px; 16 regression tests passed.
+
+# Naffy-inspired purchase panel
+- [x] Show the buyer email also while signed in, original payment logos and a clear purchase summary without changing payments.
+- [x] Verify email as a guest and on a test account, method switching, summary totals, loaded logos, equal desktop panels and no overflow at 390/320px; 14 pricing tests passed. No payment executed.
