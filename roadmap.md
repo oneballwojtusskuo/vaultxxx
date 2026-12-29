@@ -123,3 +123,7 @@
 - [ ] After the user publishes: restrict product_likes reads to the owner (the published version still counts likes directly).
 - [ ] User decision: rules against buying through one's own second-account referral link.
 - [ ] Caller check for the hourly escrow address; the existing schedule cannot be migrated automatically.
+
+# Registration after a guest download
+- [x] Offer prefilled mailbox password recovery for existing-account signup responses without changing downloads or confirming email ownership.
+- [x] Verify duplicate and new signup responses on desktop/mobile using intercepted auth requests; 12 regression tests passed. Actual email delivery remains unverified.

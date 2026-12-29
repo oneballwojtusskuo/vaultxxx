@@ -19,7 +19,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
-import { passwordErrorMessage } from "@/lib/auth-errors";
+import { passwordErrorMessage, signupNeedsRecovery } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
@@ -90,6 +90,7 @@ function AuthPage() {
   const [pendingEmail, setPendingEmail] = useState("");
   const [resetOpen, setResetOpen] = useState(false);
   const [resetEmail, setResetEmail] = useState("");
+  const [registrationRecovery, setRegistrationRecovery] = useState(false);
 
   const goNext = () => {
     if (nextPath) {
@@ -128,7 +129,7 @@ function AuthPage() {
       return toast.error("Potwierdź wymagania wieku i zaakceptuj dokumenty serwisu.");
     setLoading(true);
     const redirectTo = nextPath ? `${window.location.origin}${nextPath}` : window.location.origin;
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -137,6 +138,13 @@ function AuthPage() {
       },
     });
     setLoading(false);
+    if (signupNeedsRecovery(error, data.user)) {
+      setResetEmail(email.trim());
+      setRegistrationRecovery(true);
+      setResetOpen(true);
+      setPassword("");
+      return;
+    }
     if (error) return toast.error(passwordErrorMessage(error));
     setPendingEmail(email);
     setShowSpamNotice(true);
@@ -247,6 +255,7 @@ function AuthPage() {
                   type="button"
                   onClick={() => {
                     setResetEmail(email);
+                    setRegistrationRecovery(false);
                     setResetOpen(true);
                   }}
                   className="text-xs text-primary hover:underline"
@@ -391,12 +400,15 @@ function AuthPage() {
       <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
         <AlertDialogContent className="border-border">
           <AlertDialogHeader>
-            <AlertDialogTitle>Zresetuj hasło</AlertDialogTitle>
+            <AlertDialogTitle>{registrationRecovery ? "Ustaw hasło do swojego konta" : "Zresetuj hasło"}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="space-y-3 text-sm">
-                <p>Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła.</p>
+                <p>{registrationRecovery
+                  ? "Jeśli wcześniej pobrałeś produkt jako gość lub masz już konto, nie musisz rejestrować się ponownie. Wyślij link na swój e-mail i ustaw hasło — Twoje pliki zostaną na koncie."
+                  : "Podaj adres e-mail konta. Wyślemy na niego link do ustawienia nowego hasła."}</p>
                 <Input
                   type="email"
+                  aria-label="E-mail do ustawienia hasła"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
                   placeholder="twoj@email.pl"
