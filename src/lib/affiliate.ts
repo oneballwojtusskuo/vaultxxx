@@ -3,12 +3,12 @@
 // Affiliate cookies are non-essential: they are only written after the visitor
 // opted into the "afiliacyjne" category in the cookie banner.
 
-import { affiliationCookiesAllowed } from "@/components/cookie-banner";
+import { affiliationCookiesAllowed, REFERRAL_COOKIE_PREFIX } from "@/lib/cookie-prefs";
 import { productShareUrl } from "@/lib/product-links";
 
 const DAYS = 30;
 
-const cookieName = (productId: string) => `vaultx_ref_${productId}`;
+const cookieName = (productId: string) => `${REFERRAL_COOKIE_PREFIX}${productId}`;
 
 export function setReferralCookie(productId: string, referrerId: string) {
   if (typeof document === "undefined") return;

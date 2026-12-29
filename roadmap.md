@@ -137,3 +137,8 @@
 # Naffy-inspired purchase panel
 - [x] Show the buyer email also while signed in, original payment logos and a clear purchase summary without changing payments.
 - [x] Verify email as a guest and on a test account, method switching, summary totals, loaded logos, equal desktop panels and no overflow at 390/320px; 14 pricing tests passed. No payment executed.
+
+# Cookie settings
+- [x] Open cookie settings as their own closable dialog, connect the analytics choice to the statistics and delete affiliate cookies on withdrawal.
+- [x] Verify first visit, later change, cancel, earlier saved answers and the signed-in record at 1280/390/320px; 100 tests passed.
+- [ ] Keep the affiliate referral when a visitor accepts cookies only after opening the link (approved by the user).

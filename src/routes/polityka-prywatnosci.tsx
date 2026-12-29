@@ -8,10 +8,10 @@ import {
   OPERATOR_CONTACT,
 } from "@/lib/operator";
 
-import { SERVICE_LAUNCH_DATE, LEGAL_REVISION_DATE, formatLegalDate } from "@/lib/legal-dates";
+import { SERVICE_LAUNCH_DATE, PRIVACY_REVISION_DATE, formatLegalDate } from "@/lib/legal-dates";
 
 const LAUNCH_DATE = formatLegalDate(SERVICE_LAUNCH_DATE);
-const UPDATED_DATE = formatLegalDate(LEGAL_REVISION_DATE);
+const UPDATED_DATE = formatLegalDate(PRIVACY_REVISION_DATE);
 
 export const Route = createFileRoute("/polityka-prywatnosci")({
   staticData: { sitemap: true },
@@ -300,8 +300,8 @@ function PrivacyPage() {
                 <li>
                   <b>Wybór zgód i preferencje:</b> wybór banera, jego wersja i data są zapisywane
                   w localStorage; dla zalogowanych osób również w rejestrze zgód Platformy.
-                  Obecnie zapis nie ma automatycznego terminu wygaśnięcia. Język i zamknięcie
-                  okna powitalnego są zapamiętywane w localStorage do usunięcia danych przeglądarki.
+                  O zgodę na statystyki i marketing pytamy ponownie po 183 dniach od odmowy
+                  i po roku od zgody. Język i zamknięcie okna powitalnego są zapamiętywane w localStorage do usunięcia danych przeglądarki.
                 </li>
                 <li>
                   <b>Robocze ogłoszenie:</b> formularz i wybrane pliki mogą być zapisane lokalnie
@@ -313,8 +313,8 @@ function PrivacyPage() {
                   <b>Afiliacja:</b> po zgodzie na kategorię afiliacyjną cookie
                   „vaultx_ref_[identyfikator produktu]” zapisuje identyfikator polecającego na
                   maksymalnie 30 dni. Platforma odczytuje go w celu przypisania prowizji.
-                  Wycofanie zgody nie usuwa automatycznie wcześniej zapisanych cookies;
-                  można je usunąć w ustawieniach przeglądarki.
+                  Wycofanie zgody w ustawieniach cookies od razu usuwa zapisane wcześniej
+                  cookies afiliacyjne z tej przeglądarki.
                 </li>
               </ul>
               <h3 className="font-semibold text-foreground">Statystyki odwiedzin Lovable</h3>
@@ -327,10 +327,10 @@ function PrivacyPage() {
                 przechowywane przez 90 dni, a dzienne podsumowania przez rok.
               </p>
               <p>
-                Obecny baner zapisuje wybór w przeglądarce, lecz nie przekazuje go do Google
-                Consent Mode ani do statystyk Lovable. W tej konfiguracji również kliknięcia
-                są rejestrowane dla wszystkich odwiedzających niezależnie od wyboru w banerze.
-                Odwiedziny, czas na stronie, szybkość ładowania i błędy są zapisywane dla każdego
+                Baner przekazuje wybór do statystyk Lovable przez sygnał Google Consent Mode.
+                Kliknięcia przycisków i linków są wysyłane dopiero po zgodzie na kategorię
+                analityczną. Bez zgody, a także gdy przeglądarka wysyła sygnał Global Privacy
+                Control, nie są rejestrowane. Odwiedziny, czas na stronie, szybkość ładowania i błędy są zapisywane dla każdego
                 odwiedzającego bez cookies i bez identyfikowania osób. Platforma nie wysyła
                 własnych dodatkowych zdarzeń do tego narzędzia.
               </p>

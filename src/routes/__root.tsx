@@ -14,6 +14,7 @@ import { PaymentTestModeBanner } from "@/components/payment-test-mode-banner";
 import { WelcomePopup } from "@/components/welcome-popup";
 import { OnboardingDialog } from "@/components/onboarding-dialog";
 import { CookieBanner } from "@/components/cookie-banner";
+import { CONSENT_DEFAULTS_SCRIPT } from "@/lib/consent-defaults";
 
 import appCss from "../styles.css?url";
 
@@ -112,6 +113,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
     ],
+    scripts: [{ children: CONSENT_DEFAULTS_SCRIPT }],
   }),
   shellComponent: RootShell,
   component: RootComponent,
