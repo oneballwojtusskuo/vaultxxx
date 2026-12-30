@@ -25,6 +25,8 @@ import { Droplets, Loader2, Info, X, Plus } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useServerFn } from "@tanstack/react-start";
 import { validateUploadedFile } from "@/lib/upload-validate.functions";
+import { uploadWithProgress } from "@/lib/upload-with-progress";
+import { UploadStatus, uploadPercent, type UploadState } from "@/components/upload-status";
 import { reviewListing } from "@/lib/moderation.functions";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -65,7 +67,7 @@ function checkImageFile(file: File) {
 function checkProductFile(file: File) {
   const name = file.name.toLowerCase();
   if (FORBIDDEN_EXT.some((e) => name.endsWith(e))) return "File type not allowed";
-  if (file.size > 500 * 1024 * 1024) return "File too large (max 500 MB)";
+  if (file.size > 500 * 1024 * 1024) return "Plik jest za duży (maks. 500 MB)";
   return null;
 }
 
@@ -277,6 +279,7 @@ function Sell() {
   });
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
+  const [upload, setUpload] = useState<UploadState | null>(null);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("0");
@@ -501,31 +504,52 @@ function Sell() {
 
       const effectivePreview =
         coverFile ?? (sampleFile && checkImageFile(sampleFile) === null ? sampleFile : null);
+      const totalBytes = [effectivePreview, sampleFile, ...productFiles].reduce(
+        (sum, file) => sum + (file?.size ?? 0),
+        0,
+      );
+      let finishedBytes = 0;
+      const sendFile = async (
+        bucket: "product-previews" | "product-files",
+        path: string,
+        file: File,
+        kind: "image" | "any",
+      ) => {
+        const show = (phase: UploadState["phase"], sent: number) => {
+          const next = { phase, fileName: file.name, sentBytes: finishedBytes + sent, totalBytes };
+          // Redraw the form only when the visible percentage changes.
+          setUpload((prev) =>
+            prev?.phase === phase && prev.fileName === file.name && uploadPercent(prev) === uploadPercent(next)
+              ? prev
+              : next,
+          );
+        };
+        show("uploading", 0);
+        await uploadWithProgress(bucket, path, file, (sent) => show("uploading", sent));
+        show("checking", file.size);
+        // Server-side magic-byte validation; deletes the file if its content is not allowed.
+        // A sign-in failure comes back as a non-ok response instead of an error, so check the result too.
+        const checked = await validateFile({ data: { bucket, path, kind } });
+        if (!checked.ok) throw new Error("Nie udało się sprawdzić pliku. Zaloguj się ponownie i spróbuj jeszcze raz.");
+        finishedBytes += file.size;
+      };
       if (effectivePreview) {
         const path = `${user.id}/${Date.now()}-${safeFileName(effectivePreview.name)}`;
-        const { error } = await supabase.storage
-          .from("product-previews")
-          .upload(path, effectivePreview);
-        if (error) throw error;
-        // Server-side magic-byte validation; deletes the file if it's not a real image.
-        await validateFile({ data: { bucket: "product-previews", path, kind: "image" } });
+        await sendFile("product-previews", path, effectivePreview, "image");
         preview_url = supabase.storage.from("product-previews").getPublicUrl(path).data.publicUrl;
       }
       if (sampleFile) {
         const path = `${user.id}/sample-${Date.now()}-${safeFileName(sampleFile.name)}`;
-        const { error } = await supabase.storage.from("product-previews").upload(path, sampleFile);
-        if (error) throw error;
-        await validateFile({ data: { bucket: "product-previews", path, kind: "any" } });
+        await sendFile("product-previews", path, sampleFile, "any");
         sample_url = supabase.storage.from("product-previews").getPublicUrl(path).data.publicUrl;
       }
       for (const productFile of productFiles) {
         const path = `${user.id}/${Date.now()}-${safeFileName(productFile.name)}`;
-        const { error } = await supabase.storage.from("product-files").upload(path, productFile);
-        if (error) throw error;
-        await validateFile({ data: { bucket: "product-files", path, kind: "any" } });
+        await sendFile("product-files", path, productFile, "any");
         file_paths.push(path);
       }
       file_path = file_paths[0] ?? null;
+      setUpload((prev) => prev && { ...prev, phase: "saving", sentBytes: totalBytes });
 
       const listing = {
         seller_id: user.id,
@@ -586,6 +610,7 @@ function Sell() {
       toast.error(err.message ?? "Błąd publikacji");
     } finally {
       setSubmitting(false);
+      setUpload(null);
     }
   };
 
@@ -1221,6 +1246,8 @@ function Sell() {
             </div>
             </FormSection>
 
+            {upload && <div className="pb-9"><UploadStatus state={upload} /></div>}
+
             <div className="flex flex-col gap-3 border-t border-border pt-9 sm:flex-row sm:justify-end">
             <Button
               type="submit"
@@ -1228,7 +1255,7 @@ function Sell() {
               disabled={submitting || (!!edit && !existing)}
               className="h-12 px-10 text-base sm:order-2"
             >
-              {submitting ? (edit ? "Zapisuję…" : "Publikuję...") : edit ? "Zapisz zmiany" : "Opublikuj produkt"}
+              {upload?.phase === "uploading" ? `Przesyłam… ${uploadPercent(upload)}%` : submitting ? (edit ? "Zapisuję…" : "Publikuję...") : edit ? "Zapisz zmiany" : "Opublikuj produkt"}
             </Button>
             {edit && <Button type="button" size="lg" variant="outline" className="h-12 rounded-full" disabled={submitting} onClick={() => navigate({ to: "/dashboard" })}>Anuluj</Button>}
             </div>

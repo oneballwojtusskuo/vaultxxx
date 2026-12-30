@@ -46,18 +46,17 @@ export const validateUploadedFile = createServerFn({ method: "POST" })
     // paths always start with `<user-id>/`. Enforce that so users cannot
     // ask the server to validate (or delete) files owned by other users.
     if (!isSellerFile(data.path, userId)) {
-      throw new Response("Forbidden", { status: 403 });
+      throw new Error("Brak dostępu do tego pliku.");
     }
 
-    const { data: blob, error: dErr } = await supabaseAdmin.storage
-      .from(data.bucket)
-      .download(data.path);
+    const { readStorageHead } = await import("./storage-head.server");
+    const stored = await readStorageHead(supabaseAdmin, data.bucket, data.path, 32);
 
-    if (dErr || !blob) {
-      throw new Response("Uploaded file not found", { status: 404 });
+    if (!stored) {
+      throw new Error("Nie udało się odczytać przesłanego pliku. Spróbuj ponownie.");
     }
 
-    const buf = new Uint8Array(await blob.slice(0, 32).arrayBuffer());
+    const buf = stored.bytes;
 
     // Always reject obviously dangerous payloads regardless of kind.
     // SVG starts with `<svg` or `<?xml`; HTML with `<!DOCTYPE` or `<html`.
@@ -76,7 +75,8 @@ export const validateUploadedFile = createServerFn({ method: "POST" })
 
     if (!ok) {
       await supabaseAdmin.storage.from(data.bucket).remove([data.path]);
-      throw new Response("File type not allowed", { status: 400 });
+      // A thrown Response resolves on the client, which would let the listing be saved without its file.
+      throw new Error("Ten typ pliku jest niedozwolony.");
     }
 
     return { ok: true };
