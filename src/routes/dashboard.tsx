@@ -27,7 +27,11 @@ import { MyProfileLinkCard } from "@/components/share-profile";
 import { generateLicensePdf } from "@/lib/license-pdf";
 import { ProfileEditor } from "@/components/profile-editor";
 import { AlertTriangle as AlertTriangleIcon } from "lucide-react";
-import { ConnectPayoutsCard, useConnectStatus } from "@/components/connect-payouts-card";
+import {
+  ConnectPayoutsCard,
+  ConnectVerificationBanner,
+  useConnectStatus,
+} from "@/components/connect-payouts-card";
 import { getAffiliateWallet, withdrawAffiliateBalance } from "@/lib/connect.functions";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -212,6 +216,8 @@ function Dashboard() {
         </div>
 
         <MyProfileLinkCard userId={user.id} />
+
+        <ConnectVerificationBanner status={connectStatus} env={stripeEnv} />
 
         {notifications && notifications.length > 0 && (
           <div className="mt-8 space-y-3">

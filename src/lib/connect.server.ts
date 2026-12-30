@@ -3,6 +3,12 @@
 // Seller share is transferred from the platform balance to the creator's
 // account when escrow is released; Stripe then pays it out to their bank.
 import { createStripeClient, getServerStripeEnv, type StripeEnv } from "@/lib/stripe.server";
+import {
+  buildVerificationNotification,
+  parseConnectRequirements,
+  shouldNotifyConnectVerification,
+  type ConnectRequirementStatus,
+} from "@/lib/connect-requirements";
 
 type Admin = any;
 
@@ -21,6 +27,22 @@ export async function syncConnectAccount(
   const caps = acct?.configuration?.recipient?.capabilities?.stripe_balance ?? {};
   const transfers = caps?.stripe_transfers?.status === "active";
   const payouts = caps?.payouts?.status === "active";
+  const reqs = parseConnectRequirements(acct);
+
+  const { data: existing } = await admin
+    .from("stripe_connect_accounts")
+    .select("verification_notified_status")
+    .eq("user_id", userId)
+    .eq("environment", env)
+    .maybeSingle();
+  const prevNotified = (existing?.verification_notified_status ?? null) as ConnectRequirementStatus | null;
+  const shouldNotify = shouldNotifyConnectVerification(prevNotified, reqs.status);
+  const nextNotified: ConnectRequirementStatus | null = reqs.status
+    ? shouldNotify
+      ? reqs.status
+      : prevNotified
+    : null;
+
   const row = {
     user_id: userId,
     environment: env,
@@ -28,9 +50,46 @@ export async function syncConnectAccount(
     transfers_enabled: transfers,
     payouts_enabled: payouts,
     details_submitted: transfers || payouts,
+    requirements_status: reqs.status,
+    requirements_deadline: reqs.deadline,
+    verification_notified_status: nextNotified,
   };
   await admin.from("stripe_connect_accounts").upsert(row, { onConflict: "user_id,environment" });
+
+  if (shouldNotify && reqs.status) {
+    const msg = buildVerificationNotification(reqs.status, reqs.deadline);
+    await admin.from("notifications").insert({
+      user_id: userId,
+      type: "stripe_verification",
+      title: msg.title,
+      body: msg.body,
+      link: "/dashboard?tab=payouts",
+      data: {
+        requirements_status: reqs.status,
+        requirements_deadline: reqs.deadline,
+      },
+    });
+  }
   return row;
+}
+
+/** Periodically refreshes connected accounts so creators get verification alerts even before opening /dashboard. */
+export async function syncStaleConnectAccounts(admin: Admin, env: StripeEnv = getServerStripeEnv()) {
+  const cutoff = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+  const { data } = await admin
+    .from("stripe_connect_accounts")
+    .select("user_id, stripe_account_id")
+    .eq("environment", env)
+    .lt("updated_at", cutoff)
+    .order("updated_at", { ascending: true })
+    .limit(20);
+  for (const row of data ?? []) {
+    try {
+      await syncConnectAccount(admin, env, row.user_id, row.stripe_account_id);
+    } catch (e: any) {
+      console.error("Connect account sync failed", row.stripe_account_id, e?.message);
+    }
+  }
 }
 
 /** Sends the seller's share of a released transaction to their Stripe account. */

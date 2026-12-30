@@ -101,11 +101,19 @@ export const getConnectStatus = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("stripe_connect_accounts")
-      .select("stripe_account_id, transfers_enabled, payouts_enabled")
+      .select("stripe_account_id, transfers_enabled, payouts_enabled, requirements_status, requirements_deadline")
       .eq("user_id", context.userId)
       .eq("environment", data.environment)
       .maybeSingle();
-    if (!row) return { connected: false, transfersEnabled: false, payoutsEnabled: false };
+    if (!row) {
+      return {
+        connected: false,
+        transfersEnabled: false,
+        payoutsEnabled: false,
+        requirementsStatus: null,
+        requirementsDeadline: null,
+      };
+    }
     try {
       const { syncConnectAccount, processPendingSellerPayouts } = await import(
         "@/lib/connect.server"
@@ -124,12 +132,16 @@ export const getConnectStatus = createServerFn({ method: "POST" })
         connected: true,
         transfersEnabled: synced.transfers_enabled,
         payoutsEnabled: synced.payouts_enabled,
+        requirementsStatus: synced.requirements_status,
+        requirementsDeadline: synced.requirements_deadline,
       };
     } catch {
       return {
         connected: true,
         transfersEnabled: row.transfers_enabled,
         payoutsEnabled: row.payouts_enabled,
+        requirementsStatus: row.requirements_status as "currently_due" | "past_due" | null,
+        requirementsDeadline: row.requirements_deadline,
       };
     }
   });

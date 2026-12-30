@@ -9,6 +9,7 @@ import {
   getStripeDashboardLink,
   startConnectOnboarding,
 } from "@/lib/connect.functions";
+import { formatVerificationDeadline } from "@/lib/connect-requirements";
 import { getStripeEnvironment } from "@/lib/stripe";
 
 function safeEnv() {
@@ -76,6 +77,9 @@ export function ConnectPayoutsCard({
   };
 
   const ready = !!status?.transfersEnabled;
+  const reqStatus = status?.requirementsStatus ?? null;
+  const deadlineLabel = formatVerificationDeadline(status?.requirementsDeadline);
+  const needsAction = !!status?.connected && (!ready || !!reqStatus);
 
   return (
     <div className="space-y-5 rounded-2xl bg-tint p-5 lg:p-8">
@@ -104,13 +108,29 @@ export function ConnectPayoutsCard({
               Przelewy na bank aktywują się, gdy Stripe zakończy weryfikację.
             </p>
           )}
+          {ready && reqStatus && (
+            <p className={`mt-2 flex items-start gap-1.5 text-sm font-medium ${reqStatus === "past_due" ? "text-destructive" : "text-tone-amber"}`}>
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>
+                {reqStatus === "past_due"
+                  ? "Stripe wymaga pilnego potwierdzenia tożsamości — wypłaty mogą być wstrzymane."
+                  : deadlineLabel
+                    ? `Stripe wymaga potwierdzenia tożsamości do ${deadlineLabel}, inaczej wypłaty zostaną wstrzymane.`
+                    : "Stripe wymaga potwierdzenia tożsamości — bez tego wypłaty zostaną wkrótce wstrzymane."}
+              </span>
+            </p>
+          )}
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {!ready && (
+        {(!ready || needsAction) && (
           <Button type="button" onClick={connect} disabled={busy || isLoading}>
             {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            {status?.connected ? "Dokończ konfigurację Stripe" : "Połącz konto Stripe"}
+            {reqStatus
+              ? "Uzupełnij weryfikację w Stripe"
+              : status?.connected
+                ? "Dokończ konfigurację Stripe"
+                : "Połącz konto Stripe"}
           </Button>
         )}
         {status?.connected && (
@@ -119,6 +139,65 @@ export function ConnectPayoutsCard({
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Top-of-dashboard warning banner shown on every tab when Stripe requires verification. */
+export function ConnectVerificationBanner({
+  status,
+  env,
+}: {
+  status: { connected: boolean; requirementsStatus?: "currently_due" | "past_due" | null; requirementsDeadline?: string | null } | undefined;
+  env: "sandbox" | "live" | null;
+}) {
+  const start = useServerFn(startConnectOnboarding);
+  const [busy, setBusy] = useState(false);
+  const reqStatus = status?.connected ? status.requirementsStatus ?? null : null;
+  if (!reqStatus) return null;
+
+  const deadlineLabel = formatVerificationDeadline(status?.requirementsDeadline);
+  const urgent = reqStatus === "past_due";
+
+  const openVerification = async () => {
+    if (!env) return toast.error("Płatności nie są skonfigurowane.");
+    setBusy(true);
+    try {
+      const res: any = await start({ data: { environment: env, returnTo: "dashboard" } });
+      if (res?.error) throw new Error(res.error);
+      window.location.href = res.url;
+    } catch (e: any) {
+      toast.error(e?.message ?? "Nie udało się otworzyć weryfikacji Stripe");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      role="alert"
+      className={`mt-8 flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center sm:justify-between ${
+        urgent ? "border-destructive/40 bg-destructive/5" : "border-tone-amber/40 bg-tint"
+      }`}
+    >
+      <div className="flex items-start gap-3 min-w-0">
+        <AlertTriangle className={`h-5 w-5 shrink-0 mt-0.5 ${urgent ? "text-destructive" : "text-tone-amber"}`} />
+        <div className="min-w-0">
+          <p className="font-semibold text-foreground">
+            {urgent ? "Pilne: uzupełnij weryfikację w Stripe" : "Wymagana weryfikacja konta Stripe"}
+          </p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {urgent
+              ? "Stripe wymaga potwierdzenia tożsamości, aby utrzymać lub wznowić wypłaty ze sprzedaży."
+              : deadlineLabel
+                ? `Potwierdź tożsamość w Stripe do ${deadlineLabel}, inaczej wypłaty ze sprzedaży zostaną wstrzymane.`
+                : "Potwierdź tożsamość w Stripe (np. dokument tożsamości), inaczej wypłaty ze sprzedaży zostaną wkrótce wstrzymane."}
+          </p>
+        </div>
+      </div>
+      <Button type="button" onClick={openVerification} disabled={busy} className="shrink-0">
+        {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+        Uzupełnij weryfikację
+      </Button>
     </div>
   );
 }

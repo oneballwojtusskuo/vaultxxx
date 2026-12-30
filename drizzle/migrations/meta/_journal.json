@@ -225,6 +225,13 @@
       "when": 1798547891245,
       "tag": "0031_creator_profile_banner",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798648482713,
+      "tag": "0032_stripe_connect_verification_requirements",
+      "breakpoints": true
     }
   ]
 }

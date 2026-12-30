@@ -99,8 +99,9 @@ export default {
     // Transfer seller shares for released sales to their Stripe accounts.
     try {
       const { supabaseAdmin } = await import("./integrations/supabase/client.server");
-      const { processPendingSellerPayouts } = await import("./lib/connect.server");
+      const { processPendingSellerPayouts, syncStaleConnectAccounts } = await import("./lib/connect.server");
       await processPendingSellerPayouts(supabaseAdmin);
+      await syncStaleConnectAccounts(supabaseAdmin);
     } catch (e) {
       console.error("Seller payouts failed", e);
     }

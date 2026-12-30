@@ -18,6 +18,12 @@ export const Route = createFileRoute("/api/public/escrow/process")({
         }
         const { processPendingSellerPayouts } = await import("@/lib/connect.server");
         await processPendingSellerPayouts(supabaseAdmin as any);
+        try {
+          const { syncStaleConnectAccounts } = await import("@/lib/connect.server");
+          await syncStaleConnectAccounts(supabaseAdmin as any);
+        } catch (e) {
+          console.error("syncStaleConnectAccounts failed", e);
+        }
         return Response.json({ ok: true, released: Number(released ?? 0) });
       },
     },

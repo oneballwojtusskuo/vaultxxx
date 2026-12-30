@@ -987,10 +987,13 @@ export type Database = {
           details_submitted: boolean
           environment: string
           payouts_enabled: boolean
+          requirements_deadline: string | null
+          requirements_status: string | null
           stripe_account_id: string
           transfers_enabled: boolean
           updated_at: string
           user_id: string
+          verification_notified_status: string | null
         }
         ComputedFields: never
         Insert: {
@@ -998,20 +1001,26 @@ export type Database = {
           details_submitted?: boolean
           environment: string
           payouts_enabled?: boolean
+          requirements_deadline?: string | null
+          requirements_status?: string | null
           stripe_account_id: string
           transfers_enabled?: boolean
           updated_at?: string
           user_id: string
+          verification_notified_status?: string | null
         }
         Update: {
           created_at?: string
           details_submitted?: boolean
           environment?: string
           payouts_enabled?: boolean
+          requirements_deadline?: string | null
+          requirements_status?: string | null
           stripe_account_id?: string
           transfers_enabled?: boolean
           updated_at?: string
           user_id?: string
+          verification_notified_status?: string | null
         }
         Relationships: []
       }
