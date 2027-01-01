@@ -516,7 +516,7 @@ function ProductPage() {
         <main ref={storefrontRef} className="product-storefront mx-auto min-h-screen w-full max-w-[1240px] flex-1 px-2 pb-10 pt-4 sm:px-6 lg:pt-4">
           <BackLink className="mb-3 px-2 sm:px-0" />
 
-          <div className="product-panels grid gap-2 lg:grid-cols-2 lg:items-stretch lg:gap-3">
+          <div className={`product-panels grid gap-2 lg:grid-cols-2 lg:items-stretch lg:gap-3 ${myTransaction || isOwner ? "product-panels-owned" : isFree ? "product-panels-free" : ""}`}>
             <div data-testid="product-content-panel" role="region" aria-label="Informacje o produkcie" tabIndex={0} className="contents lg:block lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-[20px] lg:bg-card">
               <section className="order-1 min-w-0 rounded-[20px] bg-card px-5 pb-7 pt-5 text-center sm:px-10 sm:pt-8 lg:rounded-none lg:pb-2">
                 <div className="product-cover mx-auto w-full overflow-hidden rounded-xl">
@@ -704,7 +704,7 @@ function ProductPage() {
             </div>
 
             <aside data-testid="product-purchase-panel" className="order-2 min-w-0 rounded-[20px] bg-card lg:min-h-0">
-              <div className="px-5 py-7 sm:px-10 sm:py-10">
+              <div className={`${myTransaction || isOwner ? "product-access-layout " : ""}px-5 py-7 sm:px-10 sm:py-10`}>
                 {!isPublished && (
                   <p className="mb-6 rounded-xl bg-tint p-4 text-sm leading-relaxed text-foreground/80">
                     {p.status === "archived"

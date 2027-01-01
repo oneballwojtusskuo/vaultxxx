@@ -147,3 +147,8 @@
 - [x] Larger full cover and cover-coloured flowing background.
 - [x] Distribute checkout across the right panel without internal scrolling; preserve payment controls and legal notice.
 - [x] Verify 1280×1800, 1440×900, 1280×768, 1024×680, 838×740 and 390×844 layouts and payment-method switching.
+
+# Clear product panels and free files
+- [x] Darken the cover-coloured background and add soft panel shadows.
+- [x] Compact free and owned-product panels without changing collection or download rules.
+- [x] Verify paid/free presentation on desktop and mobile, plus successful free collection and owned-file controls on a test account.
