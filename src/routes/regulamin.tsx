@@ -8,11 +8,17 @@ import {
   OPERATOR_CONTACT,
 } from "@/lib/operator";
 
-import { SERVICE_LAUNCH_DATE, LEGAL_REVISION_DATE, formatLegalDate } from "@/lib/legal-dates";
+import {
+  SERVICE_LAUNCH_DATE,
+  LEGAL_REVISION_DATE,
+  REFERRAL_TERMS_EFFECTIVE_DATE,
+  formatLegalDate,
+} from "@/lib/legal-dates";
 import { LEGAL_DISPUTE_POLICY } from "@/lib/legal-dispute-policy";
 
 const LAUNCH_DATE = formatLegalDate(SERVICE_LAUNCH_DATE);
 const UPDATED_DATE = formatLegalDate(LEGAL_REVISION_DATE);
+const REFERRAL_TERMS_DATE = formatLegalDate(REFERRAL_TERMS_EFFECTIVE_DATE);
 
 export const Route = createFileRoute("/regulamin")({
   staticData: { sitemap: true },
@@ -83,6 +89,10 @@ function RegulaminPage() {
                 </li>
                 <li>
                   <b>Kupujący</b> – Użytkownik nabywający Produkt Cyfrowy od Sprzedawcy.
+                </li>
+                <li>
+                  <b>Partner</b> – Użytkownik polecający Produkty Cyfrowe innych Sprzedawców za
+                  pomocą swojego linku polecającego.
                 </li>
                 <li>
                   <b>Produkt Cyfrowy</b> – treść cyfrowa w rozumieniu ustawy z dnia 30 maja 2014 r.
@@ -301,6 +311,7 @@ function RegulaminPage() {
                   zweryfikowania konta Stripe. Saldo nie jest oprocentowane i nie stanowi depozytu
                   bankowego ani pieniądza elektronicznego. W razie zwrotu środków Kupującemu lub
                   uznanego chargebacku przed zwolnieniem depozytu prowizja nie jest naliczana.
+                  Zasady sprawdzania poleceń określa ust. 10.
                 </li>
                 <li>
                   W przypadku uznania sporu na korzyść Kupującego środki są zwracane w całości na
@@ -317,6 +328,42 @@ function RegulaminPage() {
                   5, Sprzedawca może zgłosić opóźnienie na adres e-mail Operatora. Operator w ciągu
                   3 dni roboczych od zgłoszenia zwalnia środki albo wskazuje na piśmie konkretną
                   przyczynę wstrzymania.
+                </li>
+                <li>
+                  <b>Sprawdzanie poleceń i wstrzymanie prowizji Partnera.</b>
+                  <ul>
+                    <li>
+                      Prowizja przysługuje za zakup dokonany z linku polecającego przez inną osobę
+                      niż Partner. Nie przysługuje za własne zakupy Partnera, także z drugiego Konta
+                      lub bez logowania.
+                    </li>
+                    <li>
+                      Operator może wstrzymać prowizję, jeżeli okoliczności wskazują na zakup z
+                      własnego polecenia, w szczególności gdy Partner i Kupujący korzystali z tej
+                      samej sieci internetowej, albo gdy automatyczne sprawdzenie polecenia się nie
+                      powiodło. Sama wspólna sieć nie przesądza o nadużyciu.
+                    </li>
+                    <li>
+                      Wstrzymana prowizja nie wchodzi do salda dostępnego do wypłaty, a informację o
+                      niej Partner widzi w swoim panelu. Wstrzymanie nie opóźnia wydania Produktu
+                      Cyfrowego Kupującemu ani wypłaty pozostałej części należności Sprzedawcy.
+                    </li>
+                    <li>
+                      Operator rozpatruje sprawę indywidualnie i w ciągu <b>14 dni</b> od
+                      wstrzymania zalicza prowizję albo ją odrzuca, jeżeli ustali, że był to zakup z
+                      własnego polecenia. O decyzji i jej przyczynie zawiadamia Partnera.
+                    </li>
+                    <li>
+                      Odrzucona prowizja w całości należy się Sprzedawcy. Cena zapłacona przez
+                      Kupującego się nie zmienia.
+                    </li>
+                    <li>
+                      Od odrzucenia lub nienaliczenia prowizji Partner może odwołać się na adres{" "}
+                      {OPERATOR_CONTACT} w terminie 14 dni od dnia, w którym się o tym dowiedział.
+                      Operator rozpatruje odwołanie w ciągu 7 dni roboczych, a gdy je uzna, zalicza
+                      Partnerowi należną prowizję. Nie ogranicza to ustawowych praw Partnera.
+                    </li>
+                  </ul>
                 </li>
               </ol>
             </DocSection>
@@ -591,6 +638,8 @@ function RegulaminPage() {
                   opracowana {UPDATED_DATE} r.; data startu serwisu nie jest datą wejścia w życie
                   nowych obowiązków. Zmiany warunków umownych stosuje się z zachowaniem wymaganego
                   zawiadomienia i terminów wskazanych powyżej, bez działania wstecz.
+                  Zasady z § 4 ust. 10 stosuje się do zakupów dokonanych od{" "}
+                  <b>{REFERRAL_TERMS_DATE} r.</b>
                 </li>
               </ol>
             </DocSection>
