@@ -1,5 +1,5 @@
 import { productShareUrl, PRODUCT_SITE } from "@/lib/product-links";
-import { SHARE_IMAGE_META } from "@/lib/share-image";
+import { SHARE_IMAGE_URL } from "@/lib/share-image";
 
 export type ProductSeo = {
   id: string;
@@ -48,10 +48,8 @@ export function buildProductSeo(product: ProductSeo) {
       { property: "og:description", content: excerpt },
       { property: "og:type", content: "product" },
       { property: "og:url", content: url },
-      ...(image ? [
-        { property: "og:image", content: image },
-        { name: "twitter:image", content: image },
-      ] : SHARE_IMAGE_META),
+      { property: "og:image", content: image ?? SHARE_IMAGE_URL },
+      { name: "twitter:image", content: image ?? SHARE_IMAGE_URL },
       { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
       { name: "twitter:title", content: product.title },
       { name: "twitter:description", content: excerpt },
