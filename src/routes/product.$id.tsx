@@ -835,23 +835,6 @@ function ProductPage() {
                           : "Dane karty podasz w następnym kroku, w bezpiecznym oknie płatności."}
                       </p>
                     )}
-                    <div className="mb-6 rounded-xl bg-tint p-4 sm:p-5" data-testid="purchase-summary">
-                      <h3 className="mb-4 text-sm font-semibold">Podsumowanie zakupu</h3>
-                      <dl className="space-y-3 text-sm">
-                        <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4">
-                          <dt className="min-w-0 break-words leading-relaxed">{p.title}</dt>
-                          <dd className="whitespace-nowrap tabular-nums">{formatPrice(p.price, p.currency)}</dd>
-                        </div>
-                        {!isFree && <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 text-muted-foreground">
-                          <dt>Opłata serwisowa i płatności</dt>
-                          <dd className="whitespace-nowrap tabular-nums">{formatPrice(buyerFeeOf(p.price, payMethod), p.currency)}</dd>
-                        </div>}
-                        <div className="flex items-center justify-between gap-4 border-t border-border pt-4 font-semibold">
-                          <dt>Do zapłaty</dt>
-                          <dd className="whitespace-nowrap text-xl tabular-nums">{isFree ? "Bezpłatnie" : formatPrice(buyerPriceOf(p.price, payMethod), p.currency)}</dd>
-                        </div>
-                      </dl>
-                    </div>
                     <Button
                       id="przycisk-zakupu"
                       onClick={buy}
@@ -1432,27 +1415,27 @@ function DeliveryModeCallout({ mode }: { mode: "stream" | "download" | "both" })
   const cfg =
     mode === "stream"
       ? {
-          icon: <PlayCircle className="size-6" strokeWidth={1.5} />,
+          icon: <PlayCircle className="size-5" strokeWidth={1.5} />,
           title: "Tylko streaming w przeglądarce",
           desc: "Po zakupie odtworzysz plik bezpośrednio na tej stronie. Sprzedawca nie udostępnia pobierania — nie zapiszesz kopii na dysku.",
         }
       : mode === "download"
         ? {
-            icon: <Download className="size-6" strokeWidth={1.5} />,
+            icon: <Download className="size-5" strokeWidth={1.5} />,
             title: "Plik do pobrania",
             desc: "Po zakupie otrzymasz przycisk pobierania — plik zapiszesz lokalnie na swoim urządzeniu.",
           }
         : {
-            icon: <PlayCircle className="size-6" strokeWidth={1.5} />,
+            icon: <PlayCircle className="size-5" strokeWidth={1.5} />,
             title: "Streaming + pobieranie",
             desc: "Po zakupie możesz zarówno odtworzyć plik w przeglądarce, jak i pobrać go na dysk.",
           };
   return (
-    <div className="mt-6 flex gap-3.5 border-t border-border pt-6">
+    <div className="mt-4 flex gap-3 border-t border-border pt-4">
       <div className="shrink-0 text-tone-teal">{cfg.icon}</div>
       <div className="min-w-0">
         <p className="text-sm font-semibold">{cfg.title}</p>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{cfg.desc}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{cfg.desc}</p>
       </div>
     </div>
   );
