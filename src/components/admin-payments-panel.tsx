@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RefreshCw, ChevronDown, ChevronRight } from "lucide-react";
-import { listAdminPayments, adminReleaseEscrow } from "@/lib/admin-payments.functions";
+import { listAdminPayments, adminReleaseEscrow, decideReferralReview } from "@/lib/admin-payments.functions";
 import { toast } from "sonner";
 
 const STATUS: Record<string, { label: string; hint: string; tone: "default" | "secondary" | "destructive" | "outline" }> = {
@@ -59,6 +59,22 @@ export function AdminPaymentsPanel() {
       setReleasing(null);
     }
   };
+  const decideFn = useServerFn(decideReferralReview);
+  const [deciding, setDeciding] = useState<string | null>(null);
+  const decide = async (id: string, approve: boolean) => {
+    if (!approve && !confirm("Odrzucić prowizję i oddać ją twórcy? Tego nie da się cofnąć.")) return;
+    setDeciding(id);
+    try {
+      const r = await decideFn({ data: { transactionId: id, approve } });
+      if ("error" in r && r.error) throw new Error(r.error);
+      toast.success(approve ? "Prowizja zaliczona polecającemu." : "Prowizja wraca do twórcy.");
+      refetch();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Nie udało się zapisać decyzji");
+    } finally {
+      setDeciding(null);
+    }
+  };
   const [filter, setFilter] = useState<string>("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -75,6 +91,10 @@ export function AdminPaymentsPanel() {
       problems: txs.filter((t) => t.status === "disputed" || t.status === "failed" || t.payout_error).length,
     };
   }, [txs]);
+
+  const toReview = txs.filter(
+    (t) => t.referral_review?.status === "pending" && ["held", "released", "completed", "disputed"].includes(t.status),
+  );
 
   const shown = txs.filter((t) => {
     if (filter === "problems" ? !(t.status === "disputed" || t.status === "failed" || t.payout_error) : filter !== "all" && t.status !== filter) return false;
@@ -104,6 +124,38 @@ export function AdminPaymentsPanel() {
           </div>
         ))}
       </div>
+
+      {toReview.length > 0 && (
+        <section aria-labelledby="referral-reviews" className="rounded-xl border bg-card p-4">
+          <h3 id="referral-reviews" className="font-semibold">Polecenia do sprawdzenia ({toReview.length})</h3>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Te prowizje są wstrzymane. Kupujący dostał plik, a twórca swoją część normalnie. Ta sama sieć zdarza się
+            też uczciwie, np. w szkole, w domu albo u jednego operatora komórkowego.
+          </p>
+          <ul className="mt-3 divide-y divide-border">
+            {toReview.map((t) => (
+              <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div className="min-w-0">
+                  <p className="font-medium">{t.product_title} · prowizja {money(t.affiliate_amount, t.currency)}</p>
+                  <p className="break-words text-muted-foreground">
+                    Kupił: {t.buyer?.email ?? t.buyer?.name ?? "—"} · Polecił: {t.affiliate?.email ?? t.affiliate?.name ?? "—"}
+                  </p>
+                  <p className="text-muted-foreground">
+                    {t.referral_review?.reason === "same_network"
+                      ? "Obie osoby korzystały z tej samej sieci internetowej."
+                      : "Nie udało się automatycznie sprawdzić tego polecenia."}{" "}
+                    {dt(t.created_at)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" disabled={deciding === t.id} onClick={() => decide(t.id, true)}>Zalicz prowizję</Button>
+                  <Button size="sm" variant="outline" disabled={deciding === t.id} onClick={() => decide(t.id, false)}>Odrzuć i oddaj twórcy</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {[["all", "Wszystkie"], ["held", "Depozyt"], ["released", "Zwolnione"], ["pending", "Nieopłacone"], ["disputed", "Spory"], ["refunded", "Zwroty"], ["problems", "Problemy"]].map(([k, l]) => (

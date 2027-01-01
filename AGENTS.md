@@ -26,3 +26,4 @@
 - Administrator access comes only from user_roles rows, never from an email address or token claims, because emails can be typed by anyone.
 - Members get column-level INSERT/UPDATE grants limited to fields the UI writes, and public views get SELECT only; new writable columns need an explicit grant.
 - Uploaded product files are insert-only for sellers, so content cannot be swapped after moderation or purchase.
+- Checkout accepts a referral only as a server-signed product ticket (referral.server.ts), never an account id from the browser; doubtful commissions live in the server-only referral_reviews table because buyers and sellers can read transactions.

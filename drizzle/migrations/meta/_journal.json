@@ -232,6 +232,20 @@
       "when": 1798648482713,
       "tag": "0032_stripe_connect_verification_requirements",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798839751428,
+      "tag": "0033_referral_safeguards",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798839782533,
+      "tag": "0034_referral_reviews_server_only",
+      "breakpoints": true
     }
   ]
 }

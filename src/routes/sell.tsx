@@ -31,6 +31,7 @@ import { reviewListing } from "@/lib/moderation.functions";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { buyerPriceOf } from "@/lib/pricing";
+import { referralEarning } from "@/lib/referral-earnings";
 import { validatePrice } from "@/lib/pricing-rules";
 import { ConnectPayoutsCard, useConnectStatus } from "@/components/connect-payouts-card";
 import { saveSellDraft, loadSellDraft, clearSellDraft } from "@/lib/sell-draft";
@@ -725,10 +726,10 @@ function Sell() {
                 placeholder="np. 15"
               />
               {(() => {
-                const net = parseFloat(price) || 0;
+                const net = Number(price.replace(",", ".")) || 0;
                 const pct = Math.max(0, Math.min(50, parseInt(affiliatePct || "0", 10) || 0));
                 const buyerPrice = buyerPriceOf(net);
-                const commission = +(net * (pct / 100)).toFixed(2);
+                const commission = referralEarning(net, pct);
                 const sellerGets = +(net - commission).toFixed(2);
                 return (
                   <div className="rounded-xl bg-tint p-4 text-sm leading-relaxed">

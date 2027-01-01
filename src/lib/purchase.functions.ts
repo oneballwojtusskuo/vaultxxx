@@ -3,10 +3,12 @@ import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { trustedAppOrigin } from "./access-security";
+import { referralEarning } from "./referral-earnings";
 
 const InputSchema = z.object({
   productId: z.string().uuid(),
-  referralUserId: z.string().uuid().nullable().optional(),
+  /** Signed proof that the buyer opened a referral link; a bare account id is never accepted. */
+  referralTicket: z.string().max(300).nullable().optional(),
   returnUrl: z.string().url().optional(),
   environment: z.enum(["sandbox", "live"]).optional(),
   /** Art. 38 pkt 13 — zgoda na dostarczenie treści cyfrowych przed terminem odstąpienia. */
@@ -108,26 +110,10 @@ async function runPurchase(
     if (existing)
       return { transactionId: existing.id, status: existing.status as string, alreadyOwned: true };
 
-    // Validate affiliate
-    let affiliateUserId: string | null = null;
-    let affiliatePct = 0;
-    if (
-      data.referralUserId &&
-      data.referralUserId !== userId &&
-      data.referralUserId !== product.seller_id &&
-      (product.affiliate_commission_pct ?? 0) > 0
-    ) {
-      const { data: refProfile } = await supabaseAdmin
-        .from("profiles")
-        .select("id")
-        .eq("id", data.referralUserId)
-        .eq("is_banned", false)
-        .maybeSingle();
-      if (refProfile) {
-        affiliateUserId = data.referralUserId;
-        affiliatePct = Number(product.affiliate_commission_pct);
-      }
-    }
+    const { resolveReferral } = await import("@/lib/referral.server");
+    const referral = await resolveReferral(supabaseAdmin, data.referralTicket, product, userId);
+    const affiliateUserId = referral?.referrerId ?? null;
+    const affiliatePct = referral ? Number(product.affiliate_commission_pct) : 0;
 
     const sellerNet = Number(product.price);
     const isFree = sellerNet === 0;
@@ -141,7 +127,7 @@ async function runPurchase(
     // Affiliate commission (a % of the seller's net price) is deducted from the
     // seller's cut. Platform keeps exactly 10% of the seller price; the rest of
     // the buyer surcharge covers the payment operator fee.
-    const affiliateAmount = affiliateUserId ? +(sellerNet * (affiliatePct / 100)).toFixed(2) : 0;
+    const affiliateAmount = referralEarning(sellerNet, affiliatePct);
     const sellerAmount = +Math.max(sellerNet - affiliateAmount, 0).toFixed(2);
     const platformAmount = +(sellerNet * (PLATFORM_MARKUP_PCT / 100)).toFixed(2);
 
@@ -185,6 +171,18 @@ async function runPurchase(
     }
     if (tErr || !tx)
       throw new Response(tErr?.message ?? "Could not create transaction", { status: 500 });
+
+    if (referral?.review && affiliateAmount > 0) {
+      const { error: reviewError } = await supabaseAdmin
+        .from("referral_reviews")
+        .insert({ transaction_id: tx.id, reason: referral.review });
+      if (reviewError) {
+        // Never let an unchecked commission through; the buyer can simply try again.
+        console.error("referral review insert failed", reviewError);
+        await supabaseAdmin.from("transactions").delete().eq("id", tx.id);
+        throw new Error("Nie udało się rozpocząć zakupu. Spróbuj ponownie.");
+      }
+    }
 
     const licenseHash = await computeLicenseHash({
       transactionId: tx.id,

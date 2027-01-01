@@ -30,8 +30,9 @@ import { Link2 as LinkIcon, Loader2, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useEffect, useRef, useState } from "react";
 import {
-  rememberReferral,
-  getReferralCookie,
+  captureReferral,
+  getReferralTicket,
+  unsignedReferrer,
   buildReferralLink,
   clearReferralCookie,
 } from "@/lib/affiliate";
@@ -57,6 +58,8 @@ import { ReportDialog } from "@/components/report-dialog";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { getSecureStreamUrl } from "@/lib/secure-stream.functions";
 import { purchaseProduct, purchaseAsGuest } from "@/lib/purchase.functions";
+import { issueReferralTicket } from "@/lib/referral.functions";
+import { affiliationCookiesAllowed } from "@/lib/cookie-prefs";
 import { claimGuestAccount } from "@/lib/guest-account.functions";
 import { getCheckoutDownload } from "@/lib/checkout-download.functions";
 import { onConsentChange } from "@/lib/consent";
@@ -127,6 +130,7 @@ function ProductPage() {
   const [guestAuthLoading, setGuestAuthLoading] = useState(false);
   const [guestNeedsLogin, setGuestNeedsLogin] = useState(false);
   const claimFn = useServerFn(claimGuestAccount);
+  const issueTicketFn = useServerFn(issueReferralTicket);
   const [claimUser, setClaimUser] = useState("");
   const [claimPass, setClaimPass] = useState("");
   const [claiming, setClaiming] = useState(false);
@@ -165,23 +169,31 @@ function ProductPage() {
     };
   }, [p?.id]);
 
-  // Capture ?ref=<userId> into a per-product cookie (30 days), then clean URL.
+  // Exchange ?ref=<userId> for a signed ticket kept in a per-product cookie (30 days), then clean URL.
   // Until the visitor agrees to affiliate cookies the link keeps its ref, so a reload loses nothing.
   useEffect(() => {
     if (typeof window === "undefined" || !id) return;
-    const params = new URLSearchParams(window.location.search);
-    const ref = params.get("ref");
+    const ref = new URLSearchParams(window.location.search).get("ref") ?? unsignedReferrer(id);
     if (!ref || user?.id === ref) return;
-    const capture = () => {
-      if (!rememberReferral(id, ref)) return;
+    let open = true;
+    let captured = false;
+    const cleanUrl = () => {
+      if (!open || !captured || !affiliationCookiesAllowed()) return;
       const current = new URLSearchParams(window.location.search);
       if (!current.has("ref")) return;
       current.delete("ref");
       const clean = window.location.pathname + (current.toString() ? `?${current.toString()}` : "");
       window.history.replaceState({}, "", clean);
     };
-    capture();
-    return onConsentChange(capture);
+    void captureReferral(id, ref, issueTicketFn).then((reached) => {
+      captured = reached;
+      cleanUrl();
+    });
+    const stopWatching = onConsentChange(cleanUrl);
+    return () => {
+      open = false;
+      stopWatching();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -386,7 +398,7 @@ function ProductPage() {
           productId: p.id,
           email,
           ageConsentAccepted: true,
-          referralUserId: getReferralCookie(p.id),
+          referralTicket: await getReferralTicket(p.id),
           withdrawalWaiverAccepted: true,
           paymentMethod: payMethod,
           returnUrl: window.location.origin + window.location.pathname,
@@ -432,11 +444,10 @@ function ProductPage() {
     if (isOwner) return toast.error("To Twój produkt");
 
     try {
-      const referralUserId = getReferralCookie(p.id);
       const res = await purchaseFn({
         data: {
           productId: p.id,
-          referralUserId: referralUserId && referralUserId !== user.id ? referralUserId : null,
+          referralTicket: await getReferralTicket(p.id),
           withdrawalWaiverAccepted: acceptWithdrawal === true,
           paymentMethod: payMethod,
           returnUrl:

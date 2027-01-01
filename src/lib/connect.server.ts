@@ -166,4 +166,6 @@ export async function processPendingSellerPayouts(admin: Admin) {
   for (const row of data ?? []) {
     await payoutSellerForTransaction(admin, row.id);
   }
+  const { returnRejectedCommissions } = await import("@/lib/referral-review.server");
+  await returnRejectedCommissions(admin);
 }

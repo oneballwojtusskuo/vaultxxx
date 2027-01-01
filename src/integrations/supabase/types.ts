@@ -772,6 +772,48 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_reviews: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          reason: string
+          return_transfer_id: string | null
+          returned_amount: number
+          status: string
+          transaction_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          reason: string
+          return_transfer_id?: string | null
+          returned_amount?: number
+          status?: string
+          transaction_id: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          reason?: string
+          return_transfer_id?: string | null
+          returned_amount?: number
+          status?: string
+          transaction_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_reviews_transaction_id_fkey"
+            columns: ["transaction_id"]
+            isOneToOne: true
+            referencedRelation: "transactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reports: {
         Row: {
           admin_notes: string | null
@@ -1244,7 +1286,16 @@ export type Database = {
       }
     }
     Functions: {
+      account_networks: {
+        Args: { _at: string; _user_id: string }
+        Returns: unknown[]
+      }
+      assess_referral: {
+        Args: { _buyer_id: string; _ips: string[]; _referrer_id: string }
+        Returns: string
+      }
       find_user_id_by_email: { Args: { _email: string }; Returns: string }
+      flag_referral_commissions: { Args: { _user_id: string }; Returns: number }
       follow_counts: {
         Args: { _user_id: string }
         Returns: {
@@ -1271,6 +1322,11 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      network_of: { Args: { _ip: string }; Returns: unknown }
+      notify_admins_referral_review: {
+        Args: { _transaction_id: string }
+        Returns: undefined
+      }
       pl_norm: { Args: { t: string }; Returns: string }
       product_like_count: { Args: { _product_id: string }; Returns: number }
       product_search_stem: { Args: { word: string }; Returns: string }
@@ -1290,6 +1346,11 @@ export type Database = {
           payout_id: string
         }[]
       }
+      resolve_referral_review: {
+        Args: { _admin_id: string; _approve: boolean; _transaction_id: string }
+        Returns: string
+      }
+      same_mailbox: { Args: { _a: string; _b: string }; Returns: boolean }
       search_products:
         | {
             Args: { cat?: string; q?: string }

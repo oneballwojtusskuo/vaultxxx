@@ -36,30 +36,42 @@ describe("cookie choices", () => {
   it("withdrawing affiliate consent removes stored referrals and keeps other cookies", async () => {
     const { jar } = browser();
     const { ALL_ON, saveCookiePrefs } = await import("./cookie-prefs");
-    const { getReferralCookie, rememberReferral } = await import("./affiliate");
+    const { getReferralTicket, rememberReferral } = await import("./affiliate");
     jar.set("inne", "1");
     saveCookiePrefs(ALL_ON);
     rememberReferral(PRODUCT, "polecajacy");
-    expect(getReferralCookie(PRODUCT)).toBe("polecajacy");
+    expect(await getReferralTicket(PRODUCT)).toBe("polecajacy");
 
     saveCookiePrefs({ ...ALL_ON, affiliation: false });
-    expect(getReferralCookie(PRODUCT)).toBeNull();
+    expect(await getReferralTicket(PRODUCT)).toBeNull();
     expect(jar.get("inne")).toBe("1");
   });
 
   it("keeps a referral when consent comes only after opening the affiliate link", async () => {
     const { jar } = browser();
     const { ALL_OFF, ALL_ON, saveCookiePrefs } = await import("./cookie-prefs");
-    const { getReferralCookie, rememberReferral } = await import("./affiliate");
+    const { getReferralTicket, rememberReferral } = await import("./affiliate");
     expect(rememberReferral(PRODUCT, "polecajacy")).toBe(false);
     expect(jar.size).toBe(0);
 
     saveCookiePrefs(ALL_OFF);
     expect(jar.size).toBe(0);
-    expect(getReferralCookie(PRODUCT)).toBeNull();
+    expect(await getReferralTicket(PRODUCT)).toBeNull();
 
     saveCookiePrefs(ALL_ON);
-    expect(getReferralCookie(PRODUCT)).toBe("polecajacy");
+    expect(await getReferralTicket(PRODUCT)).toBe("polecajacy");
+  });
+
+  it("checkout waits for the referral ticket and asks again after a lost connection", async () => {
+    browser();
+    const { ALL_ON, saveCookiePrefs } = await import("./cookie-prefs");
+    const { captureReferral, getReferralTicket } = await import("./affiliate");
+    saveCookiePrefs(ALL_ON);
+    const issue = vi.fn()
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValue({ ticket: "podpisany-bilet" });
+    void captureReferral(PRODUCT, "33333333-3333-3333-3333-333333333333", issue);
+    expect(await getReferralTicket(PRODUCT)).toBe("podpisany-bilet");
   });
 
   it("passes each analytics choice on to the statistics", async () => {

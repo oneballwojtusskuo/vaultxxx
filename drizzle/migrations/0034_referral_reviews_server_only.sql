@@ -1,0 +1,1 @@
+REVOKE ALL ON public.referral_reviews FROM anon, authenticated;

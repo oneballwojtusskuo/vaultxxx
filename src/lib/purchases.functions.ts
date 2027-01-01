@@ -92,9 +92,15 @@ export const getMyTransactions = createServerFn({ method: "POST" })
     const attach = (list: any[] | null) =>
       (list ?? []).map((t: any) => ({ ...t, product: productsById[t.product_id] ?? null }));
 
+    const { referralReviewStatuses } = await import("@/lib/referral-review.server");
+    const reviews = await referralReviewStatuses(
+      supabaseAdmin,
+      (affiliateRes.data ?? []).map((t: any) => t.id),
+    );
+
     return {
       purchases: attach(purchasesRes.data),
       sales: attach(salesRes.data),
-      affiliate: attach(affiliateRes.data),
+      affiliate: attach(affiliateRes.data).map((t: any) => ({ ...t, review: reviews.get(t.id) ?? null })),
     };
   });

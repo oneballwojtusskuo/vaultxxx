@@ -451,6 +451,12 @@ function Dashboard() {
                   {affiliateAvailable < withdrawMin &&
                     ` Brakuje ${(withdrawMin - affiliateAvailable).toFixed(2)} PLN do progu.`}
                 </p>
+                {(wallet?.inReview ?? 0) > 0 && (
+                  <p className="mt-1">
+                    <strong className="text-foreground">{wallet?.inReview.toFixed(2)} PLN</strong> czeka
+                    na sprawdzenie. Damy Ci znać, gdy potwierdzimy prowizję.
+                  </p>
+                )}
               </div>
               <Button
                 onClick={requestAffiliatePayout}
@@ -481,7 +487,7 @@ function Dashboard() {
                   </AffiliateStep>
                 </dl>
                 <p className="mt-4 text-xs leading-relaxed text-muted-foreground">
-                  Przychody afiliacyjne rozliczasz samodzielnie w PIT. Platforma nie rozlicza za
+                  Prowizja nie przysługuje za własne zakupy z drugiego konta. Przychody afiliacyjne rozliczasz samodzielnie w PIT. Platforma nie rozlicza za
                   Ciebie podatków.
                 </p>
               </div>
@@ -517,7 +523,12 @@ function Dashboard() {
                   <p className="font-semibold line-clamp-1">{t.product?.title ?? "Produkt"}</p>
                   <p className="text-sm text-muted-foreground">
                     {new Date(t.created_at).toLocaleString("pl-PL")} · prowizja{" "}
-                    {t.affiliate_commission_pct}% · status {statusLabel(t.status)}
+                    {t.affiliate_commission_pct}% · status{" "}
+                    {t.review === "pending"
+                      ? "czeka na sprawdzenie"
+                      : t.review === "rejected"
+                        ? "nie zaliczono"
+                        : statusLabel(t.status)}
                   </p>
                 </div>
                 <span

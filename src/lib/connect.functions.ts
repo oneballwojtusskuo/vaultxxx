@@ -177,10 +177,12 @@ export const getAffiliateWallet = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { AFFILIATE_MIN_WITHDRAWAL_PLN } = await import("@/lib/connect.server");
     const env = await paymentEnv();
+    const { flagReferralCommissions, referralReviewStatuses } = await import("@/lib/referral-review.server");
+    await flagReferralCommissions(supabaseAdmin, context.userId);
     const [{ data: allTxs }, { data: allPayouts }] = await Promise.all([
       supabaseAdmin
         .from("transactions")
-        .select("affiliate_amount, status, stripe_env")
+        .select("id, affiliate_amount, status, stripe_env")
         .eq("affiliate_user_id", context.userId),
       supabaseAdmin
         .from("affiliate_payouts")
@@ -193,9 +195,13 @@ export const getAffiliateWallet = createServerFn({ method: "GET" })
     const payouts = (allPayouts ?? []).filter((p) => env === "sandbox" || p.environment === "live");
     let earned = 0;
     let pending = 0;
+    let inReview = 0;
+    const reviews = await referralReviewStatuses(supabaseAdmin, txs.map((t) => t.id));
     for (const t of txs) {
       const a = Number(t.affiliate_amount ?? 0);
-      if (t.status === "released" || t.status === "completed") earned += a;
+      if (reviews.get(t.id) === "pending") {
+        if (["held", "disputed", "released", "completed"].includes(t.status)) inReview += a;
+      } else if (t.status === "released" || t.status === "completed") earned += a;
       else if (t.status === "held" || t.status === "disputed") pending += a;
     }
     let withdrawn = 0;
@@ -206,6 +212,7 @@ export const getAffiliateWallet = createServerFn({ method: "GET" })
     }
     return {
       pending: +pending.toFixed(2),
+      inReview: +inReview.toFixed(2),
       available: +Math.max(earned - withdrawn, 0).toFixed(2),
       paid: +paid.toFixed(2),
       min: AFFILIATE_MIN_WITHDRAWAL_PLN,
@@ -231,6 +238,11 @@ export const withdrawAffiliateBalance = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!acct?.transfers_enabled) {
       return { error: "Najpierw połącz i zweryfikuj konto Stripe w zakładce Wypłaty." };
+    }
+
+    const { flagReferralCommissions } = await import("@/lib/referral-review.server");
+    if (!(await flagReferralCommissions(supabaseAdmin, context.userId))) {
+      return { error: "Nie udało się przygotować wypłaty. Spróbuj ponownie za chwilę." };
     }
 
     const { data: reserved, error: rErr } = await (supabaseAdmin as any).rpc(

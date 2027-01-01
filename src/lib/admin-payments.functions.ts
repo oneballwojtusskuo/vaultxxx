@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
 
 /** Admin-only overview of all orders, payouts and their statuses. */
 export const listAdminPayments = createServerFn({ method: "GET" })
@@ -52,9 +53,13 @@ export const listAdminPayments = createServerFn({ method: "GET" })
     const who = (id: string | null) =>
       id ? { id, name: names.get(id) ?? null, email: emails.get(id) ?? null } : null;
 
+    const { referralReviewsOf } = await import("@/lib/referral-review.server");
+    const reviews = await referralReviewsOf(admin, (txs ?? []).map((t) => t.id));
+
     return {
       transactions: (txs ?? []).map((t) => ({
         ...t,
+        referral_review: reviews.get(t.id) ?? null,
         product_title: t.product_id ? titles.get(t.product_id) ?? "(usunięty produkt)" : "—",
         buyer: who(t.buyer_id),
         seller: who(t.seller_id),
@@ -91,4 +96,26 @@ export const adminReleaseEscrow = createServerFn({ method: "POST" })
       .eq("id", tx.id)
       .maybeSingle();
     return { ok: true, ...(after ?? {}) };
+  });
+
+/** Admin-only: pays a paused referral commission as usual, or gives it back to the creator. */
+export const decideReferralReview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({ transactionId: z.string().uuid(), approve: z.boolean() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { getAdminClientForContext } = await import("@/lib/admin-auth.server");
+    const admin = await getAdminClientForContext(context);
+    const { data: outcome, error } = await admin.rpc("resolve_referral_review", {
+      _transaction_id: data.transactionId,
+      _approve: data.approve,
+      _admin_id: context.userId,
+    });
+    if (error) return { error: error.message };
+    if (outcome === "rejected") {
+      const { returnRejectedCommissions } = await import("@/lib/referral-review.server");
+      await returnRejectedCommissions(admin);
+    }
+    return { outcome };
   });
