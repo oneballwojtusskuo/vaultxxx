@@ -875,7 +875,6 @@ function ProductPage() {
             />
           )}
         </main>
-        <SiteFooter />
         <GuestDoneDialog open={!!returnSession} onOpenChange={(o) => !o && setReturnSession(null)}>
           <GuestDoneContent className="max-h-[90vh] overflow-y-auto">
             <GuestDoneHeader>
