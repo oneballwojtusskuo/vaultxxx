@@ -146,6 +146,24 @@ function ProductPage() {
     retry: 1,
   });
   const id = p?.id ?? seo?.id ?? "";
+  const storefrontRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!p?.id) return;
+    let scrollFrame = 0;
+    const frame = requestAnimationFrame(() => {
+      // Run after the router restores its initial scroll position.
+      scrollFrame = requestAnimationFrame(() => {
+        if (storefrontRef.current && !window.location.hash) {
+          window.scrollTo({ top: window.scrollY + storefrontRef.current.getBoundingClientRect().top, behavior: "instant" });
+        }
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(scrollFrame);
+    };
+  }, [p?.id]);
 
   // Capture ?ref=<userId> into a per-product cookie (30 days), then clean URL.
   // Until the visitor agrees to affiliate cookies the link keeps its ref, so a reload loses nothing.
@@ -492,11 +510,11 @@ function ProductPage() {
     <TooltipProvider>
       <div className="storefront flex min-h-screen flex-col">
         <SiteHeader />
-        <main className="mx-auto w-full max-w-[1240px] flex-1 px-2 pb-10 pt-4 sm:px-6 lg:pt-6">
+        <main ref={storefrontRef} className="product-storefront mx-auto min-h-screen w-full max-w-[1240px] flex-1 px-2 pb-10 pt-4 sm:px-6 lg:pt-4">
           <BackLink className="mb-3 px-2 sm:px-0" />
 
-          <div className="grid gap-2 lg:grid-cols-2 lg:items-stretch lg:gap-3">
-            <div data-testid="product-content-panel" role="region" aria-label="Informacje o produkcie" tabIndex={0} className="contents lg:block lg:h-0 lg:min-h-full lg:overflow-y-auto lg:overscroll-contain lg:rounded-[20px] lg:bg-card">
+          <div className="product-panels grid gap-2 lg:grid-cols-2 lg:items-stretch lg:gap-3">
+            <div data-testid="product-content-panel" role="region" aria-label="Informacje o produkcie" tabIndex={0} className="contents lg:block lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-[20px] lg:bg-card">
               <section className="order-1 min-w-0 rounded-[20px] bg-card px-5 pb-7 pt-5 text-center sm:px-10 sm:pt-8 lg:rounded-none lg:pb-2">
                 <div className="mx-auto aspect-[4/3] w-full max-w-[250px] overflow-hidden rounded-xl bg-muted sm:max-w-[360px]">
                   {p.preview_url ? (
@@ -682,7 +700,7 @@ function ProductPage() {
               </div>
             </div>
 
-            <aside data-testid="product-purchase-panel" className="order-2 min-w-0 rounded-[20px] bg-card lg:min-h-[clamp(640px,calc(100dvh-180px),900px)]">
+            <aside data-testid="product-purchase-panel" className="order-2 min-w-0 rounded-[20px] bg-card lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
               <div className="px-5 py-7 sm:px-10 sm:py-10">
                 {!isPublished && (
                   <p className="mb-6 rounded-xl bg-tint p-4 text-sm leading-relaxed text-foreground/80">

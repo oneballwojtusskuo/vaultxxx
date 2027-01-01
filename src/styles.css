@@ -323,6 +323,38 @@
 /* Product page: white panels on a flat brand ground. */
 .vlnd-platform .storefront { background-color: var(--shape); }
 .storefront > footer { margin-top: 0; }
+@media (min-width: 1024px) {
+  .product-panels { height: min(820px, calc(100dvh - 76px)); }
+  .product-panels [data-testid="product-content-panel"] > section { padding: 24px 28px 8px; }
+  .product-panels [data-testid="product-content-panel"] > section > div:first-child { max-width: min(320px, 38dvh); }
+  .product-panels [data-testid="product-content-panel"] > section > div:nth-child(2) { margin-top: 12px; }
+  .product-panels h1 { font-size: 1.5rem; }
+  .product-panels [data-testid="product-content-panel"] > div { padding: 20px 28px 28px; }
+  .product-panels [data-testid="product-purchase-panel"] > div { padding: 24px 28px; }
+  .product-storefront #panel-zakupu > h2 { margin-bottom: 16px; font-size: 1.375rem; }
+  .product-storefront #panel-zakupu > div,
+  .product-storefront #panel-zakupu > p { margin-bottom: 16px; }
+  .product-storefront #guest-email { height: 44px; }
+  .product-storefront #panel-zakupu > div > p { font-size: 0.8125rem; }
+  .product-storefront #panel-zakupu [role="group"] button { min-height: 78px; padding-block: 10px; gap: 6px; }
+  .product-storefront [data-testid="purchase-summary"] { padding: 16px; }
+  .product-storefront [data-testid="purchase-summary"] h3 { margin-bottom: 12px; }
+  .product-storefront [data-testid="purchase-summary"] dl { font-size: 0.8125rem; }
+  .product-storefront [data-testid="purchase-summary"] dl > div + div { margin-top: 8px; }
+  .product-storefront [data-testid="purchase-summary"] dl > div:last-child { padding-top: 12px; }
+  .product-storefront #przycisk-zakupu { height: 48px; }
+  .product-storefront #panel-zakupu > p { font-size: 0.75rem; line-height: 1.45; }
+  .product-storefront #panel-zakupu > p:has(a) { margin-top: 12px; margin-bottom: 0; }
+  .product-storefront #panel-zakupu > div:last-child:not([data-testid]) { margin-top: 16px; padding-top: 16px; }
+  @media (max-height: 800px) {
+    .product-panels [data-testid="product-purchase-panel"] > div { padding: 18px 24px; }
+    .product-storefront #panel-zakupu > h2,
+    .product-storefront #panel-zakupu > div,
+    .product-storefront #panel-zakupu > p { margin-bottom: 12px; }
+    .product-storefront #panel-zakupu > div:last-child:not([data-testid]) { margin-top: 12px; padding-top: 12px; }
+    .product-storefront #panel-zakupu > div:last-child p { font-size: 0.75rem; line-height: 1.4; }
+  }
+}
 @media (max-width: 1023px) {
   /* Keeps the footer readable above the fixed buy bar. */
   .storefront > footer { padding-bottom: 5rem; }
