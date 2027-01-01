@@ -508,7 +508,10 @@ function ProductPage() {
 
   return (
     <TooltipProvider>
-      <div className="storefront flex min-h-screen flex-col">
+      <div className="storefront product-scene relative isolate flex min-h-screen flex-col">
+        <div className="product-scene-colour" aria-hidden="true">
+          {p.preview_url && <img src={p.preview_url} alt="" width={720} height={540} className="product-scene-image" />}
+        </div>
         <SiteHeader />
         <main ref={storefrontRef} className="product-storefront mx-auto min-h-screen w-full max-w-[1240px] flex-1 px-2 pb-10 pt-4 sm:px-6 lg:pt-4">
           <BackLink className="mb-3 px-2 sm:px-0" />
@@ -516,9 +519,9 @@ function ProductPage() {
           <div className="product-panels grid gap-2 lg:grid-cols-2 lg:items-stretch lg:gap-3">
             <div data-testid="product-content-panel" role="region" aria-label="Informacje o produkcie" tabIndex={0} className="contents lg:block lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:rounded-[20px] lg:bg-card">
               <section className="order-1 min-w-0 rounded-[20px] bg-card px-5 pb-7 pt-5 text-center sm:px-10 sm:pt-8 lg:rounded-none lg:pb-2">
-                <div className="mx-auto aspect-[4/3] w-full max-w-[250px] overflow-hidden rounded-xl bg-muted sm:max-w-[360px]">
+                <div className="product-cover mx-auto w-full overflow-hidden rounded-xl">
                   {p.preview_url ? (
-                    <img src={p.preview_url} alt={p.title} width={720} height={540} fetchPriority="high" className="size-full object-cover" />
+                    <img src={p.preview_url} alt={p.title} width={720} height={540} fetchPriority="high" className="h-auto w-full object-contain" />
                   ) : (
                     <div className="flex size-full items-center justify-center text-muted-foreground">
                       <FileText className="size-10" strokeWidth={1.25} />
@@ -700,7 +703,7 @@ function ProductPage() {
               </div>
             </div>
 
-            <aside data-testid="product-purchase-panel" className="order-2 min-w-0 rounded-[20px] bg-card lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+            <aside data-testid="product-purchase-panel" className="order-2 min-w-0 rounded-[20px] bg-card lg:min-h-0">
               <div className="px-5 py-7 sm:px-10 sm:py-10">
                 {!isPublished && (
                   <p className="mb-6 rounded-xl bg-tint p-4 text-sm leading-relaxed text-foreground/80">
@@ -759,7 +762,7 @@ function ProductPage() {
                 )}
 
                 {!isOwner && isPublished && !myTransaction && (
-                  <div id="panel-zakupu" className="scroll-mt-6">
+                  <div id="panel-zakupu" className="purchase-layout scroll-mt-6">
                     <h2 className="mb-6 text-2xl font-semibold tracking-tight">{isFree ? "Odbierz produkt" : "Kup produkt"}</h2>
                     {(
                       <div className="mb-6">

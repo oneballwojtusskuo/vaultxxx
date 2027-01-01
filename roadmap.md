@@ -142,3 +142,8 @@
 - [x] Open cookie settings as their own closable dialog, connect the analytics choice to the statistics and delete affiliate cookies on withdrawal.
 - [x] Verify first visit, later change, cancel, earlier saved answers and the signed-in record at 1280/390/320px; 100 tests passed.
 - [x] Keep the affiliate referral when a visitor accepts cookies only after opening the link; a declined consent still stores nothing.
+
+# Balanced product presentation
+- [x] Larger full cover and cover-coloured flowing background.
+- [x] Distribute checkout across the right panel without internal scrolling; preserve payment controls and legal notice.
+- [x] Verify 1280×1800, 1440×900, 1280×768, 1024×680, 838×740 and 390×844 layouts and payment-method switching.
