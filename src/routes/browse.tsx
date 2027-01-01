@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LaunchOffer } from "@/components/launch-offer";
 import { useQuery } from "@tanstack/react-query";
@@ -41,6 +42,7 @@ export const Route = createFileRoute("/browse")({
     { property: "og:description", content: "Kupuj materiały cyfrowe lub zacznij sprzedawać własne e-booki, plannery i szablony." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
   component: Browse,
 });

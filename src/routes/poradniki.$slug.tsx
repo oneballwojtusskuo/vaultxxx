@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { GuideArt } from "@/components/guide-art";
 import { PageShell } from "@/components/page-layout";
 import { Button } from "@/components/ui/button";
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { GUIDES, getGuide } from "@/lib/guides";
 
 export const Route = createFileRoute("/poradniki/$slug")({
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/poradniki/$slug")({
         { property: "og:description", content: loaderData.description },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
+        ...SHARE_IMAGE_META,
       ],
       links: [{ rel: "canonical", href: url }],
       scripts: [

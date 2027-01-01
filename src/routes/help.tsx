@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { ShieldCheck, Repeat2, Megaphone, Tag, Award, FileText } from "lucide-react";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/help")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ...SHARE_IMAGE_META,
     ],
   }),
   component: HelpPage,

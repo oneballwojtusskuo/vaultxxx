@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeading, PageShell } from "@/components/page-layout";
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/report-infringement")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ...SHARE_IMAGE_META,
     ],
   }),
   component: ReportInfringementPage,

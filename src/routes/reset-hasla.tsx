@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
@@ -22,6 +23,7 @@ export const Route = createFileRoute("/reset-hasla")({
       { property: "og:description", content: "Bezpieczna zmiana hasła do konta vlnd." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ...SHARE_IMAGE_META,
     ],
   }),
 });

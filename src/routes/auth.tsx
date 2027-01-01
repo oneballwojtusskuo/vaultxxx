@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff, MailCheck } from "lucide-react";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/auth")({
     { property: "og:description", content: "Twoje produkty cyfrowe i zakupy w jednym miejscu." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
 
   component: AuthPage,

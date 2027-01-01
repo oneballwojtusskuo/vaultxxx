@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { validateCleanText } from "@/lib/profanity";
 import { useEffect, useRef, useState } from "react";
@@ -262,6 +263,7 @@ export const Route = createFileRoute("/sell")({
     { property: "og:description", content: "Dodaj własny e-book, planner lub inny materiał cyfrowy do sprzedaży na vlnd." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
 
   component: Sell,

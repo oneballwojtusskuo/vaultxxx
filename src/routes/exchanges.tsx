@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/exchanges")({
     { property: "og:description", content: "Zarządzaj propozycjami wymiany materiałów cyfrowych na vlnd." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
 
   component: Exchanges,

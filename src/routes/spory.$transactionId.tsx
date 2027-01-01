@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/spory/$transactionId")({
     { property: "og:description", content: "Sprawdź zgłoszenie dotyczące transakcji i kontakt w sprawie zakupu na vlnd." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
 
   component: DisputeChat,

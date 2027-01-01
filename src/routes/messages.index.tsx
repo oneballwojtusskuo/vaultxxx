@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/messages/")({
     { property: "og:description", content: "Rozmawiaj z twórcami i kupującymi na vlnd." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
 
   component: Inbox,

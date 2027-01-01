@@ -26,9 +26,9 @@ describe("product SEO", () => {
     expect(meta.find(m => "property" in m && m.property === "og:image")?.content).toBe(product.preview_url);
     expect(meta.find(m => "name" in m && m.name === "twitter:image")?.content).toBe(product.preview_url);
   });
-  it("omits the share image when the product has no cover", () => {
+  it("shows the vlnd wordmark when the product has no cover", () => {
     const meta = buildProductSeo({ ...product, preview_url: null }).meta;
-    expect(meta.some(m => "property" in m && m.property === "og:image")).toBe(false);
+    expect(meta.find(m => "property" in m && m.property === "og:image")?.content).toMatch(/^https:\/\/vlnd\.pl\/.+\/vlnd-link\.png$/);
   });
   it("exposes the actual PLN price, stock and public seller in the offer", () => {
     const data = JSON.parse(buildProductSeo(product).scripts[0].children);

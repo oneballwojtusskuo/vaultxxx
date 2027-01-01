@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/moje-dane")({
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
+      ...SHARE_IMAGE_META,
     ],
   }),
   component: MyDataPage,

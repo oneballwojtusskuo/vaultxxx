@@ -2,6 +2,7 @@ import { getProductSeo } from "@/lib/seo.functions";
 import { buildProductSeo } from "@/lib/product-seo";
 import { PickButton } from "@/components/pick-button";
 import { referralEarning, formatPln } from "@/lib/referral-earnings";
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import { productShareUrl, productUrlKey } from "@/lib/product-links";
 import { useQuery } from "@tanstack/react-query";
@@ -103,6 +104,7 @@ export const Route = createFileRoute("/product/$id")({
           { property: "og:description", content: "Materiał cyfrowy na marketplace vlnd." },
           { property: "og:type", content: "website" },
           { name: "twitter:card", content: "summary" },
+          ...SHARE_IMAGE_META,
         ],
       };
     }

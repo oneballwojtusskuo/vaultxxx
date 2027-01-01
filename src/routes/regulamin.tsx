@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DocLayout, DocSection } from "@/components/doc-layout";
 
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/regulamin")({
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
+      ...SHARE_IMAGE_META,
     ],
   }),
   component: RegulaminPage,

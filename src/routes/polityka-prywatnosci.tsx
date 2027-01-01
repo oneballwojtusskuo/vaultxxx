@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { DocLayout, DocSection } from "@/components/doc-layout";
 
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/polityka-prywatnosci")({
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
+      ...SHARE_IMAGE_META,
     ],
   }),
   component: PrivacyPage,
@@ -148,7 +150,41 @@ function PrivacyPage() {
                 </li>
               </ul>
 
-              <h3 className="font-semibold text-foreground pt-2">C. Marketing własny</h3>
+              <h3 className="font-semibold text-foreground pt-2">C. Sprawdzanie poleceń</h3>
+              <p>
+                Gdy zakup następuje z linku polecającego, sprawdzamy, czy Partner nie kupuje
+                z własnego polecenia, na przykład z drugiego Konta.
+              </p>
+              <ul>
+                <li>
+                  <b>Zakres danych:</b> adresy e-mail Kupującego i Partnera oraz adresy IP, z których
+                  logowali się, kupowali lub pobierali pliki w ciągu 30 dni przed zakupem i 30 dni
+                  po nim. Dotyczy to także Kupujących bez logowania. Z adresów IP ustalamy tylko,
+                  czy obie osoby korzystały z tej samej sieci internetowej. Nie ustalamy na tej
+                  podstawie ich lokalizacji.
+                </li>
+                <li>
+                  <b>Cel i podstawa prawna:</b> zapobieganie nadużyciom prowizji i ochrona
+                  wynagrodzenia Sprzedawców — art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes
+                  Administratora i Sprzedawców). Wobec tego przetwarzania można wnieść sprzeciw
+                  (art. 21 RODO).
+                </li>
+                <li>
+                  <b>Skutki:</b> jeżeli zakup i polecenie należą do tej samej osoby lub tej samej
+                  skrzynki e-mail, system nie nalicza prowizji. Jeżeli wspólna jest
+                  tylko sieć albo sprawdzenie się nie powiedzie, prowizję wstrzymujemy, a decyzję
+                  podejmuje człowiek. Sprawdzenie nie wpływa na cenę, zakup ani dostęp do pliku.
+                  Partner może odwołać się i poprosić o ponowne rozpatrzenie przez człowieka
+                  (§ 4 ust. 10 Regulaminu).
+                </li>
+                <li>
+                  <b>Kto widzi wynik:</b> Administrator. Partnera informujemy o wstrzymaniu prowizji
+                  i o decyzji, a Sprzedawcę o prowizji, która do niego wraca. W ramach sprawdzenia
+                  nie przekazujemy im adresów IP ani adresów e-mail innych osób.
+                </li>
+              </ul>
+
+              <h3 className="font-semibold text-foreground pt-2">D. Marketing własny</h3>
               <p>
                 Za odrębną, dobrowolną zgodą Użytkownika (art. 6 ust. 1 lit. a RODO oraz art. 398
                 Prawa komunikacji elektronicznej)
@@ -311,8 +347,11 @@ function PrivacyPage() {
                 </li>
                 <li>
                   <b>Afiliacja:</b> po zgodzie na kategorię afiliacyjną cookie
-                  „vaultx_ref_[identyfikator produktu]” zapisuje identyfikator polecającego na
-                  maksymalnie 30 dni. Platforma odczytuje go w celu przypisania prowizji.
+                  „vaultx_ref_[identyfikator produktu]” zapisuje na maksymalnie 30 dni podpisane
+                  przez serwer potwierdzenie polecenia: identyfikator produktu, identyfikator
+                  polecającego i datę wejścia z linku. Platforma odczytuje je przy zakupie, aby
+                  przypisać prowizję. Bez zgody potwierdzenie pozostaje tylko w otwartej stronie
+                  i znika po jej zamknięciu.
                   Wycofanie zgody w ustawieniach cookies od razu usuwa zapisane wcześniej
                   cookies afiliacyjne z tej przeglądarki.
                 </li>
@@ -400,6 +439,11 @@ function PrivacyPage() {
                     <li>
                       dane niezbędne do obrony przed roszczeniami lub ich dochodzenia — do czasu
                       przedawnienia roszczeń wynikającego z Kodeksu cywilnego;
+                    </li>
+                    <li>
+                      adresy IP zapisane przy zakupie i pobraniu oraz wynik sprawdzenia polecenia —
+                      tak długo jak dane transakcji, której dotyczą, nie dłużej niż do przedawnienia
+                      związanych z nią roszczeń;
                     </li>
                     <li>
                       dane w rejestrze zgłoszeń DSA — przez czas niezbędny do obsługi zgłoszenia,

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { GuideArt } from "@/components/guide-art";
 import { PageHeading, PageShell } from "@/components/page-layout";
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { GUIDES } from "@/lib/guides";
 
 const TITLE = "Poradniki dla twórców — vlnd";
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/poradniki/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },
+      ...SHARE_IMAGE_META,
     ],
     links: [{ rel: "canonical", href: URL }],
   }),

@@ -1,3 +1,4 @@
+import { SHARE_IMAGE_META } from "@/lib/share-image";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -47,6 +48,7 @@ export const Route = createFileRoute("/dashboard")({
     { property: "og:description", content: "Zarządzaj swoimi produktami cyfrowymi, zakupami i wypłatami na vlnd." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
+    ...SHARE_IMAGE_META,
   ] }),
 
   validateSearch: (search: Record<string, unknown>): { tab?: DashboardTab } => {
