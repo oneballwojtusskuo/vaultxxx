@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/site-header";
@@ -14,9 +14,22 @@ import { RatingSummary, SellerReviews } from "@/components/reviews";
 import { CopyProfileLinkButton } from "@/components/share-profile";
 import { plural } from "@/lib/plural";
 import { cn } from "@/lib/utils";
+import { profileAliasTarget } from "@/lib/profile-aliases";
 
 export const Route = createFileRoute("/u/$username")({
   staticData: { sitemap: false },
+  loader: ({ params, location }) => {
+    const target = profileAliasTarget(params.username);
+    if (target) {
+      throw redirect({
+        to: "/u/$username",
+        params: { username: target },
+        search: location.search,
+        hash: location.hash,
+        statusCode: 301,
+      });
+    }
+  },
   head: () => ({ meta: [
     { title: "Profil twórcy — vlnd" },
     { name: "description", content: "Poznaj twórcę i jego materiały cyfrowe na vlnd." },
